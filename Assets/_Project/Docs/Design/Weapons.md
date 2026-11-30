@@ -42,7 +42,7 @@ Same weapon can roll at different rarity. Higher rarity = stat multiplier + colo
 | Legendary | Gold | 2 | x2.00 + bonus effect |
 
 - [DECIDED] Multiplier hits new weapon's base `damage` only.
-- [DECIDED] Level-up cards roll Common / Rare / Epic only (Legendary weight 0). Legendary = first boss drop (M5). "Bonus effect" still [OPEN].
+- [DECIDED] Level-up cards roll Common / Rare / Epic only (Legendary weight 0). Legendary = first boss drop (M5). [DECIDED] No bonus effect: x2 damage only.
 - Data: `UpgradeSettings.rarityTiers` (colour, weight, damage multiplier).
 - [PROPOSAL] Rare+ weights rise slowly with player level -> late game feels stronger. Not built.
 

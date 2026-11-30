@@ -63,6 +63,9 @@ public class GameManager : MonoBehaviour
             gameOverPanel.Show(this);
     }
 
+    /// <summary>Debug / test: jump the run clock (difficulty follows). Skip-to-4:50 key uses this.</summary>
+    public void DebugSetElapsed(float seconds) => ElapsedTime = Mathf.Max(0f, seconds);
+
     public void Restart()
     {
         Time.timeScale = 1f;

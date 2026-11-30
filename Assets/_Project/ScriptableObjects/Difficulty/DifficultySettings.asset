@@ -12,7 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 778146c3514c198468d2fd86a798ce07, type: 3}
   m_Name: DifficultySettings
   m_EditorClassIdentifier: Assembly-CSharp::DifficultySettings
-  spawnsPerSecond: 0.5
+  spawnsPerSecond: 1
+  trickleGrowthPerMinute: 1.12
+  waveSizeBase: 5
+  waveSizePerMinute: 2
+  waveIntervalStart: 20
+  waveIntervalDropPerMinute: 0.6
+  minWaveInterval: 8
+  waveSpawnsPerFrame: 8
+  healthPerMinute: 0.2
+  damagePerMinute: 0.15
   spawnRadiusMin: 18
   spawnRadiusMax: 22
   maxAliveEnemies: 250
+  recycleDistance: 30

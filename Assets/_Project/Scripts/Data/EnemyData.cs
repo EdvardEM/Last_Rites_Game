@@ -21,6 +21,16 @@ public class EnemyData : ScriptableObject
 
     [Min(0)] public int xpValue = 1;
 
+    [Header("Spawning")]
+    [Tooltip("Run minute when this type starts spawning (Bloater 1, Caster 2).")]
+    [Min(0f)] public float firstAppearMinute = 0f;
+    [Tooltip("Relative spawn share over run minutes (x = minutes, y = weight). Blended against other types.")]
+    public AnimationCurve spawnWeight = AnimationCurve.Constant(0f, 1f, 1f);
+
+    /// <summary>Weight at this run time. 0 before firstAppearMinute.</summary>
+    public float SpawnWeightAt(float minutes) =>
+        minutes < firstAppearMinute || spawnWeight == null ? 0f : Mathf.Max(0f, spawnWeight.Evaluate(minutes));
+
     [Header("AI")]
     [Tooltip("Seconds between path updates. Staggered per enemy.")]
     [Min(0.05f)] public float repathInterval = 0.25f;

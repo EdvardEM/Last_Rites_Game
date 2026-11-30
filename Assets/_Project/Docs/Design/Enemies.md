@@ -50,7 +50,7 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
 - Then explodes: radius 3 m, 20 damage to player.
 - Killed by player first: explodes instantly but damages **enemies only** + knockback. Rewards killing it inside crowd.
 - Explosions chain-trigger nearby Bloaters.
-- Tech: `Physics.OverlapSphere` + `Rigidbody.AddExplosionForce` + particle burst + short point-light flash.
+- Tech [DECIDED]: `Physics.OverlapSphere` + knockback through agent velocity (no `AddExplosionForce`: no physics step) + particle burst + short point-light flash.
 
 ### 4.3 Hexfire Caster — ranged  [DECIDED: one type shoots]
 - Demon sorcerer. Keeps 8-10 m from player. Backs off if player gets close.

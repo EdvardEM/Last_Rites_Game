@@ -83,6 +83,9 @@ public class Enemy : MonoBehaviour
         if (repathTimer <= 0f)
         {
             repathTimer += data.repathInterval;
+            // Far-recycle check rides on the staggered re-path timer: no extra per-frame cost.
+            if (owner != null && (transform.position - target.position).sqrMagnitude > owner.RecycleDistanceSqr)
+                owner.Recycle(this);
             agent.SetDestination(target.position);
         }
     }
@@ -114,6 +117,12 @@ public class Enemy : MonoBehaviour
             owner.NotifyKilled(this);
         // M6/M7: death VFX.
         Despawn();
+    }
+
+    /// <summary>Teleport to a new point (far-enemy recycle). Keeps HP.</summary>
+    public void Relocate(Vector3 point)
+    {
+        agent.Warp(point);
     }
 
     /// <summary>Return to pool without dying (e.g. far-enemy recycle).</summary>

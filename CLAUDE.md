@@ -5,7 +5,7 @@ Working title: TBD. Solo/team size + deadline: TBD.
 
 ## Status (2026-11-30)
 
-M0-M4 done. Next = M5. Read "Handoff" at top of `Planning/Roadmap.md` first: what exists, what is untested, how to test via MCP.
+M0-M4 done. M5 step 1 (waves + scaling) done. Next = M5 Bloater. Read "Handoff" at top of `Planning/Roadmap.md` first: what exists, what is untested, how to test via MCP.
 Git repo: branch `main`, Git LFS for binaries (`.gitattributes`), no remote. Unity Version Control disconnected; git only.
 
 ## Full docs
@@ -37,6 +37,8 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 - Weapon pool (M4): Crossbow, Stained-Glass Shards, Censer Bomb, Candle Wisps, Blood Chalice. Bell cut.
 - Free slot -> level-up = **2 new-weapon cards + 1 upgrade**. Cards roll **Common/Rare/Epic** only; **Legendary = boss drop only**.
 - New weapon rarity multiplies base damage (x1 / x1.25 / x1.5; Legendary x2).
+- Waves + scaling per `Spawning_Scaling.md` 3, trickle base 1/s. Far enemies (> 30 m) recycle to spawn ring.
+- Legendary = x2 damage, no bonus effect. Explosions = OverlapSphere + agent knockback (no AddExplosionForce).
 - Game ends only on player death.
 - Art: gothic, inside a cathedral.
 
@@ -62,12 +64,13 @@ Mapping to game features: `Planning/RequirementsMapping.md`. Keep coverage when 
 - Installed (M0): `com.unity.ai.navigation` 2.0.17 (NavMesh), `com.unity.probuilder` 6.1.4, `com.unity.cinemachine` 6.6.0 (camera = Cinemachine, [DECIDED]).
 - Input: read project-wide actions via `InputSystem.actions.FindAction("Player/Move")`. Added `Player/Zoom` (wheel, d-pad y).
 - Camera: `IsoCameraRig` on Cinemachine camera (pitch 50, yaw 45, zoom = visible half-height). Orthographic default; F2 swaps to perspective in play (debug).
-- Enemies: `Enemy` (pooled, NavMeshAgent, staggered re-path) spawned by `EnemySpawner` (one `ObjectPool` per `EnemyData`). Enemy colliders = triggers; player `PlayerContactSensor` overlap applies contact damage.
+- Enemies: `Enemy` (pooled, NavMeshAgent, staggered re-path) spawned by `EnemySpawner` (one `ObjectPool` per `EnemyData`; trickle + waves from `DifficultySettings` formulas; weighted type pick via `EnemyData.firstAppearMinute` + `spawnWeight`; HP/damage scaled at spawn; run clock = `GameManager.ElapsedTime`). Enemy colliders = triggers; player `PlayerContactSensor` overlap applies contact damage.
 - Weapons: `PlayerWeapons` (max 3, slot 0 = Scythe, no duplicates, `ReplaceWeapon` refuses slot 0, `WeaponsChanged` event) fires `WeaponInstance`s (runtime copy of `WeaponData.baseStats` x rarity damage + upgrades). `Projectile` = pooled, no Rigidbody, swept OverlapCapsule; subclasses `HomingProjectile`, `LobProjectile` (flight type = prefab component). Aim = `PlayerAim.AimDirection` / `AimPoint`.
 - Level-up rules + weapon pool + rarity tiers (colour, weight, damage mult) live in `UpgradeSettings` SO.
 - XP: `EnemySpawner.EnemyKilled` event -> `XpGemDropper` (pooled gems) -> `PlayerPickupMagnet` -> `PlayerExperience` -> `LevelUpController` (pauses, 3 cards, `UpgradeSettings` SO).
 - Editor gotchas: Enter Play Mode Options = domain reload OFF (statics survive play sessions; reset them). MCP `Unity_RunCommand` exits play mode BEFORE running any command containing `isPlaying = false` -> never mix state reads + exit in one command.
-- UI: legacy uGUI `Text` (no TMP yet). `GameManager` owns run timer + game over (timeScale 0) + restart.
+- UI: legacy uGUI `Text` (no TMP yet). `GameManager` owns run timer + game over (timeScale 0) + restart. `RunHud` = timer, kills, wave banner.
+- MCP test hooks: `GameManager.DebugSetElapsed(s)`, `EnemySpawner.DebugStartWave()`. `System.Reflection` is blocked in `Unity_RunCommand`.
 - Debug keys: F1 stats overlay, F2 camera projection, F3 +50 enemies.
 - Pools: prewarm at load via `PoolUtil.Prewarm` (never Instantiate mid-play). XP gem cap 200 (`XpGemDropper.maxGems`), overflow XP merges into one big gem.
 - Physics: Simulation Mode = Script, no `Physics.Simulate` anywhere. Physics = queries only. `PhysicsQuerySync` (GameManager object) syncs transforms once per frame. Never add dynamic Rigidbodies / OnTrigger / OnCollision without revisiting this.

@@ -2,6 +2,15 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-11-30 — M5 step 1: waves + scaling (from user)
+
+- Waves + scaling built with Spawning_Scaling.md 3 numbers. Exception: trickle base **1/s** (not 0.5; editor had 3).
+- Far-enemy recycle at 30 m: accepted.
+- Legendary bonus effect: **none**, Legendary = x2 damage only.
+- Bloater blast: `OverlapSphere` + agent-velocity knockback, **no** `AddExplosionForce` (no physics step).
+- Enemy visuals for M5: primitive placeholders like Imp. Q7 (final art) stays open.
+- Still open: decline-Legendary option (Enemies.md 4.4), docs vs editor Imp stats (editor: speed 4, contact 15).
+
 ## 2026-11-30 — M4 weapon pool + rarity (from user, M4 start)
 
 - Weapon pool = 5: Reliquary Crossbow, Stained-Glass Shards, Censer Bomb, Candle Wisps, Blood Chalice. Bell of Vespers cut.
