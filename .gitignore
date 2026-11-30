@@ -60,5 +60,12 @@ ExportedObj/
 Thumbs.db
 Desktop.ini
 
+# Secrets
+.env
+.env.*
+*.key
+*.pem
+credentials.json
+
 # Local Claude settings
 .claude/settings.local.json

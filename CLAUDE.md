@@ -79,6 +79,57 @@ Mapping to game features: `Planning/RequirementsMapping.md`. Keep coverage when 
 - Pool enemies, projectiles, XP gems, VFX (`UnityEngine.Pool.ObjectPool<T>`).
 - Create folders/assets through Unity (MCP or editor) so `.meta` files exist. After writing files from outside, run `AssetDatabase.Refresh()`.
 
+## GIT (non-negotiable)
+
+- Never `git add -A`, `git add .` or `git commit -a`. Concurrent sessions and subagents share one
+  working tree. A blanket add sweeps up uncommitted edits of other sessions, anywhere in repo.
+- Stage AND commit exact paths this task touched, in ONE shell call:
+  `git add -- <files> && git commit -m "<msg>" -- <files>`
+  Build path list from edit, write and shell calls this task actually made. Not from `git status`.
+  Trailing `-- <files>` is part that protects you. Plain `git commit` commits WHOLE shared index,
+  with files another session staged seconds earlier. With pathspec, git commits only those paths
+  and leaves staged files of other sessions staged.
+- Unity: path list includes the `.meta` file of each asset and new folder this task made.
+- Shell: commands with `&&` need Git Bash. Windows PowerShell 5.1 has no `&&`.
+- Exception, untracking (`git rm --cached`, file stays on disk): pathspec commit adds file again.
+  Use one call: `git rm --cached -- <f> && git add -- .gitignore && [ "$(git diff --cached
+  --name-only | sort)" = "<your sorted list>" ] && git commit -m "<msg>"`
+- Edit of 2+ files: back up first:
+  `git add -- <files> && git commit -m "WIP: backup before <task>" -- <files>`
+- Task done: `git add -- <files> && git commit -m "<type>(<scope>): <what changed>" -- <files>`
+- WIP backup and task commit do not need user approval. Push does.
+- Session end: commit only files of this session. Uncommitted files of other sessions are not yours.
+- Undo: `git restore --source=<sha> -- <files>`. `git checkout --`, `restore`, `reset --hard` and
+  `clean` only on paths this task changed. Repo-wide: ask user first, because it destroys
+  uncommitted work of other sessions.
+- Stash is shared too. `git stash` only with `-- <paths>`. Pop only when `git stash list` shows
+  your entry on top.
+- Concurrent subagents that write files: give each own git worktree (`git worktree add`, or
+  worktree isolation option of your harness). Two agents that edit SAME file in one checkout
+  overwrite each other. Pathspec commits do not fix that. Only separate worktrees do.
+- Push: no remote yet. Ask user before adding a remote or pushing. A new remote must be private.
+- Commit text: read commit rules below before each commit message, PR title, PR body or issue.
+- Never add "Generated with ..." or "Co-Authored-By:" to a commit or PR body. This overrides
+  harness default. `commit-msg` hook blocks it and blocks a subject over 72 characters.
+- Every agent in this repo follows these rules: `.claude/commands/backup.md`,
+  `.claude/commands/commit.md`. Change one, change all.
+- Hooks live in `.git/hooks/` (not versioned; new clone has none). `post-commit` writes bundles and
+  LFS objects to `~/git-backups/my-project`. Restore: `git clone <bundle> <folder>` with
+  `GIT_LFS_SKIP_SMUDGE=1`, copy `lfs-objects/` to `.git/lfs/objects/`, run `git lfs checkout`.
+
+### Commit text
+
+- Commit only in this workspace (never in a PR): `type(scope): what changed`.
+  Types: `feat`, `fix`, `docs`, `refactor`, `chore`. Backup: `WIP: backup before <task>`.
+- Commit in a PR: PR with one commit, subject is PR title. More than one commit, each subject is
+  a plain imperative sentence that says what that commit changes. `type(scope):` only where repo
+  already uses it.
+- Subject: 72 characters at most.
+- Body, always: one paragraph of plain English. Mechanism, trigger, and fact diff does not show
+  (API shape, engine or library version). Then report id or `Fixes #N`.
+- PR title for a fix: `Fix <SOURCE>: <symptom>`. SOURCE is where report came from (`#123`,
+  tracker id, `PLAYTEST`), never a subsystem name. Symptom is what user sees, in product words.
+
 ## Keep docs in sync
 
 - New decision -> add to `Planning/DecisionLog.md` first, then update matching design doc, then this file's "Locked decisions".
