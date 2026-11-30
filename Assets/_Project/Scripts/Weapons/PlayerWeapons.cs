@@ -4,13 +4,13 @@ using UnityEngine;
 using UnityEngine.Pool;
 
 /// <summary>
-/// Holds up to 3 weapons (slot 0 = Scythe, never replaced) and auto-fires each
+/// Holds up to 4 weapons (slot 0 = Scythe, never replaced) and auto-fires each
 /// toward the aim direction. Projectiles are pooled per prefab.
 /// No duplicates: one instance per WeaponData.
 /// </summary>
 public class PlayerWeapons : MonoBehaviour
 {
-    public const int MaxSlots = 3;
+    public const int MaxSlots = 4;
 
     [SerializeField] private WeaponData startingWeapon;
     [SerializeField] private PlayerAim aim;

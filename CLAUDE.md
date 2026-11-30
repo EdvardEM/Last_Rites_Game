@@ -25,8 +25,9 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 - Imp dies in **two scythe hits** (Imp HP 20, scythe damage 10). Imp speed 4, contact damage 15.
 - Starts with unique weapon: **scythe that shoots projectiles**. Scythe can **never be replaced** (slot 1).
 - All weapons ranged, projectiles with varying damage + speed.
-- New weapons offered at random on level-up, in **rarity tiers**. Max **3 weapons** held.
-- All 3 slots full -> level-up offers **only stat upgrades** for held weapons.
+- New weapons offered at random on level-up, in **rarity tiers**. Max **4 weapons** held (was 3, changed 2026-12-01).
+- All 4 slots full -> level-up offers **only stat upgrades** for held weapons.
+- Pickups: **magnet** 1% per enemy death (pulls all XP on map), **heart** 2% per death (heals 30).
 - Enemies spawn in **waves**, endless. Enemies **chase** player. **Contact damage** to player.
 - Longer survival -> enemies spawn more often + deal more damage.
 - Enemies: **demons**. **3 regular types** (one shoots projectiles, explosions in roster) + **1 boss**.
@@ -68,7 +69,7 @@ Mapping to game features: `Planning/RequirementsMapping.md`. Keep coverage when 
 - Input: read project-wide actions via `InputSystem.actions.FindAction("Player/Move")`. Added `Player/Zoom` (wheel, d-pad y).
 - Camera: `IsoCameraRig` on Cinemachine camera (pitch 50, yaw 45, zoom = visible half-height). Orthographic default; F2 swaps to perspective in play (debug).
 - Enemies: `Enemy` (pooled, NavMeshAgent, staggered re-path) spawned by `EnemySpawner` (one `ObjectPool` per `EnemyData`; trickle + waves from `DifficultySettings` formulas; weighted type pick via `EnemyData.firstAppearMinute` + `spawnWeight`; HP/damage scaled at spawn; run clock = `GameManager.ElapsedTime`). Enemy colliders = triggers; player `PlayerContactSensor` overlap applies contact damage.
-- Weapons: `PlayerWeapons` (max 3, slot 0 = Scythe, no duplicates, `ReplaceWeapon` refuses slot 0, `WeaponsChanged` event) fires `WeaponInstance`s (runtime copy of `WeaponData.baseStats` x rarity damage + upgrades). `Projectile` = pooled, no Rigidbody, swept OverlapCapsule; subclasses `HomingProjectile`, `LobProjectile` (flight type = prefab component). Aim = `PlayerAim.AimDirection` / `AimPoint`.
+- Weapons: `PlayerWeapons` (max 4, slot 0 = Scythe, no duplicates, `ReplaceWeapon` refuses slot 0, `WeaponsChanged` event) fires `WeaponInstance`s (runtime copy of `WeaponData.baseStats` x rarity damage + upgrades). `Projectile` = pooled, no Rigidbody, swept OverlapCapsule; subclasses `HomingProjectile`, `LobProjectile` (flight type = prefab component). Aim = `PlayerAim.AimDirection` / `AimPoint`.
 - Level-up rules + weapon pool + rarity tiers (colour, weight, damage mult) live in `UpgradeSettings` SO.
 - XP: `EnemySpawner.EnemyKilled` event -> `XpGemDropper` (pooled gems) -> `PlayerPickupMagnet` -> `PlayerExperience` -> `LevelUpController` (pauses, 3 cards, `UpgradeSettings` SO).
 - Editor gotchas: Enter Play Mode Options = domain reload OFF (statics survive play sessions; reset them). MCP `Unity_RunCommand` exits play mode BEFORE running any command containing `isPlaying = false` -> never mix state reads + exit in one command.
@@ -78,6 +79,7 @@ Mapping to game features: `Planning/RequirementsMapping.md`. Keep coverage when 
 - Boss: `BossDirector` (scene) schedules `ArchfiendEnemy` via `EnemySpawner.SpawnSpecial` (`specialTypes` = pooled, never random). Events `BossWarning/BossSpawned/BossDefeated`, `FirstBossKilled`. Rewards: `LevelUpController.ShowBossReward(n)`. HUD: `BossHealthBar`, `RunHud.ShowBanner`.
 - MCP test hooks: `GameManager.DebugSetElapsed(s)`, `EnemySpawner.DebugStartWave()`, `BossDirector.DebugSpawnNow()`. `System.Reflection` is blocked in `Unity_RunCommand`.
 - Debug keys: F1 stats overlay, F2 camera projection, F3 +50 enemies.
+- Pickups: `PickupDropper` (scene) rolls `PickupSettings` on `EnemyKilled`, pools `Pickup` prefabs (12 per kind, skip when full). Magnet -> `XpGemDropper.AttractAll`, heart -> `PlayerHealth.Heal`. `LevelUpController` has 4 cards (normal offers use 3; layout centres used cards).
 - Pools: prewarm at load via `PoolUtil.Prewarm` (never Instantiate mid-play). XP gem cap 200 (`XpGemDropper.maxGems`), overflow XP merges into one big gem.
 - Physics: Simulation Mode = Script, no `Physics.Simulate` anywhere. Physics = queries only. `PhysicsQuerySync` (GameManager object) syncs transforms once per frame. Never add dynamic Rigidbodies / OnTrigger / OnCollision without revisiting this.
 - Perf test: `Builds/PerfTest*/Cathedral.exe -perftest [-perfseconds N] [-perfout file] [-perfidle] [-perfvsync N] [-perffps N]`. Dev builds also log per-marker spike breakdown. In editor: add `PerfTestMode` in play mode. `-screen-width/-height` args persist in the registry.

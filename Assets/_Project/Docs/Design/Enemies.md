@@ -104,7 +104,7 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
 - **First boss (n=1)** [DECIDED]: guaranteed **Legendary weapon**.
   - Built: no chest. Reward cards open on kill (pause). Random pool weapon player does not hold yet, x2 damage.
   - Free slot -> weapon goes to free slot.
-  - All slots full -> player **picks slot 2 or 3 to replace**. Scythe (slot 1) never replaced.
+  - All slots full -> player **picks slot 2, 3 or 4 to replace** (4 cards: 3 swaps + decline). Scythe (slot 1) never replaced.
   - [DECIDED] Player may accept or decline the Legendary weapon (keep current weapons). [DECIDED] Decline -> pick 1 of 3 Legendary upgrades.
   - Only exception to "slots full = upgrades only" rule (`Weapons.md`).
 - **Later bosses (n>=2)** [DECIDED]: **big stat upgrades**, no new weapons.

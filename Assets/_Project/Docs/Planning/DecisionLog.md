@@ -2,6 +2,13 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-01 — Pickups + 4 weapon slots (from user)
+
+- **Magnet** pickup: 1% drop chance per enemy death. Picking it up pulls **all** XP gems on the map to the player.
+- **Heart** pickup: heals **30** HP (capped at max). Drop: **2%** per enemy death (user picked from options).
+- Player holds max **4 weapons** (was 3). Scythe still slot 1, never replaced. Slots full (4/4) -> upgrades only.
+- [PROPOSAL, built] Pickups fly in from the normal pickup radius (2 m) like gems. Max 12 of each on the floor (extra drops skipped). A heart at full HP is still used up.
+
 ## 2026-11-30 — The Archfiend kit + drops (from user: "build boss" with proposals)
 
 - Boss kit approved: Hellfire Nova (12-fireball ring, 6 s), Ground Slam (1.2 s red circle, 5 m), Summon 6 Imps at 50% HP.

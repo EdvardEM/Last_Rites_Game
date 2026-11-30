@@ -75,6 +75,22 @@ public class XpGemDropper : MonoBehaviour
         overflowGem.Merge(value);
     }
 
+    /// <summary>Magnet pickup: every gem on the floor flies to the player.</summary>
+    public int AttractAll(PlayerExperience target)
+    {
+        int count = 0;
+        // Pool items all live under poolRoot (201 max): a plain walk, no allocation.
+        for (int i = 0; i < poolRoot.childCount; i++)
+        {
+            Transform child = poolRoot.GetChild(i);
+            if (!child.gameObject.activeSelf || !child.TryGetComponent(out XpGem gem) || gem.IsAttracted)
+                continue;
+            gem.Attract(target);
+            count++;
+        }
+        return count;
+    }
+
     private static bool IsOverflowTarget(XpGem gem) =>
         gem != null && gem.gameObject.activeSelf && gem.IsMerged && !gem.IsAttracted;
 }

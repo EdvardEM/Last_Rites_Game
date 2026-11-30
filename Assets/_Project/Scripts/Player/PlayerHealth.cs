@@ -31,6 +31,15 @@ public class PlayerHealth : MonoBehaviour
         HealthChanged?.Invoke(Current, Max);
     }
 
+    /// <summary>Restore HP, capped at max. No effect once dead.</summary>
+    public void Heal(float amount)
+    {
+        if (IsDead || amount <= 0f || Current >= Max)
+            return;
+        Current = Mathf.Min(Max, Current + amount);
+        HealthChanged?.Invoke(Current, Max);
+    }
+
     /// <returns>True if the hit landed (not dead, not invulnerable).</returns>
     public bool TakeDamage(float amount)
     {

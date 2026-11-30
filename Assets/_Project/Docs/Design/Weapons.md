@@ -5,12 +5,12 @@ Status: v0.2 — 2026-11-30 (M4 built)
 ## 1. Fixed rules  [DECIDED]
 
 - All weapons ranged. Shoot projectiles. Damage + projectile speed vary per weapon.
-- Player holds max **3 weapons**.
+- Player holds max **4 weapons** [DECIDED 2026-12-01, was 3].
 - Player starts with **Scythe** (unique to starting character). Scythe sits in slot 1 and can **never be replaced**.
 - New weapons offered at random on level-up, in different **rarity tiers**.
 - **Player aims with mouse. Weapons fire automatically.** Player only aims, never presses fire.
-- All 3 slots full -> level-up offers **only stat upgrades** for held weapons.
-- **Exception — first boss drop:** Legendary weapon. Player may replace one held weapon with it (slot 2 or 3, never scythe).
+- All 4 slots full -> level-up offers **only stat upgrades** for held weapons.
+- **Exception — first boss drop:** Legendary weapon. Player may replace one held weapon with it (slot 2, 3 or 4, never scythe).
 - Later boss drops = big stat upgrades, no new weapons.
 
 ## 2. Weapon stats (data per weapon)
@@ -50,7 +50,7 @@ Same weapon can roll at different rarity. Higher rarity = stat multiplier + colo
 
 - Show 3 cards. No duplicate card in same offer.
 - [DECIDED] Slot 1 = Scythe, locked forever. So only slots 2 + 3 take new weapons.
-- [DECIDED] Slots full (3/3) -> **only upgrade cards** for held weapons. No new weapons, no replacing.
+- [DECIDED] Slots full (4/4) -> **only upgrade cards** for held weapons. No new weapons, no replacing.
 - [DECIDED] Slots free -> 2 of 3 cards = new weapon (random weapon + random rarity), 1 = upgrade for held weapon.
   Lets scythe grow early too. Pool runs dry or upgrades capped -> other kind fills the gap. Card order shuffled.
 - No duplicate weapon: held weapons never offered again.

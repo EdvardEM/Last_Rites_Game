@@ -13,7 +13,7 @@ Main inspiration: Vampire Survivors (genre). Tone/art: dark gothic, cathedral in
 ## 2. Design pillars
 
 1. **Easy to read, hard to survive.** Simple controls, pressure grows forever.
-2. **Every level-up = real choice.** Random weapon offers, rarity tiers, only 3 slots.
+2. **Every level-up = real choice.** Random weapon offers, rarity tiers, only 4 slots.
 3. **Gothic mood.** Stone, candles, stained glass, moonlight, darkness at edges.
 4. **Small scope, finished game.** One character, one map, few enemy types. Polish over size.
 
@@ -57,6 +57,10 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
 ## 7. XP + leveling
 
 - [PROPOSAL] Enemies drop XP gems (soul shards). Player collects by touching (pickup radius pulls them in).
+- [DECIDED 2026-12-01] Rare pickups, rolled per enemy death (`ScriptableObjects/Pickups/PickupSettings.asset`):
+  - **Magnet** (1%): pulls every XP gem on the map to the player.
+  - **Heart** (2%): heals 30 HP, capped at max.
+  Built: `PickupDropper` (scene, pooled 12 per kind) + `Pickup` (spin, bob, pulse, flies in from 2 m).
 - [PROPOSAL] XP needed per level: `xpToNext = 5 + 10 * (level - 1)` (tune later).
 - On level up: game pauses, panel shows 3 random offers. Rules in `Weapons.md`.
 

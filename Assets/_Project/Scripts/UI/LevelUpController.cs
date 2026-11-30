@@ -37,7 +37,10 @@ public class LevelUpController : MonoBehaviour
         public float amount;           // Upgrade
     }
 
-    private const int CardCount = 3;
+    /// <summary>Card objects in the panel. A boss swap offer with 4 slots needs 3 swaps + decline.</summary>
+    private const int CardCount = 4;
+    /// <summary>Cards in a normal level-up / upgrade offer.</summary>
+    private const int OfferCards = 3;
 
     [SerializeField] private PlayerExperience experience;
     [SerializeField] private PlayerWeapons weapons;
@@ -49,6 +52,10 @@ public class LevelUpController : MonoBehaviour
     [SerializeField] private Card[] cards = new Card[CardCount];
     [Tooltip("How strongly the rarity colour tints the card background (0-1).")]
     [Range(0f, 1f)] [SerializeField] private float rarityTint = 0.45f;
+    [Header("Card layout (centred row)")]
+    [SerializeField] private float cardWidthFor3 = 380f;
+    [SerializeField] private float cardWidthFor4 = 340f;
+    [SerializeField] private float cardGap = 50f;
 
     private readonly List<Offer> candidates = new();
     private readonly List<RewardKind> pendingRewards = new();
@@ -144,6 +151,7 @@ public class LevelUpController : MonoBehaviour
 
         Time.timeScale = 0f;
 
+        LayoutCards();
         for (int i = 0; i < cards.Length; i++)
         {
             bool used = i < shownCount;
@@ -191,6 +199,26 @@ public class LevelUpController : MonoBehaviour
             cards[index].button.image.color = Color.Lerp(cardBaseColors[index], rarityColor, rarityTint);
     }
 
+    /// <summary>Centre the used cards in one row; narrower cards when 4 are shown.</summary>
+    private void LayoutCards()
+    {
+        int n = Mathf.Min(shownCount, cards.Length);
+        if (n <= 0)
+            return;
+        float width = n >= 4 ? cardWidthFor4 : cardWidthFor3;
+        float step = width + cardGap;
+        for (int i = 0; i < n; i++)
+        {
+            var rt = (RectTransform)cards[i].button.transform;
+            Vector2 size = rt.sizeDelta;
+            size.x = width;
+            rt.sizeDelta = size;
+            Vector2 pos = rt.anchoredPosition;
+            pos.x = (i - (n - 1) * 0.5f) * step;
+            rt.anchoredPosition = pos;
+        }
+    }
+
     public static string RarityName(Rarity rarity) => rarity switch
     {
         Rarity.Common => "COMMON",
@@ -213,18 +241,18 @@ public class LevelUpController : MonoBehaviour
             Shuffle(newWeaponPool);
         }
 
-        int wantNew = Mathf.Min(upgradeSettings.newWeaponCards, newWeaponPool.Count, CardCount);
+        int wantNew = Mathf.Min(upgradeSettings.newWeaponCards, newWeaponPool.Count, OfferCards);
         int nextNew = 0;
         while (shownCount < wantNew)
             AddNewWeaponOffer(newWeaponPool[nextNew++]);
 
         // Rest: upgrades for held weapons.
-        while (shownCount < CardCount && TryAddUpgradeOffer())
+        while (shownCount < OfferCards && TryAddUpgradeOffer())
         {
         }
 
         // Upgrades ran out (everything capped): fill with more new weapons if any.
-        while (shownCount < CardCount && nextNew < newWeaponPool.Count)
+        while (shownCount < OfferCards && nextNew < newWeaponPool.Count)
             AddNewWeaponOffer(newWeaponPool[nextNew++]);
 
         // Mix positions so new weapons are not always on the left.
@@ -265,7 +293,7 @@ public class LevelUpController : MonoBehaviour
     private void RollLegendaryUpgrades()
     {
         shownCount = 0;
-        while (shownCount < CardCount)
+        while (shownCount < OfferCards)
         {
             CollectUpgrades(Rarity.Legendary);
             if (candidates.Count == 0)
