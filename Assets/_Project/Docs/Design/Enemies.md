@@ -60,18 +60,18 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
 - Tech [DECIDED]: `Physics.OverlapSphere` + knockback through agent velocity (no `AddExplosionForce`: no physics step) + particle burst + short point-light flash.
 
 ### 4.3 Hexfire Caster — ranged  [DECIDED: one type shoots]
-- Demon sorcerer. Keeps 8-10 m from player. Backs off if player gets close.
+- Demon sorcerer. Walks in until 10 m from player, then holds. [DECIDED 2026-11-30] **Never backs off** (back-off removed by user).
 - Line-of-sight raycast before firing (no shots through pillars).
 - Telegraph 0.5 s (hands glow) -> fires slow fireball: 6 m/s, 8 damage, cooldown 3 s.
 - Fireball dies on walls/pillars. Dodgeable by moving.
 - [STRETCH] Player projectiles can destroy fireballs.
-- Built (M5): walks in when > 10 m, backs off 4 m steps when < 8 m, holds between, always faces player.
+- Built (M5): walks in when > 10 m, holds when closer (no retreat), always faces player.
   Fires only with player <= 13 m and line of sight (Linecast on Environment). Fireball aims at player position at release.
   Fireball damage 8 x run damage mult, range 20 m. Tuning on `CasterEnemy` (prefab `Prefabs/Enemies/Caster.prefab`).
 - Fireball visuals [DECIDED: particles, glow, animated particle]: `Prefabs/VFX/Fireball.prefab`.
   Core = particles with a procedural 4x4 fire flipbook (`VFX/Textures/T_FireFlipbook.png`, generated looping noise frames)
   playing per particle + spin + size pulse. Trail = world-space flame particles, noise turbulence, same flipbook.
-  Glow = HDR additive materials + scene Bloom (threshold 1) + flickering point light. Impact = small pooled explosion.
+  Glow = HDR additive materials + scene Bloom (threshold 1) + flickering point light. Core HDR (3, 1.4, 0.45), trail (1.8, 0.65, 0.18): halved after user found bloom too strong. Impact = small pooled explosion.
 - Fireballs: `EnemyProjectile` pooled by scene `EnemyProjectilePool` (64, never grows; caster skips a shot when all busy).
   No collider, no layer: player hit = flat distance check, walls = raycast.
 

@@ -38,7 +38,7 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 - Free slot -> level-up = **2 new-weapon cards + 1 upgrade**. Cards roll **Common/Rare/Epic** only; **Legendary = boss drop only**.
 - New weapon rarity multiplies base damage (x1 / x1.25 / x1.5; Legendary x2).
 - Waves + scaling per `Spawning_Scaling.md` 3, trickle base 1/s. Far enemies (> 30 m) recycle to spawn ring.
-- Caster fireballs: particles, glow, animated particle (user).
+- Caster fireballs: particles, glow, animated particle (user). Caster never backs off from player.
 - Bloater: every blast hurts player in range (fused or killed). Killed/chained blasts also hurt enemies; Imp needs two blasts.
 - Legendary = x2 damage, no bonus effect. Explosions = OverlapSphere + agent knockback (no AddExplosionForce).
 - Game ends only on player death.
@@ -72,7 +72,7 @@ Mapping to game features: `Planning/RequirementsMapping.md`. Keep coverage when 
 - XP: `EnemySpawner.EnemyKilled` event -> `XpGemDropper` (pooled gems) -> `PlayerPickupMagnet` -> `PlayerExperience` -> `LevelUpController` (pauses, 3 cards, `UpgradeSettings` SO).
 - Editor gotchas: Enter Play Mode Options = domain reload OFF (statics survive play sessions; reset them). MCP `Unity_RunCommand` exits play mode BEFORE running any command containing `isPlaying = false` -> never mix state reads + exit in one command.
 - UI: legacy uGUI `Text` (no TMP yet). `GameManager` owns run timer + game over (timeScale 0) + restart. `RunHud` = timer, kills, wave banner.
-- Enemy subtypes: subclass `Enemy` (virtual Awake/Update/Die/`GetDestination`, `OnSpawned`). `BloaterEnemy` = fuse + blast + chain. `CasterEnemy` = keep 8-10 m, LOS, telegraph, fireball. Explosion visuals: `ExplosionPool.Instance.Play` (48 pooled, skips when busy). Enemy fireballs: `EnemyProjectilePool.Instance.Fire` (64 pooled, no collider, flat distance hit).
+- Enemy subtypes: subclass `Enemy` (virtual Awake/Update/Die/`GetDestination`, `OnSpawned`). `BloaterEnemy` = fuse + blast + chain. `CasterEnemy` = walk in to 10 m then hold (never retreats), LOS, telegraph, fireball. Explosion visuals: `ExplosionPool.Instance.Play` (48 pooled, skips when busy). Enemy fireballs: `EnemyProjectilePool.Instance.Fire` (64 pooled, no collider, flat distance hit).
 - Post-processing ON (main camera). Scene `PostVolume` = Bloom only, threshold 1: only HDR colours glow. Fireball = particles with procedural flipbook `VFX/Textures/T_FireFlipbook.png`.
 - MCP test hooks: `GameManager.DebugSetElapsed(s)`, `EnemySpawner.DebugStartWave()`. `System.Reflection` is blocked in `Unity_RunCommand`.
 - Debug keys: F1 stats overlay, F2 camera projection, F3 +50 enemies.

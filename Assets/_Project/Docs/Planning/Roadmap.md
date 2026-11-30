@@ -8,7 +8,7 @@ MVP = M0-M5. M6-M7 = make it pretty + course extras.
 **Done:** M0-M4, M5 steps 1-3 (waves + scaling + run HUD, Brimstone Bloater, Hexfire Caster).
 **Next:** M5 step 4 = The Archfiend (boss) + drops. Order: Archfiend + drops -> Hellknight -> debug keys.
 
-M5 step 3: `CasterEnemy` (uses new `Enemy.GetDestination()` hook), `EnemyProjectile` + scene `EnemyProjectilePool.Instance.Fire(...)` (reuse for boss Nova). Post-processing on + Bloom volume. MCP-tested: holds 9.5 m, backs off 4 -> 8.6 m, fireball hit 11.6 (8 x 1.45), no shots with pillar in line, 47 casters / 43 fireballs = 4.3 ms avg / 6.4 ms worst. Not eyeballed: bloom in real game view (capture was LDR), hand glow.
+M5 step 3: `CasterEnemy` (uses new `Enemy.GetDestination()` hook), `EnemyProjectile` + scene `EnemyProjectilePool.Instance.Fire(...)` (reuse for boss Nova). Post-processing on + Bloom volume. MCP-tested: holds 9.5 m, (back-off later removed by user: holds at 4 m and keeps firing), fireball hit 11.6 (8 x 1.45), no shots with pillar in line, 47 casters / 43 fireballs = 4.3 ms avg / 6.4 ms worst. Not eyeballed: bloom in real game view (capture was LDR), hand glow.
 
 M5 step 2: `BloaterEnemy : Enemy` (Enemy now has virtual Awake/Update/Die + OnSpawned). `ExplosionPool.Instance.Play(pos, r)` = pooled VFX (48, never grows; skips visual when all busy). `EnemyData.prewarmCount` (0 = full cap). MCP-tested: fuse hit 26 dmg + no XP, kill-first blast kills 4 Imps not player, 3-Bloater chain, 200-crowd chain worst frame 8.8 ms. Gotcha: MCP warp + overlap in one command reads stale physics (sync once per frame), split into two commands.
 

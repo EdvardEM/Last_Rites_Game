@@ -2,6 +2,11 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-11-30 — Caster tweaks (from user, after Caster report)
+
+- Caster **never walks away** from the player. Back-off removed; it holds once within 10 m.
+- Fireball bloom too strong: fireball HDR colours halved (Bloom volume unchanged).
+
 ## 2026-11-30 — Hexfire Caster + fireball look (from user)
 
 - Caster built per Enemies.md 4.3.

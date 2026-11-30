@@ -1,9 +1,8 @@
 using UnityEngine;
-using UnityEngine.AI;
 
 /// <summary>
-/// Hexfire Caster (Enemies.md 4.3). Keeps minRange..maxRange from the player: walks in when
-/// far, backs off when close, holds in between. Always faces the player. With line of sight
+/// Hexfire Caster (Enemies.md 4.3). Walks in until within maxRange of the player, then holds
+/// its ground (never retreats, even if the player closes in). Always faces the player. With line of sight
 /// and the player in fire range: hands glow for the telegraph, then a fireball flies at the
 /// player's position at release time (dodge by moving).
 /// </summary>
@@ -12,10 +11,8 @@ public class CasterEnemy : Enemy
     private static readonly int BaseColorProp = Shader.PropertyToID("_BaseColor");
 
     [Header("Spacing (m)")]
-    [SerializeField] private float minRange = 8f;
+    [Tooltip("Stops walking once this close to the player.")]
     [SerializeField] private float maxRange = 10f;
-    [Tooltip("How far one back-off step walks.")]
-    [SerializeField] private float backOffStep = 4f;
     [SerializeField] private float turnSpeed = 540f;
 
     [Header("Attack")]
@@ -67,18 +64,7 @@ public class CasterEnemy : Enemy
     {
         Vector3 to = target.position - transform.position;
         to.y = 0f;
-        float dist = to.magnitude;
-
-        if (dist > maxRange)
-            return target.position;
-
-        if (dist < minRange && dist > 0.01f)
-        {
-            Vector3 away = transform.position - to / dist * backOffStep;
-            if (NavMesh.SamplePosition(away, out NavMeshHit hit, 2f, NavMesh.AllAreas))
-                return hit.position;
-        }
-        return transform.position; // hold
+        return to.sqrMagnitude > maxRange * maxRange ? target.position : transform.position; // hold, never retreat
     }
 
     protected override void Update()
