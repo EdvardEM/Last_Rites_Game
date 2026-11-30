@@ -2,6 +2,12 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-11-30 — Hexfire Caster + fireball look (from user)
+
+- Caster built per Enemies.md 4.3.
+- Fireballs: **particles, glowing, animated particle** (user). Built as procedural flipbook particles + HDR + Bloom + point light.
+- Post-processing now ON for the main camera; scene `PostVolume` adds **Bloom only** (threshold 1, intensity 1.2). Only HDR colours (> 1) bloom.
+
 ## 2026-11-30 — Bloater balance (from user, after Bloater test report)
 
 - Imp needs **two Bloater blasts** to die: enemy blast damage 12 x run HP mult (60% of Imp HP).

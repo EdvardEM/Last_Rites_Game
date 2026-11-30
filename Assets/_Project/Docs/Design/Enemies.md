@@ -34,7 +34,7 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
 |---|---|---|---|---|---|---|---|
 | 1 | Imp | Swarmer (melee) | 20 [DECIDED: 2 scythe hits] | 4 [DECIDED] | 15 [DECIDED] | 1 | 0:00 |
 | 2 | Brimstone Bloater | Exploder | 20 | 4.5 | — (explodes) | 2 | 1:00 (built) |
-| 3 | Hexfire Caster | Ranged (shoots) | 15 | 3.0 | 4 | 2 | 2:00 |
+| 3 | Hexfire Caster | Ranged (shoots) | 15 | 3.0 | 4 | 2 | 2:00 (built) |
 | B | The Archfiend | Boss | 1500 | 2.5 | 25 | 100 | 5:00, then every 5 min |
 | 4 | Hellknight | Post-boss elite | 120 | 4.0 | 18 | 10 | After first boss dies |
 
@@ -65,6 +65,15 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
 - Telegraph 0.5 s (hands glow) -> fires slow fireball: 6 m/s, 8 damage, cooldown 3 s.
 - Fireball dies on walls/pillars. Dodgeable by moving.
 - [STRETCH] Player projectiles can destroy fireballs.
+- Built (M5): walks in when > 10 m, backs off 4 m steps when < 8 m, holds between, always faces player.
+  Fires only with player <= 13 m and line of sight (Linecast on Environment). Fireball aims at player position at release.
+  Fireball damage 8 x run damage mult, range 20 m. Tuning on `CasterEnemy` (prefab `Prefabs/Enemies/Caster.prefab`).
+- Fireball visuals [DECIDED: particles, glow, animated particle]: `Prefabs/VFX/Fireball.prefab`.
+  Core = particles with a procedural 4x4 fire flipbook (`VFX/Textures/T_FireFlipbook.png`, generated looping noise frames)
+  playing per particle + spin + size pulse. Trail = world-space flame particles, noise turbulence, same flipbook.
+  Glow = HDR additive materials + scene Bloom (threshold 1) + flickering point light. Impact = small pooled explosion.
+- Fireballs: `EnemyProjectile` pooled by scene `EnemyProjectilePool` (64, never grows; caster skips a shot when all busy).
+  No collider, no layer: player hit = flat distance check, walls = raycast.
 
 ### 4.4 The Archfiend — boss  [DECIDED: every 5 min, stronger each time]
 

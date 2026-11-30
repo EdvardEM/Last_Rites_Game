@@ -71,6 +71,9 @@ public class Enemy : MonoBehaviour
         OnSpawned();
     }
 
+    /// <summary>Where to walk on each re-path. Default: straight at the target.</summary>
+    protected virtual Vector3 GetDestination() => target.position;
+
     /// <summary>Per-type reset after Spawn() set the shared state.</summary>
     protected virtual void OnSpawned() { }
 
@@ -93,7 +96,7 @@ public class Enemy : MonoBehaviour
             // Far-recycle check rides on the staggered re-path timer: no extra per-frame cost.
             if (owner != null && (transform.position - target.position).sqrMagnitude > owner.RecycleDistanceSqr)
                 owner.Recycle(this);
-            agent.SetDestination(target.position);
+            agent.SetDestination(GetDestination());
         }
     }
 

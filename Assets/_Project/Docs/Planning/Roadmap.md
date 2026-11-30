@@ -5,8 +5,10 @@ MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
 ## Handoff — status 2026-11-30 (end of session)
 
-**Done:** M0-M4, M5 step 1 (waves + scaling + run HUD), M5 step 2 (Brimstone Bloater).
-**Next:** M5 step 3 = Hexfire Caster. Order: Caster -> Archfiend + drops -> Hellknight -> debug keys.
+**Done:** M0-M4, M5 steps 1-3 (waves + scaling + run HUD, Brimstone Bloater, Hexfire Caster).
+**Next:** M5 step 4 = The Archfiend (boss) + drops. Order: Archfiend + drops -> Hellknight -> debug keys.
+
+M5 step 3: `CasterEnemy` (uses new `Enemy.GetDestination()` hook), `EnemyProjectile` + scene `EnemyProjectilePool.Instance.Fire(...)` (reuse for boss Nova). Post-processing on + Bloom volume. MCP-tested: holds 9.5 m, backs off 4 -> 8.6 m, fireball hit 11.6 (8 x 1.45), no shots with pillar in line, 47 casters / 43 fireballs = 4.3 ms avg / 6.4 ms worst. Not eyeballed: bloom in real game view (capture was LDR), hand glow.
 
 M5 step 2: `BloaterEnemy : Enemy` (Enemy now has virtual Awake/Update/Die + OnSpawned). `ExplosionPool.Instance.Play(pos, r)` = pooled VFX (48, never grows; skips visual when all busy). `EnemyData.prewarmCount` (0 = full cap). MCP-tested: fuse hit 26 dmg + no XP, kill-first blast kills 4 Imps not player, 3-Bloater chain, 200-crowd chain worst frame 8.8 ms. Gotcha: MCP warp + overlap in one command reads stale physics (sync once per frame), split into two commands.
 
@@ -61,7 +63,7 @@ Git repo on `main` (see CLAUDE.md "GIT"). No remote.
 - [x] Damage/HP/spawn-rate scaling. Alive cap + far-enemy recycle. (2026-11-30)
 - [x] HUD timer + kill count (`RunHud`). (2026-11-30)
 - [x] Brimstone Bloater (fuse + explosion, chain reactions). (2026-11-30)
-- Hexfire Caster (keeps distance, fireballs, enemy projectile pool).
+- [x] Hexfire Caster (keeps distance, fireballs, enemy projectile pool). (2026-11-30)
 - The Archfiend boss every 5 min: warning, HP bar, nova/slam/summon, per-appearance scaling, queue rule.
 - Boss drops: 1st = Legendary weapon + replace-slot UI. Later = pick 1 of 3 big upgrades.
 - Hellknight unlock after first boss kill (charge + fire stomp).
