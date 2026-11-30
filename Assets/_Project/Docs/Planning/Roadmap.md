@@ -1,0 +1,74 @@
+# Roadmap
+
+Build order. Each milestone = playable. Deadline: [OPEN] — ask user.
+MVP = M0-M5. M6-M7 = make it pretty + course extras.
+
+## Handoff — status 2026-11-30 (end of session)
+
+**Done:** M0, M1, M2, M3 + post-M3 user tweaks (Imp HP 20 = 2 scythe hits; aim ring + arrow under player).
+**Next:** M4 (weapon pool + rarity + 3 slots). Not started.
+
+M4 starting points (already in code):
+- `WeaponData` SO (stats struct, `projectilePrefab`, `upgradableStats`). Only asset: `ScriptableObjects/Weapons/Scythe.asset`.
+- `PlayerWeapons.AddWeapon(data)` + `MaxSlots = 3`. Slot 0 = Scythe. No replace/remove API yet.
+- `Rarity` enum + full rarity upgrade table in `UpgradeSettings.asset` (Weapons.md 4.1). Rarity weights (Weapons.md 3) NOT in any SO yet.
+- `LevelUpController.RollOffers()` = Common upgrade cards for held weapons only. M4 adds new-weapon cards, rarity roll, card colours, slots-full rule.
+- `Projectile` supports straight shots only. Homing / lob / radial `targeting` (Weapons.md 2) not built.
+- No HUD weapon slots yet. Game Over panel does not list weapons yet.
+- Weapon pick for M4 (which 3-5 from Weapons.md 6) = [OPEN], ask user.
+
+Not hand-tested yet (user only confirmed WASD, wheel zoom, Imp HP + aim ring request): gamepad aim, F1/F3 keys, hit flash/blink, Quit button, mouse clicks on level-up cards. New uGUI F1 overlay not eyeballed yet (MCP-tested only).
+
+Testing via MCP (see CLAUDE.md "Editor gotchas"): set `Application.runInBackground = true` in play mode, otherwise time freezes while Unity is unfocused. Real keyboard/mouse input is ignored while unfocused; drive tests through code (`SpawnBurst`, `Button.onClick.Invoke()`, `gem.Attract`). Render screenshots with `Camera.Render()` into a RenderTexture (UI overlay not included). Put the exit (`isPlaying = false`) in its own command.
+
+Project is **not a git repo**. Everything is saved on disk only.
+
+## M0 — Setup ✅ (2026-11-30)
+- [x] Install `com.unity.ai.navigation` 2.0.17, `com.unity.probuilder` 6.1.4, `com.unity.cinemachine` 6.6.0.
+- [x] Folder layout under `Assets/_Project/` (Scripts, Prefabs, ScriptableObjects, Materials, Shaders, Scenes, Art, Audio, VFX, UI).
+- [x] Main scene `Assets/_Project/Scenes/Cathedral.unity` (only scene in build). Layers: Player 8, Enemy 9, Projectile 10, Pickup 11, Environment 12.
+
+## M1 — Move + camera ✅ (2026-11-30)
+- [x] Player capsule (`Prefabs/Player/Player.prefab`), camera-relative WASD/stick movement (`PlayerMovement` + `PlayerData` SO).
+- [x] Isometric Cinemachine follow camera + wheel / d-pad zoom (`IsoCameraRig`, new `Player/Zoom` action).
+- [x] Perspective vs ortho tested. [DECIDED] Orthographic default. F2 swaps in play (debug).
+- Test floor + 6 pillars in `Cathedral.unity` (M2 reuses them).
+
+## M2 — Enemies chase + contact damage ✅ (2026-11-30)
+- [x] Flat test floor with 6 pillars, baked NavMesh (`NavMeshSurface` on Environment, data in `Scenes/Cathedral/`).
+- [x] Imp chases via NavMeshAgent (staggered re-path 0.25 s, low-quality avoidance). Pooled per type (`EnemySpawner`, `ObjectPool<Enemy>`). Trickle 0.5/s on 18-22 m ring, cap 250.
+- [x] Player HP 100, contact damage (overlap sensor, enemy colliders = triggers), 0.5 s i-frames + red flash/blink, HP bar.
+- [x] Death -> Game Over panel (time survived) -> Restart / Quit.
+- [x] Perf: 250 Imps crowding a still player = ~3.3 ms frame, ~3.5 ms main-thread CPU (in editor). Worst spike 21 ms. Debug overlay F1, +50 Imps F3.
+- [x] Perf pass (post-M3): moving-player crowd test done via MCP. GC stutter from IMGUI overlay fixed, kinematic RBs on Imp/XpGem, Enemy/Pickup layers off in collision matrix, 240 FPS cap. See DecisionLog.
+
+## M3 — Scythe + XP + level up ✅ (2026-11-30)
+- [x] Mouse aim (`PlayerAim`: camera ray -> ground plane). Player faces cursor. Gamepad right stick aims too.
+- [x] Scythe projectile (pooled), auto-fires toward cursor. `WeaponData` SO + `WeaponInstance` runtime stats. Procedural crescent mesh. Swept-capsule hits, pierce, knockback, walls stop slashes.
+- [x] Enemy HP, white hit flash, death, XP gem drop (`XpGemDropper`, pooled), magnet pickup (radius 2 m).
+- [x] XP bar + level label, level up -> pause -> 3 cards (Common upgrades for held weapons, `UpgradeSettings` SO) -> resume. Multi-level-ups queue.
+- [x] Game Over shows kills + level.
+
+## M4 — Weapon pool + rarity + 3 slots
+- `WeaponData` ScriptableObjects. 3-5 extra weapons.
+- Rarity roll + multipliers. 3 random cards. Scythe slot locked. Slots full -> upgrade cards only.
+- HUD weapon slots.
+
+## M5 — Waves, full demon roster, boss (MVP done)
+- Wave spawner, spawn ring, `DifficultySettings` SO.
+- Damage/HP/spawn-rate scaling. Alive cap + far-enemy recycle.
+- Brimstone Bloater (fuse + explosion, chain reactions).
+- Hexfire Caster (keeps distance, fireballs, enemy projectile pool).
+- The Archfiend boss every 5 min: warning, HP bar, nova/slam/summon, per-appearance scaling, queue rule.
+- Boss drops: 1st = Legendary weapon + replace-slot UI. Later = pick 1 of 3 big upgrades.
+- Hellknight unlock after first boss kill (charge + fire stomp).
+- Timer + kill count. Debug keys (incl. skip to 4:50, spawn boss N).
+
+## M6 — Cathedral + lighting
+- ProBuilder cathedral: nave, aisles, pillars, pews, altar.
+- Materials, moonlight + candles, baked GI, re-bake NavMesh.
+- Particles: candle flames, dust motes.
+
+## M7 — Polish + course extras
+- Shader Graph hit flash + dissolve. Low-HP vignette.
+- Animations (models). [STRETCH] ragdolls, boss, audio, best time, GPU-instanced gems.

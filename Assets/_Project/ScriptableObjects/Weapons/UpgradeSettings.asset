@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1077eb0c388bdf44ab5ccd78d4ea2f47, type: 3}
+  m_Name: UpgradeSettings
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeSettings
+  upgrades:
+  - stat: 0
+    common: 0.1
+    rare: 0.2
+    epic: 0.35
+    legendary: 0.6
+  - stat: 1
+    common: 0.05
+    rare: 0.1
+    epic: 0.15
+    legendary: 0.25
+  - stat: 2
+    common: 0.1
+    rare: 0.2
+    epic: 0.3
+    legendary: 0.5
+  - stat: 3
+    common: 0.1
+    rare: 0.15
+    epic: 0.25
+    legendary: 0.4
+  - stat: 4
+    common: 0
+    rare: 1
+    epic: 1
+    legendary: 2
+  - stat: 5
+    common: 0
+    rare: 0
+    epic: 1
+    legendary: 2
+  minCooldown: 0.15
+  maxProjectileCount: 12

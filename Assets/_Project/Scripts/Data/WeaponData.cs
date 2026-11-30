@@ -1,0 +1,66 @@
+using System;
+using UnityEngine;
+
+public enum WeaponStat
+{
+    Damage,
+    FireRate,
+    ProjectileSpeed,
+    Size,
+    Pierce,
+    ProjectileCount,
+}
+
+[Serializable]
+public struct WeaponStats
+{
+    [Tooltip("Damage per hit.")]
+    public float damage;
+    [Tooltip("m/s.")]
+    public float projectileSpeed;
+    [Tooltip("Seconds between volleys.")]
+    public float cooldown;
+    [Tooltip("Projectiles per volley.")]
+    public int projectileCount;
+    [Tooltip("Degrees between projectiles in a volley.")]
+    public float spreadAngle;
+    [Tooltip("Enemies passed through before the projectile dies (0 = dies on first hit).")]
+    public int pierce;
+    [Tooltip("Metres before despawn.")]
+    public float range;
+    [Tooltip("Projectile scale (hitbox + visual).")]
+    public float size;
+    [Tooltip("Push applied to enemies on hit (m/s added to agent velocity).")]
+    public float knockback;
+}
+
+/// <summary>
+/// One weapon type. Runtime copies live in WeaponInstance so upgrades never touch the asset.
+/// </summary>
+[CreateAssetMenu(fileName = "WeaponData", menuName = "Survivors/Weapon Data")]
+public class WeaponData : ScriptableObject
+{
+    public string displayName = "Weapon";
+    [TextArea] public string description;
+    public Projectile projectilePrefab;
+
+    public WeaponStats baseStats = new()
+    {
+        damage = 10f,
+        projectileSpeed = 12f,
+        cooldown = 1f,
+        projectileCount = 1,
+        spreadAngle = 15f,
+        pierce = 0,
+        range = 10f,
+        size = 1f,
+        knockback = 0f,
+    };
+
+    [Tooltip("Stats that level-up cards may improve for this weapon.")]
+    public WeaponStat[] upgradableStats =
+    {
+        WeaponStat.Damage, WeaponStat.FireRate, WeaponStat.ProjectileSpeed,
+        WeaponStat.Size, WeaponStat.Pierce, WeaponStat.ProjectileCount,
+    };
+}

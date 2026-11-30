@@ -1,0 +1,110 @@
+# Enemies
+
+Status: roster + names decided. Stats = proposal. More enemy talk planned with user. 2026-11-30
+
+## 1. Fixed rules  [DECIDED]
+
+- Theme: **demons**.
+- **3 regular enemy types + 1 boss.** Plus a **4th type that spawns only after the first boss is killed** (stronger than the other 3).
+- One regular type **shoots projectiles**.
+- Roster uses **explosions** (user: "explosions are cool").
+- Boss appears **every 5 minutes** (5:00, 10:00, 15:00, ...). **Stronger each time.**
+- **First boss** drops guaranteed weapon of **highest tier** (Legendary). Player may **replace one held weapon** with it (scythe excluded).
+- **Later bosses** drop **big stat upgrades**, not new weapons.
+- Enemies spawn in waves, endless, chase player, deal contact damage.
+- Enemy damage + spawn rate rise the longer player survives (see `Spawning_Scaling.md`).
+- Names below: user approved.
+- Visual style / model source: [OPEN] — user answers later.
+
+## 2. Base behaviour  [PROPOSAL]
+
+- Movement: NavMeshAgent chases player, paths around pillars + pews.
+- Re-path on timer (0.2-0.5 s, staggered) not every frame -> perf.
+- Separation: agent avoidance (low quality) or simple push-apart so crowds do not stack.
+- Contact: trigger collider on enemy. Deals `contactDamage` to player (player i-frames limit hit rate).
+- On hit: white flash (shader), small knockback.
+- On death: dissolve shader or particles, drop XP gem, return to pool.
+- All stats below = base values at minute 0. Runtime HP/damage = base x difficulty multipliers.
+
+## 3. Roster overview
+
+Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
+
+| # | Name | Role | HP | Speed (m/s) | Contact dmg | XP | First appears |
+|---|---|---|---|---|---|---|---|
+| 1 | Imp | Swarmer (melee) | 20 [DECIDED: 2 scythe hits] | 3.5 | 5 | 1 | 0:00 |
+| 2 | Brimstone Bloater | Exploder | 20 | 4.5 | — (explodes) | 2 | 1:00 |
+| 3 | Hexfire Caster | Ranged (shoots) | 15 | 3.0 | 4 | 2 | 2:00 |
+| B | The Archfiend | Boss | 1500 | 2.5 | 25 | 100 | 5:00, then every 5 min |
+| 4 | Hellknight | Post-boss elite | 120 | 4.0 | 18 | 10 | After first boss dies |
+
+## 4. Types in detail
+
+### 4.1 Imp — swarmer
+- Small fast-ish demon. Core of every wave. Comes in packs.
+- Plain NavMesh chase. Contact damage only.
+
+### 4.2 Brimstone Bloater — exploder  [DECIDED: explosions]
+- Swollen demon full of hellfire. Rushes player.
+- Near player (< 2 m): fuse 0.8 s — swells, glows red, hiss SFX (telegraph so player can dodge).
+- Then explodes: radius 3 m, 20 damage to player.
+- Killed by player first: explodes instantly but damages **enemies only** + knockback. Rewards killing it inside crowd.
+- Explosions chain-trigger nearby Bloaters.
+- Tech: `Physics.OverlapSphere` + `Rigidbody.AddExplosionForce` + particle burst + short point-light flash.
+
+### 4.3 Hexfire Caster — ranged  [DECIDED: one type shoots]
+- Demon sorcerer. Keeps 8-10 m from player. Backs off if player gets close.
+- Line-of-sight raycast before firing (no shots through pillars).
+- Telegraph 0.5 s (hands glow) -> fires slow fireball: 6 m/s, 8 damage, cooldown 3 s.
+- Fireball dies on walls/pillars. Dodgeable by moving.
+- [STRETCH] Player projectiles can destroy fireballs.
+
+### 4.4 The Archfiend — boss  [DECIDED: every 5 min, stronger each time]
+
+**Spawn**
+- Every 5 min: 5:00, 10:00, 15:00, ...
+- Warning 10 s before: bell toll + screen banner. Spawns at edge of spawn ring.
+- Regular spawns drop to 50% while boss alive.
+- [PROPOSAL] Boss still alive at next 5-min mark -> next boss waits, spawns 30 s after current one dies. Never two bosses at once.
+
+**Base kit** [PROPOSAL]
+- Big (3x scale), slow, tanky. Boss HP bar top of screen with appearance number ("Archfiend II").
+- **Hellfire Nova** — ring of 12 fireballs outward, every 6 s.
+- **Ground Slam** — red circle telegraph 1.2 s, then explosion radius 5 m.
+- **Summon** — at 50% HP calls 6 Imps.
+
+**Gets stronger each appearance** [PROPOSAL] (`n` = appearance number, 1, 2, 3, ...)
+- HP: base x difficulty HP mult x `1.5^(n-1)`.
+- Damage: base x difficulty dmg mult x `1.25^(n-1)`.
+- Attack cooldowns: -10% per appearance (floor 50% of base).
+- New tricks: n=2 summons Bloaters instead of Imps. n=3+ Nova fires 2 rings. n=4+ summons Hellknights.
+
+**Drops**
+- **First boss (n=1)** [DECIDED]: guaranteed **Legendary weapon**.
+  - Chest shows offered weapon. [PROPOSAL] Random weapon player does not hold yet.
+  - Free slot -> weapon goes to free slot.
+  - All slots full -> player **picks slot 2 or 3 to replace**. Scythe (slot 1) never replaced.
+  - [PROPOSAL] Player may decline (keep current weapons) -> gets one Legendary upgrade instead.
+  - Only exception to "slots full = upgrades only" rule (`Weapons.md`).
+- **Later bosses (n>=2)** [DECIDED]: **big stat upgrades**, no new weapons.
+  - [PROPOSAL] Chest shows 3 Legendary upgrade cards. Pick 1. Any held weapon, scythe included.
+
+### 4.5 Hellknight — post-boss elite  [DECIDED: spawns after first boss kill, stronger]
+- Armoured demon knight. Strongest regular type.
+- Knockback resist 80%.
+- Charge: player within 7 m -> stops 0.6 s (telegraph, red glow) -> dash 12 m/s for 1 s. Hit = 25 damage.
+- Charge ends with fire stomp: small explosion radius 2 m.
+- Joins normal waves once first boss is dead. Share of spawns rises over time.
+- First boss never killed -> Hellknights never spawn.
+
+## 5. Open questions  [OPEN]
+
+- Q7: visuals — primitives/low-poly, Asset Store, or AI-generated? User answers later, along with more enemy talk.
+
+## 6. Data layout  [PROPOSAL]
+
+- `EnemyData` ScriptableObject: `prefab`, `maxHP`, `moveSpeed`, `contactDamage`, `xpDrop`,
+  `knockbackResist`, `firstAppearMinute`, `spawnWeight`, `requiresBossKill` (bool, Hellknight).
+- `BossData`: spawn interval (300 s), per-appearance HP/damage growth, cooldown reduction + floor,
+  attack unlocks by appearance, drop rule (n=1 Legendary weapon w/ replace, n>=2 Legendary upgrades).
+- Enemy fireballs = own pool (`EnemyProjectile`), separate layer from player projectiles.

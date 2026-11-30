@@ -1,0 +1,53 @@
+using System;
+using UnityEngine;
+
+/// <summary>
+/// Player HP with a short invulnerability window after each hit.
+/// </summary>
+public class PlayerHealth : MonoBehaviour
+{
+    [SerializeField] private PlayerData data;
+
+    private float invulnerableUntil;
+
+    public float Current { get; private set; }
+    public float Max => data.maxHealth;
+    public bool IsDead { get; private set; }
+    public bool IsInvulnerable => Time.time < invulnerableUntil;
+
+    /// <summary>Damage actually taken.</summary>
+    public event Action<float> Damaged;
+    /// <summary>(current, max)</summary>
+    public event Action<float, float> HealthChanged;
+    public event Action Died;
+
+    private void Awake()
+    {
+        Current = data.maxHealth;
+    }
+
+    private void Start()
+    {
+        HealthChanged?.Invoke(Current, Max);
+    }
+
+    /// <returns>True if the hit landed (not dead, not invulnerable).</returns>
+    public bool TakeDamage(float amount)
+    {
+        if (IsDead || IsInvulnerable || amount <= 0f)
+            return false;
+
+        Current = Mathf.Max(0f, Current - amount);
+        invulnerableUntil = Time.time + data.invulnerabilityDuration;
+
+        Damaged?.Invoke(amount);
+        HealthChanged?.Invoke(Current, Max);
+
+        if (Current <= 0f)
+        {
+            IsDead = true;
+            Died?.Invoke();
+        }
+        return true;
+    }
+}

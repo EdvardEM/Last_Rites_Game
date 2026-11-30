@@ -1,0 +1,92 @@
+# Decision Log
+
+Newest on top. Format: date — decision — source.
+
+## 2026-11-30 — Physics step off + perf test harness (from user, after profiling)
+
+- Physics Simulation Mode = **Script**, nothing calls `Physics.Simulate`. Game uses physics for queries only.
+  `PhysicsQuerySync` (on GameManager) calls `Physics.SyncTransforms()` once per frame. Removes 1-6 ms physics spikes
+  (crowded enemy trigger pairs). Sync costs ~0.1 ms/frame. Kills, contact damage, gem pickup verified.
+- `PerfTestMode`: automated perf test (`Cathedral.exe -perftest`), per-frame engine marker breakdown in dev builds.
+- Findings (RTX 4080 SUPER, 4K 240 Hz): build hitches 15-135 ms happen **even with the game idle** (no enemies, no
+  shots), with any API (DX11/DX12), vsync, FPS cap (240/237/120), resolution. All time sits in present/swap-chain waits.
+  -> Remaining hitches come from this PC's display/driver/OS pipeline, not game code. Editor adds more (GameView.Repaint).
+- FPS cap 240 stays (no measurable difference vs 237 / 120).
+
+
+- All pools prewarm at load (`PoolUtil.Prewarm`): enemies = 1.25 x alive cap / type count, 32 projectiles per weapon,
+  all gems. Gameplay never calls Instantiate. New weapon (M4) builds its pool during the level-up pause.
+- Hit flash sets a MaterialPropertyBlock only while flashing, then clears it. Kept blocks pushed every enemy out of SRP Batcher.
+- **XP gem floor cap 200.** Past cap, new XP merges into one big gem (1.8x size). No XP lost. Resolves gem-merge [STRETCH].
+- Test (editor): 150-enemy burst -> 0 new objects. 750 kills -> 201 gems, big gem holds 550 XP, pickup gives all of it.
+
+## 2026-11-30 — Frame cap + perf fixes (from user, after frame-drop report)
+
+- FPS cap **240** (`GameManager.targetFrameRate`, vSync off). Steady frames > uncapped 300+ fps with spikes.
+- Perf fixes approved: GC-free debug overlay (uGUI, text 4x/s), kinematic Rigidbody on Imp + XpGem prefabs,
+  Enemy + Pickup layers off in physics collision matrix (all hits use queries, which ignore the matrix).
+- Result (editor, 250 Imps, moving player): game garbage 7.7 KB -> 0.4 KB per frame, GC pauses (up to 14 ms) gone,
+  synced static colliders 285 -> 1. Remaining spikes = EditorLoop (editor itself) + rare render hitch.
+
+## 2026-11-30 — Imp HP + aim indicator (from user, after M3 play-test)
+
+- Imp must take **two scythe hits** to kill. Imp base HP 10 -> 20 (scythe base damage 10).
+- Faint transparent circle under player with arrow pointing at cursor direction. Shows where shots go.
+
+## 2026-11-30 — Camera projection (from user, after M1 play-test)
+
+- Orthographic camera is the default. Resolves Q6.
+- WASD movement + wheel zoom confirmed working by user.
+
+## 2026-11-30 — Camera tooling (from user)
+
+- Use Cinemachine for the camera. Installed `com.unity.cinemachine` 6.6.0 in M0.
+- Ortho vs perspective still open (Q6).
+
+## 2026-11-30 — Boss answers (from user)
+
+- First boss drop (Legendary weapon) lets player replace one current weapon with it. Solves slots-full conflict.
+- Boss appears every 5 minutes. Gets stronger each time.
+- After first boss: boss drops big stat upgrades, not new weapons.
+- Enemy names approved: Imp, Brimstone Bloater, Hexfire Caster, The Archfiend, Hellknight.
+- More enemy talk later (incl. visuals).
+
+## 2026-11-30 — Enemy + aim + slot answers (from user)
+
+- Enemy theme: demons.
+- 3 regular enemy types + 1 boss.
+- One regular type shoots projectiles.
+- Explosions wanted -> exploder type in roster.
+- Boss spawns on timer at 5:00. Drops guaranteed weapon of highest tier (Legendary).
+- 4th enemy type spawns only after boss is killed. Stronger than other types.
+- Player aims with mouse. Weapons fire automatically. Player only aims.
+- All 3 slots full -> level-up offers only stat upgrades for held weapons.
+- Scythe can never be replaced.
+- Enemy visuals / model source: user answers later.
+
+## 2026-11-30 — Initial brief (from user)
+
+- Genre: 3D survivors-like, inspired by Vampire Survivors.
+- Camera: isometric top-down view, 3D world.
+- Player moves in all directions on map.
+- Enemies spawn in waves. Endless ("infinite scalability").
+- Enemies follow player. Player takes damage on contact.
+- Art: gothic. Setting: inside cathedral.
+- Weapons: ranged, shoot projectiles, varying damage + speed.
+- New weapons offered at random on level-up, in rarity tiers.
+- Max 3 weapons held.
+- One playable character for now. Starts with unique weapon: scythe that shoots projectiles.
+- Game runs until player dies.
+- Longer survival -> enemies deal more damage + spawn more often.
+- Enemy types: not defined yet -> discuss with user.
+- Docs live in `Assets/_Project/Docs/`. Summary in project root `CLAUDE.md`.
+
+## Open questions
+
+| # | Question | Default until answered |
+|---|---|---|
+| Q5 | Deadline + team size? | Unknown. |
+| Q7 | Enemy visuals + art source: primitives, Asset Store, AI-generated? More enemy talk later. | ProBuilder blockout + primitives first. |
+
+Resolved: Q1 enemy roster, Q2 aim (mouse aim + auto-fire), Q3 slots full (upgrades only), Q4 scythe (never replaced),
+Q6 camera (orthographic), Q8 first boss drop (replace a held weapon), Q9 boss every 5 min + stronger, Q10 names approved.

@@ -1,0 +1,141 @@
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Pool;
+
+/// <summary>
+/// Pooled enemy. Chases the target with a NavMeshAgent, re-pathing on a
+/// staggered timer instead of every frame. Contact damage is read by the
+/// player's PlayerContactSensor. Flashes white when hit.
+/// </summary>
+[RequireComponent(typeof(NavMeshAgent))]
+public class Enemy : MonoBehaviour
+{
+    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+
+    [SerializeField] private Color hitFlashColor = Color.white;
+    [SerializeField] private float hitFlashDuration = 0.08f;
+
+    private NavMeshAgent agent;
+    private Renderer[] renderers;
+    private MaterialPropertyBlock flashBlock;
+    private bool flashing;
+    private float flashTimer;
+
+    private EnemyData data;
+    private Transform target;
+    private EnemySpawner owner;
+    private IObjectPool<Enemy> pool;
+    private float repathTimer;
+    private float health;
+    private float damageMultiplier = 1f;
+
+    public EnemyData Data => data;
+    public bool IsAlive { get; private set; }
+    public float Health => health;
+    public float ContactDamage => data != null ? data.contactDamage * damageMultiplier : 0f;
+
+    private void Awake()
+    {
+        agent = GetComponent<NavMeshAgent>();
+        renderers = GetComponentsInChildren<Renderer>();
+        flashBlock = new MaterialPropertyBlock();
+        flashBlock.SetColor(BaseColorId, hitFlashColor);
+    }
+
+    /// <summary>Called by the spawner after the object is placed and activated.</summary>
+    public void Spawn(EnemyData enemyData, Transform chaseTarget, EnemySpawner spawner, IObjectPool<Enemy> ownerPool,
+                      float healthMultiplier = 1f, float damageMult = 1f)
+    {
+        data = enemyData;
+        target = chaseTarget;
+        owner = spawner;
+        pool = ownerPool;
+        health = data.maxHealth * healthMultiplier;
+        damageMultiplier = damageMult;
+        IsAlive = true;
+
+        agent.Warp(transform.position);
+        agent.speed = data.moveSpeed;
+        agent.isStopped = false;
+
+        // Random offset spreads SetDestination calls across frames.
+        repathTimer = Random.Range(0f, data.repathInterval);
+        // Random priority helps crowds flow instead of locking up.
+        agent.avoidancePriority = Random.Range(30, 70);
+
+        flashTimer = 0f;
+        SetFlash(false);
+    }
+
+    private void Update()
+    {
+        if (flashTimer > 0f)
+        {
+            flashTimer -= Time.deltaTime;
+            if (flashTimer <= 0f)
+                SetFlash(false);
+        }
+
+        if (!IsAlive || target == null)
+            return;
+
+        repathTimer -= Time.deltaTime;
+        if (repathTimer <= 0f)
+        {
+            repathTimer += data.repathInterval;
+            agent.SetDestination(target.position);
+        }
+    }
+
+    /// <param name="knockback">World-space push added to agent velocity (m/s).</param>
+    public void TakeDamage(float amount, Vector3 knockback = default)
+    {
+        if (!IsAlive || amount <= 0f)
+            return;
+
+        health -= amount;
+        if (health <= 0f)
+        {
+            Die();
+            return;
+        }
+
+        if (knockback.sqrMagnitude > 0f && agent.isOnNavMesh)
+            agent.velocity += new Vector3(knockback.x, 0f, knockback.z);
+
+        flashTimer = hitFlashDuration;
+        SetFlash(true);
+    }
+
+    private void Die()
+    {
+        IsAlive = false;
+        if (owner != null)
+            owner.NotifyKilled(this);
+        // M6/M7: death VFX.
+        Despawn();
+    }
+
+    /// <summary>Return to pool without dying (e.g. far-enemy recycle).</summary>
+    public void Despawn()
+    {
+        IsAlive = false;
+        if (pool != null)
+            pool.Release(this);
+        else
+            gameObject.SetActive(false);
+    }
+
+    /// <summary>
+    /// Sets the property block only while flashing and clears it after. Renderers that keep
+    /// a property block drop out of the SRP Batcher and draw on the slow path.
+    /// </summary>
+    private void SetFlash(bool on)
+    {
+        if (flashing == on)
+            return;
+        flashing = on;
+        for (int i = 0; i < renderers.Length; i++)
+            renderers[i].SetPropertyBlock(on ? flashBlock : null);
+    }
+}

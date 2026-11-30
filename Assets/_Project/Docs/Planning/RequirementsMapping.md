@@ -1,0 +1,20 @@
+# Course Requirements -> Game Features
+
+Source: course slide "Mini-Project — Examples of parts of the mini-project that you can utilize".
+Not all mandatory. Target: cover most with features game needs anyway.
+
+| # | Course item | Our feature | Status |
+|---|---|---|---|
+| 1 | Interactive camera (moved by input or attached to player) | Isometric camera follows player. Mouse wheel zoom. | Done (M1) |
+| 2 | Character/objects moved directly by input | Reaper moves with WASD / left stick. | Done (M1) |
+| 3 | Objects interacted with indirectly (collect, push, shoot...) | Collect XP gems by touch. Shoot enemies with projectiles. Knockback. [STRETCH] breakable candelabras/pews. | Done (M3) |
+| 4 | Script-controlled objects (move, chase, change size/behaviour) | Imps chase. Bloaters swell + explode. Casters keep distance + shoot. Hellknights charge. Boss attack patterns. Spawner unlocks types over time. | Started (M2: Imp chase) |
+| 5 | Materials, directional/point/spot lights, GI / baked lights | Stone, metal, emissive stained-glass materials. Moonlight directional + window spots + candle points. Baked GI on static cathedral. | Planned |
+| 6 | Physics: rigidbodies, raycasts, forces, collisions | Mouse aim = camera ray onto floor plane. Projectiles = swept OverlapCapsule vs enemy triggers + wall raycast. Contact = OverlapSphere. Explosions = OverlapSphere + AddExplosionForce (rigidbodies, M5). Caster line-of-sight raycast. | Started (M2-M3: aim ray, overlap queries, triggers) |
+| 7 | NavMesh path finding | Enemies path around pillars + pews via NavMeshAgent. | Started (M2: Imps path around pillars; pews in M6) |
+| 8 | Level via ProBuilder or Terrain Tools | Cathedral built in ProBuilder. | Planned |
+| 9 | Animations, ragdolls, IK | Enemy walk/attack + player animations. Scythe swing. [STRETCH] ragdoll on enemy death. | Planned / Stretch |
+| 10 | Particle system / noise + randomness for procedural gen | Candle flames, dust in light beams, explosion + fireball VFX, hit + death VFX. Random spawn points + weapon offers. Procedural crescent mesh for scythe slash. [STRETCH] random prop scatter. | Started (M3: procedural mesh, random spawns + offers) |
+| 11 | Shader changing look/shape, camera post shader, or instancing many objects | Shader Graph hit flash + death dissolve. Low-HP vignette (post). [STRETCH] GPU-instanced XP gems. | Planned / Stretch |
+
+Coverage goal: all 11 touched, items 1-8 + 10 solid, 9 + 11 at least basic.

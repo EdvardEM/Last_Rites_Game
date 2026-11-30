@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b78c4ae938d4eb4b9601f036d88b3a4, type: 3}
+  m_Name: Scythe
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  displayName: Reaper's Scythe
+  description: Spectral crescent flies at cursor. Cuts through foes.
+  projectilePrefab: {fileID: 5610315672734114642, guid: 4b20c6d84902b8b48914c29ba6e0c4af, type: 3}
+  baseStats:
+    damage: 10
+    projectileSpeed: 12
+    cooldown: 1
+    projectileCount: 1
+    spreadAngle: 15
+    pierce: 2
+    range: 8
+    size: 1
+    knockback: 3
+  upgradableStats: 000000000100000002000000030000000400000005000000i

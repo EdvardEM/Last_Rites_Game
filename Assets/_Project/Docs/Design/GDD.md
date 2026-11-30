@@ -1,0 +1,94 @@
+# Game Design Document (GDD)
+
+Status: draft v0.1 — 2026-11-30
+
+## 1. Pitch
+
+3D isometric survivors-like. Lone reaper fights endless waves of horrors inside a gothic cathedral.
+Kill, collect XP, level up, pick random weapons of different rarity. Survive as long as possible.
+Run ends only on death. Score = time survived (+ kills).
+
+Main inspiration: Vampire Survivors (genre). Tone/art: dark gothic, cathedral interior.
+
+## 2. Design pillars
+
+1. **Easy to read, hard to survive.** Simple controls, pressure grows forever.
+2. **Every level-up = real choice.** Random weapon offers, rarity tiers, only 3 slots.
+3. **Gothic mood.** Stone, candles, stained glass, moonlight, darkness at edges.
+4. **Small scope, finished game.** One character, one map, few enemy types. Polish over size.
+
+## 3. Camera  [DECIDED]
+
+- 3D world, isometric top-down view.
+- [DECIDED] Orthographic camera (classic iso look). Cinemachine. Pitch 50 deg, yaw 45 deg, follows player with damping.
+  Perspective stays as F2 debug toggle.
+- [DECIDED] Mouse wheel / d-pad zoom, ortho size 6-14 (covers "interactive camera" requirement).
+- Camera never rotates during play -> controls stay predictable.
+
+## 4. Controls
+
+- [DECIDED] Player moves in all directions on map (WASD / left stick).
+- [PROPOSAL] Move is camera-relative (W = screen up), diagonals allowed, normalized speed.
+- Input: Unity Input System. Asset already in project: `Assets/InputSystem_Actions.inputactions` (has `Move`).
+- [DECIDED] Player aims with mouse. Weapons fire automatically. Player only aims, never presses fire.
+- Move + aim independent (twin-stick feel). Character body turns to face cursor.
+- [DECIDED] Aim indicator: faint transparent ring under player + arrow pointing at aim direction (`AimIndicator`).
+- [PROPOSAL] Custom crosshair cursor. Gamepad: right stick aims.
+
+## 5. Core loop
+
+```
+Move + dodge -> weapons fire -> enemies die -> drop XP -> collect XP
+      ^                                                      |
+      |                                                      v
+ difficulty rises over time  <-  pick 1 of 3 offers  <-  level up
+```
+
+Loop ends on player death -> Game Over screen (time survived, kills, level) -> Restart.
+
+## 6. Player
+
+- [DECIDED] One playable character for now. Starts with unique weapon: **Scythe** (shoots projectiles). Scythe never replaced. See `Weapons.md`.
+- [DECIDED] Takes damage on contact with enemy.
+- [PROPOSAL] Stats: Max HP 100, Move speed 5 m/s, Pickup radius 2 m, Armor 0.
+- [PROPOSAL] Contact damage uses short invulnerability window (i-frames ~0.5 s) + red flash. Stops instant death when swarmed.
+- [PROPOSAL] Character theme: hooded reaper / grave-keeper. Name TBD.
+
+## 7. XP + leveling
+
+- [PROPOSAL] Enemies drop XP gems (soul shards). Player collects by touching (pickup radius pulls them in).
+- [PROPOSAL] XP needed per level: `xpToNext = 5 + 10 * (level - 1)` (tune later).
+- On level up: game pauses, panel shows 3 random offers. Rules in `Weapons.md`.
+
+## 8. Game over + restart
+
+- [DECIDED] Game runs until player dies. No win condition. No time limit.
+- [PROPOSAL] Game Over panel: time survived, kills, level reached, weapons held. Buttons: Restart, Quit.
+- [STRETCH] Local best time saved (PlayerPrefs).
+
+## 9. Difficulty over time  [DECIDED]
+
+- The longer player lives: enemies spawn more often + deal more damage.
+- Endless ("infinite scalability"). Formulas + perf caps in `Spawning_Scaling.md`.
+- Demon roster: 3 types + boss every 5 min (stronger each time) + Hellknight after first boss kill. See `Enemies.md`.
+- First boss drops Legendary weapon (may replace held weapon). Later bosses drop big stat upgrades.
+
+## 10. Art direction  [DECIDED: gothic cathedral]
+
+- Setting: interior of large gothic cathedral. Nave, aisles, pillars, pews, altar, crypt grates.
+- Palette: cold grey/blue stone, warm candle orange, deep red accents, coloured stained-glass light.
+- Lighting: dim ambient, moonlight beams (directional/spot) through windows, candle point lights, baked GI for static stone.
+- Readability: enemies + projectiles must pop vs dark floor -> rim light / emissive edges / outline shader.
+- Level built with ProBuilder (course requirement). Pews + pillars = obstacles for NavMesh.
+- Asset sources: ProBuilder blockout, free Asset Store packs, or Unity AI asset generation (package installed). Decide in M6.
+
+## 11. UI (HUD)
+
+- HP bar (near player or top-left), XP bar (top), timer (top center), kill count, level.
+- Weapon slots x3 with icons + rarity colour.
+- Level-up panel: 3 cards (name, icon, rarity colour, stats).
+- Pause menu, Game Over panel.
+
+## 12. Audio  [STRETCH]
+
+- Organ / choir ambience, bell toll on new wave, hit + pickup SFX.
