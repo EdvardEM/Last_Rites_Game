@@ -4,9 +4,9 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// On level-up: pause, show 3 upgrade cards, apply the pick, resume.
-/// Queues several level-ups in a row. M3 = Common upgrades for held weapons only;
-/// M4 adds new-weapon cards and rarity rolls.
+/// On level-up: pause, show 3 cards, apply the pick, resume. Queues several level-ups in a row.
+/// Free slot -> UpgradeSettings.newWeaponCards new-weapon cards (random weapon + rarity), rest =
+/// upgrades for held weapons. Slots full -> upgrade cards only. Each card rolls its own rarity.
 /// </summary>
 public class LevelUpController : MonoBehaviour
 {
@@ -18,11 +18,16 @@ public class LevelUpController : MonoBehaviour
         public Text description;
     }
 
+    private enum OfferKind { Upgrade, NewWeapon }
+
     private struct Offer
     {
-        public WeaponInstance weapon;
-        public WeaponStat stat;
-        public float amount;
+        public OfferKind kind;
+        public Rarity rarity;
+        public WeaponData newWeapon;   // NewWeapon
+        public WeaponInstance weapon;  // Upgrade
+        public WeaponStat stat;        // Upgrade
+        public float amount;           // Upgrade
     }
 
     private const int CardCount = 3;
@@ -33,9 +38,13 @@ public class LevelUpController : MonoBehaviour
     [SerializeField] private GameObject panel;
     [SerializeField] private Text header;
     [SerializeField] private Card[] cards = new Card[CardCount];
+    [Tooltip("How strongly the rarity colour tints the card background (0-1).")]
+    [Range(0f, 1f)] [SerializeField] private float rarityTint = 0.45f;
 
     private readonly List<Offer> candidates = new();
+    private readonly List<WeaponData> newWeaponPool = new();
     private readonly Offer[] shown = new Offer[CardCount];
+    private Color[] cardBaseColors;
     private int shownCount;
     private int pendingLevelUps;
 
@@ -43,10 +52,12 @@ public class LevelUpController : MonoBehaviour
 
     private void Awake()
     {
+        cardBaseColors = new Color[cards.Length];
         for (int i = 0; i < cards.Length; i++)
         {
             int index = i;
             cards[i].button.onClick.AddListener(() => Pick(index));
+            cardBaseColors[i] = cards[i].button.image != null ? cards[i].button.image.color : Color.white;
         }
         panel.SetActive(false);
     }
@@ -89,8 +100,7 @@ public class LevelUpController : MonoBehaviour
             cards[i].button.gameObject.SetActive(used);
             if (!used)
                 continue;
-            cards[i].title.text = shown[i].weapon.Data.displayName;
-            cards[i].description.text = WeaponInstance.Describe(shown[i].stat, shown[i].amount);
+            FillCard(i, shown[i]);
         }
 
         panel.SetActive(true);
@@ -98,28 +108,126 @@ public class LevelUpController : MonoBehaviour
             EventSystem.current.SetSelectedGameObject(cards[0].button.gameObject);
     }
 
+    private void FillCard(int index, in Offer offer)
+    {
+        Color rarityColor = upgradeSettings.RarityColor(offer.rarity);
+        string rarityTag = $"<color=#{ColorUtility.ToHtmlStringRGB(rarityColor)}><b>{RarityName(offer.rarity)}</b></color>";
+
+        if (offer.kind == OfferKind.NewWeapon)
+        {
+            float mult = upgradeSettings.Tier(offer.rarity).weaponDamageMultiplier;
+            string bonus = mult > 1.001f ? $"\nDamage x{mult:0.##}" : "";
+            cards[index].title.text = offer.newWeapon.displayName;
+            cards[index].description.text = $"NEW  ·  {rarityTag}\n{offer.newWeapon.description}{bonus}";
+        }
+        else
+        {
+            cards[index].title.text = offer.weapon.Data.displayName;
+            cards[index].description.text = $"{rarityTag}\n{WeaponInstance.Describe(offer.stat, offer.amount)}";
+        }
+
+        if (cards[index].button.image != null)
+            cards[index].button.image.color = Color.Lerp(cardBaseColors[index], rarityColor, rarityTint);
+    }
+
+    public static string RarityName(Rarity rarity) => rarity switch
+    {
+        Rarity.Common => "COMMON",
+        Rarity.Rare => "RARE",
+        Rarity.Epic => "EPIC",
+        _ => "LEGENDARY",
+    };
+
     private void RollOffers()
+    {
+        shownCount = 0;
+
+        // New weapons: from the pool, not held yet. Only while a slot is free.
+        newWeaponPool.Clear();
+        if (weapons.HasFreeSlot)
+        {
+            foreach (WeaponData w in upgradeSettings.weaponPool)
+                if (w != null && w.projectilePrefab != null && !weapons.HasWeapon(w) && !newWeaponPool.Contains(w))
+                    newWeaponPool.Add(w);
+            Shuffle(newWeaponPool);
+        }
+
+        int wantNew = Mathf.Min(upgradeSettings.newWeaponCards, newWeaponPool.Count, CardCount);
+        int nextNew = 0;
+        while (shownCount < wantNew)
+            AddNewWeaponOffer(newWeaponPool[nextNew++]);
+
+        // Rest: upgrades for held weapons.
+        while (shownCount < CardCount && TryAddUpgradeOffer())
+        {
+        }
+
+        // Upgrades ran out (everything capped): fill with more new weapons if any.
+        while (shownCount < CardCount && nextNew < newWeaponPool.Count)
+            AddNewWeaponOffer(newWeaponPool[nextNew++]);
+
+        // Mix positions so new weapons are not always on the left.
+        for (int i = shownCount - 1; i > 0; i--)
+        {
+            int j = Random.Range(0, i + 1);
+            (shown[i], shown[j]) = (shown[j], shown[i]);
+        }
+    }
+
+    private void AddNewWeaponOffer(WeaponData data)
+    {
+        shown[shownCount++] = new Offer
+        {
+            kind = OfferKind.NewWeapon,
+            rarity = upgradeSettings.RollRarity(),
+            newWeapon = data,
+        };
+    }
+
+    private bool TryAddUpgradeOffer()
+    {
+        Rarity rarity = upgradeSettings.RollRarity();
+        CollectUpgrades(rarity);
+        // Rolled rarity has nothing to give (e.g. Pierce/Count only exist at Rare+): fall back to Common.
+        if (candidates.Count == 0 && rarity != Rarity.Common)
+            CollectUpgrades(Rarity.Common);
+        if (candidates.Count == 0)
+            return false;
+
+        shown[shownCount++] = candidates[Random.Range(0, candidates.Count)];
+        return true;
+    }
+
+    private void CollectUpgrades(Rarity rarity)
     {
         candidates.Clear();
         foreach (WeaponInstance weapon in weapons.Weapons)
         {
             foreach (WeaponStat stat in weapon.Data.upgradableStats)
             {
-                float amount = upgradeSettings.Amount(stat, Rarity.Common);
-                if (amount <= 0f)
+                float amount = upgradeSettings.Amount(stat, rarity);
+                if (amount <= 0f || !weapon.CanUpgrade(stat, upgradeSettings) || IsShown(weapon, stat))
                     continue;
-                if (stat == WeaponStat.FireRate && weapon.Stats.cooldown <= upgradeSettings.minCooldown)
-                    continue;
-                candidates.Add(new Offer { weapon = weapon, stat = stat, amount = amount });
+                candidates.Add(new Offer { kind = OfferKind.Upgrade, rarity = rarity, weapon = weapon, stat = stat, amount = amount });
             }
         }
+    }
 
-        shownCount = Mathf.Min(CardCount, candidates.Count);
+    /// <summary>No duplicate (weapon, stat) card in one offer, even at different rarities.</summary>
+    private bool IsShown(WeaponInstance weapon, WeaponStat stat)
+    {
         for (int i = 0; i < shownCount; i++)
+            if (shown[i].kind == OfferKind.Upgrade && shown[i].weapon == weapon && shown[i].stat == stat)
+                return true;
+        return false;
+    }
+
+    private static void Shuffle<T>(List<T> list)
+    {
+        for (int i = list.Count - 1; i > 0; i--)
         {
-            int pick = Random.Range(i, candidates.Count);
-            (candidates[i], candidates[pick]) = (candidates[pick], candidates[i]);
-            shown[i] = candidates[i];
+            int j = Random.Range(0, i + 1);
+            (list[i], list[j]) = (list[j], list[i]);
         }
     }
 
@@ -129,7 +237,10 @@ public class LevelUpController : MonoBehaviour
             return;
 
         Offer offer = shown[index];
-        offer.weapon.ApplyUpgrade(offer.stat, offer.amount, upgradeSettings);
+        if (offer.kind == OfferKind.NewWeapon)
+            weapons.AddWeapon(offer.newWeapon, offer.rarity, upgradeSettings.Tier(offer.rarity).weaponDamageMultiplier);
+        else
+            weapons.ApplyUpgrade(offer.weapon, offer.stat, offer.amount, upgradeSettings);
 
         pendingLevelUps = Mathf.Max(0, pendingLevelUps - 1);
         if (pendingLevelUps > 0)

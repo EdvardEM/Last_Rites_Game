@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
@@ -5,6 +6,7 @@ using UnityEngine.Pool;
 /// <summary>
 /// Holds up to 3 weapons (slot 0 = Scythe, never replaced) and auto-fires each
 /// toward the aim direction. Projectiles are pooled per prefab.
+/// No duplicates: one instance per WeaponData.
 /// </summary>
 public class PlayerWeapons : MonoBehaviour
 {
@@ -24,6 +26,10 @@ public class PlayerWeapons : MonoBehaviour
     private Transform poolRoot;
 
     public IReadOnlyList<WeaponInstance> Weapons => weapons;
+    public bool HasFreeSlot => weapons.Count < MaxSlots;
+
+    /// <summary>Raised after a weapon is added, replaced or upgraded (HUD refresh).</summary>
+    public event Action WeaponsChanged;
 
     private void Awake()
     {
@@ -38,15 +44,52 @@ public class PlayerWeapons : MonoBehaviour
             Destroy(poolRoot.gameObject);
     }
 
-    public bool AddWeapon(WeaponData data)
+    public bool HasWeapon(WeaponData data)
     {
-        if (weapons.Count >= MaxSlots || data == null)
+        foreach (WeaponInstance w in weapons)
+            if (w.Data == data)
+                return true;
+        return false;
+    }
+
+    /// <param name="damageMultiplier">Rarity multiplier on base damage (UpgradeSettings.Tier).</param>
+    public bool AddWeapon(WeaponData data, Rarity rarity = Rarity.Common, float damageMultiplier = 1f)
+    {
+        if (weapons.Count >= MaxSlots || data == null || HasWeapon(data))
             return false;
-        weapons.Add(new WeaponInstance(data));
-        // Build + prewarm the pool now (load, or the level-up pause) instead of on first shot.
+        weapons.Add(new WeaponInstance(data, rarity, damageMultiplier));
+        PrepareProjectiles(data);
+        WeaponsChanged?.Invoke();
+        return true;
+    }
+
+    /// <summary>
+    /// Swap the weapon in <paramref name="slot"/> for a new one (first boss drop, M5).
+    /// Slot 0 = Scythe, never replaced.
+    /// </summary>
+    public bool ReplaceWeapon(int slot, WeaponData data, Rarity rarity, float damageMultiplier = 1f)
+    {
+        if (slot <= 0 || slot >= weapons.Count || data == null)
+            return false;
+        if (HasWeapon(data) && weapons[slot].Data != data)
+            return false;
+        weapons[slot] = new WeaponInstance(data, rarity, damageMultiplier);
+        PrepareProjectiles(data);
+        WeaponsChanged?.Invoke();
+        return true;
+    }
+
+    public void ApplyUpgrade(WeaponInstance weapon, WeaponStat stat, float amount, UpgradeSettings caps)
+    {
+        weapon.ApplyUpgrade(stat, amount, caps);
+        WeaponsChanged?.Invoke();
+    }
+
+    /// <summary>Build + prewarm the pool now (load, or the level-up pause) instead of on first shot.</summary>
+    private void PrepareProjectiles(WeaponData data)
+    {
         if (data.projectilePrefab != null)
             GetPool(data.projectilePrefab);
-        return true;
     }
 
     private void Update()
@@ -74,6 +117,7 @@ public class PlayerWeapons : MonoBehaviour
         ObjectPool<Projectile> pool = GetPool(prefab);
         Vector3 origin = transform.position + Vector3.up * fireHeight;
         Vector3 forward = aim != null ? aim.AimDirection : transform.forward;
+        Vector3 aimPoint = aim != null ? aim.AimPoint : transform.position + forward * 5f;
 
         int count = Mathf.Max(1, weapon.Stats.projectileCount);
         float spread = weapon.Stats.spreadAngle;
@@ -81,7 +125,7 @@ public class PlayerWeapons : MonoBehaviour
         {
             float angle = (i - (count - 1) * 0.5f) * spread;
             Vector3 dir = Quaternion.AngleAxis(angle, Vector3.up) * forward;
-            pool.Get().Launch(origin, dir, weapon.Stats, enemyMask, wallMask, pool);
+            pool.Get().Launch(origin, dir, aimPoint, weapon.Stats, enemyMask, wallMask, pool);
         }
     }
 

@@ -1,23 +1,38 @@
 using UnityEngine;
 
 /// <summary>
-/// A held weapon: asset reference + current (upgraded) stats + cooldown timer.
+/// A held weapon: asset reference + rarity + current (upgraded) stats + cooldown timer.
 /// </summary>
 public class WeaponInstance
 {
     public WeaponData Data { get; }
+    public Rarity Rarity { get; }
+    /// <summary>Level-up upgrades applied so far (HUD "+N").</summary>
+    public int UpgradeCount { get; private set; }
     public WeaponStats Stats;
     public float CooldownTimer;
 
-    public WeaponInstance(WeaponData data)
+    /// <param name="damageMultiplier">Rarity multiplier on base damage (UpgradeSettings.RarityTier).</param>
+    public WeaponInstance(WeaponData data, Rarity rarity = Rarity.Common, float damageMultiplier = 1f)
     {
         Data = data;
+        Rarity = rarity;
         Stats = data.baseStats;
+        Stats.damage *= damageMultiplier;
         CooldownTimer = 0.2f; // short delay before first shot
     }
 
+    /// <summary>False when the stat is capped, so a card for it would do nothing.</summary>
+    public bool CanUpgrade(WeaponStat stat, UpgradeSettings caps) => stat switch
+    {
+        WeaponStat.FireRate => Stats.cooldown > caps.minCooldown,
+        WeaponStat.ProjectileCount => Stats.projectileCount < caps.maxProjectileCount,
+        _ => true,
+    };
+
     public void ApplyUpgrade(WeaponStat stat, float amount, UpgradeSettings caps)
     {
+        UpgradeCount++;
         switch (stat)
         {
             case WeaponStat.Damage:

@@ -6,27 +6,36 @@ using UnityEngine.Pool;
 /// Pooled player projectile. Moves straight, sweeps a capsule each frame to hit
 /// enemy triggers (no tunnelling, catches enemies overlapping at launch), and a thin
 /// ray to stop at walls / pillars. No Rigidbody needed.
+/// Subclasses change flight: HomingProjectile steers, LobProjectile arcs + explodes.
 /// </summary>
 public class Projectile : MonoBehaviour
 {
-    private static readonly Collider[] Overlaps = new Collider[32];
+    protected static readonly Collider[] Overlaps = new Collider[32];
 
     [Tooltip("Hit radius at size 1 (m).")]
-    [SerializeField] private float baseHitRadius = 0.6f;
+    [SerializeField] protected float baseHitRadius = 0.6f;
 
-    private readonly HashSet<Enemy> alreadyHit = new();
+    protected readonly HashSet<Enemy> alreadyHit = new();
     private IObjectPool<Projectile> pool;
-    private Vector3 direction;
-    private float speed;
-    private float damage;
-    private float knockback;
-    private float hitRadius;
-    private float distanceLeft;
-    private int pierceLeft;
-    private LayerMask enemyMask;
-    private LayerMask wallMask;
+    private TrailRenderer[] trails;
 
-    public void Launch(Vector3 position, Vector3 dir, in WeaponStats stats,
+    protected Vector3 direction;
+    protected float speed;
+    protected float damage;
+    protected float knockback;
+    protected float hitRadius;
+    protected float distanceLeft;
+    protected int pierceLeft;
+    protected LayerMask enemyMask;
+    protected LayerMask wallMask;
+
+    protected virtual void Awake()
+    {
+        trails = GetComponentsInChildren<TrailRenderer>(true);
+    }
+
+    /// <param name="aimPoint">World point under the cursor (ground height). Used by lobbed shots.</param>
+    public void Launch(Vector3 position, Vector3 dir, Vector3 aimPoint, in WeaponStats stats,
                        LayerMask enemies, LayerMask walls, IObjectPool<Projectile> ownerPool)
     {
         pool = ownerPool;
@@ -43,12 +52,32 @@ public class Projectile : MonoBehaviour
 
         transform.SetPositionAndRotation(position, Quaternion.LookRotation(direction, Vector3.up));
         transform.localScale = Vector3.one * stats.size;
+        OnLaunch(position, aimPoint, stats);
         gameObject.SetActive(true);
+
+        // Pooled trails keep old points from the last flight unless cleared after the move.
+        for (int i = 0; i < trails.Length; i++)
+            trails[i].Clear();
     }
 
-    private void Update()
+    /// <summary>Per-type setup. Runs after position/scale are set, before activation.</summary>
+    protected virtual void OnLaunch(Vector3 position, Vector3 aimPoint, in WeaponStats stats) { }
+
+    /// <summary>Per-type direction change before the straight move. Update rotation if direction changes.</summary>
+    protected virtual void Steer(float dt) { }
+
+    protected virtual void Update()
     {
-        float step = Mathf.Min(speed * Time.deltaTime, distanceLeft);
+        float dt = Time.deltaTime;
+        if (dt <= 0f)
+            return;
+        Steer(dt);
+        MoveAndHit(dt);
+    }
+
+    private void MoveAndHit(float dt)
+    {
+        float step = Mathf.Min(speed * dt, distanceLeft);
         Vector3 start = transform.position;
         Vector3 end = start + direction * step;
 
@@ -106,7 +135,7 @@ public class Projectile : MonoBehaviour
         }
     }
 
-    private void Release()
+    protected void Release()
     {
         if (pool != null)
             pool.Release(this);

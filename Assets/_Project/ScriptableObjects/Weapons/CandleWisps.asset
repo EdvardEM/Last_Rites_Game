@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b78c4ae938d4eb4b9601f036d88b3a4, type: 3}
+  m_Name: CandleWisps
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  displayName: Candle Wisps
+  description: Wisps seek nearest foe.
+  projectilePrefab: {fileID: 5641556464784940170, guid: a4de08c8aa8643448aeaccabbbdb77f7, type: 3}
+  baseStats:
+    damage: 7
+    projectileSpeed: 9
+    cooldown: 1.5
+    projectileCount: 2
+    spreadAngle: 30
+    pierce: 0
+    range: 14
+    size: 1
+    knockback: 0.5
+  upgradableStats: 000000000100000002000000030000000400000005000000i

@@ -5,7 +5,7 @@ Working title: TBD. Solo/team size + deadline: TBD.
 
 ## Status (2026-11-30)
 
-M0-M3 done. Next = M4. Read "Handoff" at top of `Planning/Roadmap.md` first: what exists, what is untested, how to test via MCP.
+M0-M4 done. Next = M5. Read "Handoff" at top of `Planning/Roadmap.md` first: what exists, what is untested, how to test via MCP.
 Git repo: branch `main`, Git LFS for binaries (`.gitattributes`), no remote. Unity Version Control disconnected; git only.
 
 ## Full docs
@@ -34,6 +34,9 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 - **First boss** drops guaranteed **Legendary** weapon. Player may **replace one held weapon** with it (never scythe).
 - **Later bosses** drop **big stat upgrades**, no new weapons.
 - **4th enemy type spawns only after first boss is killed.** Stronger than the other types.
+- Weapon pool (M4): Crossbow, Stained-Glass Shards, Censer Bomb, Candle Wisps, Blood Chalice. Bell cut.
+- Free slot -> level-up = **2 new-weapon cards + 1 upgrade**. Cards roll **Common/Rare/Epic** only; **Legendary = boss drop only**.
+- New weapon rarity multiplies base damage (x1 / x1.25 / x1.5; Legendary x2).
 - Game ends only on player death.
 - Art: gothic, inside a cathedral.
 
@@ -60,7 +63,8 @@ Mapping to game features: `Planning/RequirementsMapping.md`. Keep coverage when 
 - Input: read project-wide actions via `InputSystem.actions.FindAction("Player/Move")`. Added `Player/Zoom` (wheel, d-pad y).
 - Camera: `IsoCameraRig` on Cinemachine camera (pitch 50, yaw 45, zoom = visible half-height). Orthographic default; F2 swaps to perspective in play (debug).
 - Enemies: `Enemy` (pooled, NavMeshAgent, staggered re-path) spawned by `EnemySpawner` (one `ObjectPool` per `EnemyData`). Enemy colliders = triggers; player `PlayerContactSensor` overlap applies contact damage.
-- Weapons: `PlayerWeapons` (max 3, slot 0 = Scythe) fires `WeaponInstance`s (runtime copy of `WeaponData.baseStats` + upgrades). `Projectile` = pooled, no Rigidbody, swept OverlapCapsule. Aim = `PlayerAim.AimDirection`.
+- Weapons: `PlayerWeapons` (max 3, slot 0 = Scythe, no duplicates, `ReplaceWeapon` refuses slot 0, `WeaponsChanged` event) fires `WeaponInstance`s (runtime copy of `WeaponData.baseStats` x rarity damage + upgrades). `Projectile` = pooled, no Rigidbody, swept OverlapCapsule; subclasses `HomingProjectile`, `LobProjectile` (flight type = prefab component). Aim = `PlayerAim.AimDirection` / `AimPoint`.
+- Level-up rules + weapon pool + rarity tiers (colour, weight, damage mult) live in `UpgradeSettings` SO.
 - XP: `EnemySpawner.EnemyKilled` event -> `XpGemDropper` (pooled gems) -> `PlayerPickupMagnet` -> `PlayerExperience` -> `LevelUpController` (pauses, 3 cards, `UpgradeSettings` SO).
 - Editor gotchas: Enter Play Mode Options = domain reload OFF (statics survive play sessions; reset them). MCP `Unity_RunCommand` exits play mode BEFORE running any command containing `isPlaying = false` -> never mix state reads + exit in one command.
 - UI: legacy uGUI `Text` (no TMP yet). `GameManager` owns run timer + game over (timeScale 0) + restart.

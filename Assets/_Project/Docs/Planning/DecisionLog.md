@@ -2,6 +2,14 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-11-30 — M4 weapon pool + rarity (from user, M4 start)
+
+- Weapon pool = 5: Reliquary Crossbow, Stained-Glass Shards, Censer Bomb, Candle Wisps, Blood Chalice. Bell of Vespers cut.
+- Free slot -> level-up shows **2 new-weapon cards + 1 upgrade card**. Slots full -> upgrades only (unchanged).
+- Level-up cards roll **Common / Rare / Epic** (weights 60 / 28 / 10). **Legendary = boss drop only** (weight 0 on level-up).
+- New weapon rarity multiplies its base damage: x1 / x1.25 / x1.5 (Legendary x2, M5).
+- [PROPOSAL, built] Each card rolls own rarity. Upgrade card at rarity with no amount for that stat (Pierce Common) -> other stat. No duplicate weapon held. Rare+ weights do not grow with level yet.
+
 ## 2026-11-30 — Physics step off + perf test harness (from user, after profiling)
 
 - Physics Simulation Mode = **Script**, nothing calls `Physics.Simulate`. Game uses physics for queries only.

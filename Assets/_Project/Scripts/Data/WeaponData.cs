@@ -42,6 +42,7 @@ public class WeaponData : ScriptableObject
 {
     public string displayName = "Weapon";
     [TextArea] public string description;
+    [Tooltip("Flight behaviour lives on the prefab: Projectile (straight), HomingProjectile, LobProjectile.")]
     public Projectile projectilePrefab;
 
     public WeaponStats baseStats = new()

@@ -10,8 +10,8 @@ public enum Rarity
 }
 
 /// <summary>
-/// Level-up upgrade sizes per stat and rarity + global caps (Weapons.md 4.1).
-/// M3 rolls Common only. M4 adds rarity rolls.
+/// Level-up rules: weapon pool, rarity tiers (Weapons.md 3), upgrade sizes per stat and
+/// rarity + global caps (Weapons.md 4.1).
 /// </summary>
 [CreateAssetMenu(fileName = "UpgradeSettings", menuName = "Survivors/Upgrade Settings")]
 public class UpgradeSettings : ScriptableObject
@@ -32,6 +32,33 @@ public class UpgradeSettings : ScriptableObject
         };
     }
 
+    [Serializable]
+    public struct RarityTier
+    {
+        public Rarity rarity;
+        public Color color;
+        [Tooltip("Relative chance on level-up cards. 0 = never rolled on level-up (Legendary = boss drop only).")]
+        [Min(0f)] public float weight;
+        [Tooltip("Multiplies a new weapon's base damage at this rarity.")]
+        [Min(0f)] public float weaponDamageMultiplier;
+    }
+
+    [Header("New weapons")]
+    [Tooltip("Weapons level-up cards may offer. Scythe is not in here (starting weapon).")]
+    public WeaponData[] weaponPool = Array.Empty<WeaponData>();
+    [Tooltip("New-weapon cards per offer while a slot is free. Rest = upgrades.")]
+    [Range(0, 3)] public int newWeaponCards = 2;
+
+    [Header("Rarity")]
+    public RarityTier[] rarityTiers =
+    {
+        new() { rarity = Rarity.Common,    color = new Color(0.62f, 0.62f, 0.62f), weight = 60f, weaponDamageMultiplier = 1.00f },
+        new() { rarity = Rarity.Rare,      color = new Color(0.30f, 0.55f, 1.00f), weight = 28f, weaponDamageMultiplier = 1.25f },
+        new() { rarity = Rarity.Epic,      color = new Color(0.70f, 0.35f, 1.00f), weight = 10f, weaponDamageMultiplier = 1.50f },
+        new() { rarity = Rarity.Legendary, color = new Color(1.00f, 0.78f, 0.20f), weight = 0f,  weaponDamageMultiplier = 2.00f },
+    };
+
+    [Header("Upgrades")]
     public StatUpgrade[] upgrades =
     {
         new() { stat = WeaponStat.Damage,          common = 0.10f, rare = 0.20f, epic = 0.35f, legendary = 0.60f },
@@ -45,6 +72,35 @@ public class UpgradeSettings : ScriptableObject
     [Header("Caps")]
     [Min(0.01f)] public float minCooldown = 0.15f;
     [Min(1)] public int maxProjectileCount = 12;
+
+    public RarityTier Tier(Rarity rarity)
+    {
+        foreach (var t in rarityTiers)
+            if (t.rarity == rarity)
+                return t;
+        return new RarityTier { rarity = rarity, color = Color.white, weight = 0f, weaponDamageMultiplier = 1f };
+    }
+
+    public Color RarityColor(Rarity rarity) => Tier(rarity).color;
+
+    /// <summary>Weighted random rarity for a level-up card.</summary>
+    public Rarity RollRarity()
+    {
+        float total = 0f;
+        foreach (var t in rarityTiers)
+            total += t.weight;
+        if (total <= 0f)
+            return Rarity.Common;
+
+        float roll = UnityEngine.Random.value * total;
+        foreach (var t in rarityTiers)
+        {
+            roll -= t.weight;
+            if (roll < 0f && t.weight > 0f)
+                return t.rarity;
+        }
+        return Rarity.Common;
+    }
 
     public float Amount(WeaponStat stat, Rarity rarity)
     {

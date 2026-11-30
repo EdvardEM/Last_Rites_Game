@@ -5,23 +5,21 @@ MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
 ## Handoff — status 2026-11-30 (end of session)
 
-**Done:** M0, M1, M2, M3 + post-M3 user tweaks (Imp HP 20 = 2 scythe hits; aim ring + arrow under player).
-**Next:** M4 (weapon pool + rarity + 3 slots). Not started.
+**Done:** M0-M4 + post-M3 user tweaks (Imp HP 20 = 2 scythe hits; aim ring + arrow under player).
+**Next:** M5 (waves, full roster, boss). Not started.
 
-M4 starting points (already in code):
-- `WeaponData` SO (stats struct, `projectilePrefab`, `upgradableStats`). Only asset: `ScriptableObjects/Weapons/Scythe.asset`.
-- `PlayerWeapons.AddWeapon(data)` + `MaxSlots = 3`. Slot 0 = Scythe. No replace/remove API yet.
-- `Rarity` enum + full rarity upgrade table in `UpgradeSettings.asset` (Weapons.md 4.1). Rarity weights (Weapons.md 3) NOT in any SO yet.
-- `LevelUpController.RollOffers()` = Common upgrade cards for held weapons only. M4 adds new-weapon cards, rarity roll, card colours, slots-full rule.
-- `Projectile` supports straight shots only. Homing / lob / radial `targeting` (Weapons.md 2) not built.
-- No HUD weapon slots yet. Game Over panel does not list weapons yet.
-- Weapon pick for M4 (which 3-5 from Weapons.md 6) = [OPEN], ask user.
+M5 starting points (already in code, from M4):
+- `PlayerWeapons.ReplaceWeapon(slot, data, rarity, damageMult)` refuses slot 0 (Scythe). Ready for first-boss Legendary drop; needs replace-slot UI.
+- `UpgradeSettings.Tier(Rarity.Legendary)` = gold, x2 damage, weight 0 (never on level-up). Legendary "bonus effect" = [OPEN].
+- `PlayerWeapons.WeaponsChanged` event -> HUD (`WeaponSlotsHud`) refresh.
 
-Not hand-tested yet (user only confirmed WASD, wheel zoom, Imp HP + aim ring request): gamepad aim, F1/F3 keys, hit flash/blink, Quit button, mouse clicks on level-up cards. New uGUI F1 overlay not eyeballed yet (MCP-tested only).
+M4 MCP-tested only (not hand-played): card mix + rarity split (200 rolls: 63/28/9 %, no Legendary, 0 new cards when full), each of 5 weapons kills with scythe at 0 damage, wisp homing U-turn, Censer cloud, HUD slots, Game Over weapon line. Not eyeballed: card / HUD / Game Over look (uGUI overlay not in `Camera.Render` captures), weapon balance.
+
+Not hand-tested yet (older): gamepad aim, F1/F3 keys, hit flash/blink, Quit button, mouse clicks on level-up cards.
 
 Testing via MCP (see CLAUDE.md "Editor gotchas"): set `Application.runInBackground = true` in play mode, otherwise time freezes while Unity is unfocused. Real keyboard/mouse input is ignored while unfocused; drive tests through code (`SpawnBurst`, `Button.onClick.Invoke()`, `gem.Attract`). Render screenshots with `Camera.Render()` into a RenderTexture (UI overlay not included). Put the exit (`isPlaying = false`) in its own command.
 
-Project is **not a git repo**. Everything is saved on disk only.
+Git repo on `main` (see CLAUDE.md "GIT"). No remote.
 
 ## M0 — Setup ✅ (2026-11-30)
 - [x] Install `com.unity.ai.navigation` 2.0.17, `com.unity.probuilder` 6.1.4, `com.unity.cinemachine` 6.6.0.
@@ -49,10 +47,10 @@ Project is **not a git repo**. Everything is saved on disk only.
 - [x] XP bar + level label, level up -> pause -> 3 cards (Common upgrades for held weapons, `UpgradeSettings` SO) -> resume. Multi-level-ups queue.
 - [x] Game Over shows kills + level.
 
-## M4 — Weapon pool + rarity + 3 slots
-- `WeaponData` ScriptableObjects. 3-5 extra weapons.
-- Rarity roll + multipliers. 3 random cards. Scythe slot locked. Slots full -> upgrade cards only.
-- HUD weapon slots.
+## M4 — Weapon pool + rarity + 3 slots ✅ (2026-11-30)
+- [x] 5 extra `WeaponData` SOs + prefabs: Crossbow, Stained-Glass Shards, Censer Bomb (`LobProjectile`), Candle Wisps (`HomingProjectile`), Blood Chalice. Pool in `UpgradeSettings.weaponPool`.
+- [x] Rarity roll (Common/Rare/Epic 60/28/10) + damage multiplier, rarity-tinted cards. Free slot = 2 new + 1 upgrade. Slots full -> upgrades only. No duplicates. Scythe slot locked (`ReplaceWeapon` refuses slot 0).
+- [x] HUD weapon slots (`WeaponSlotsHud`, under HP bar, rarity frame, "+N" upgrades). Game Over lists held weapons.
 
 ## M5 — Waves, full demon roster, boss (MVP done)
 - Wave spawner, spawn ring, `DifficultySettings` SO.

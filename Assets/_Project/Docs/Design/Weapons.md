@@ -1,6 +1,6 @@
 # Weapons
 
-Status: draft v0.1 — 2026-11-30
+Status: v0.2 — 2026-11-30 (M4 built)
 
 ## 1. Fixed rules  [DECIDED]
 
@@ -28,9 +28,9 @@ Store each weapon as ScriptableObject (`WeaponData`). Fields:
 | `lifetime` / `range` | Seconds or metres before despawn. |
 | `size` | Projectile scale (hitbox + visual). |
 | `knockback` | Force applied to enemy rigidbody on hit. |
-| `targeting` | Aim direction (default) / lob to cursor point / launch at aim then home / radial (ignores aim). |
+| `targeting` | Set by projectile prefab component: `Projectile` = straight at aim, `LobProjectile` = arc onto cursor point, `HomingProjectile` = launch at aim then home. Radial not built (Bell cut). |
 
-## 3. Rarity tiers  [PROPOSAL]
+## 3. Rarity tiers  [DECIDED 2026-11-30]
 
 Same weapon can roll at different rarity. Higher rarity = stat multiplier + colour.
 
@@ -41,16 +41,20 @@ Same weapon can roll at different rarity. Higher rarity = stat multiplier + colo
 | Epic | Purple | 10 | x1.50 |
 | Legendary | Gold | 2 | x2.00 + bonus effect |
 
-- Multiplier hits `damage` (and maybe `projectileCount` / `cooldown` at Epic+).
-- [PROPOSAL] Rare+ weights rise slowly with player level -> late game feels stronger.
+- [DECIDED] Multiplier hits new weapon's base `damage` only.
+- [DECIDED] Level-up cards roll Common / Rare / Epic only (Legendary weight 0). Legendary = first boss drop (M5). "Bonus effect" still [OPEN].
+- Data: `UpgradeSettings.rarityTiers` (colour, weight, damage multiplier).
+- [PROPOSAL] Rare+ weights rise slowly with player level -> late game feels stronger. Not built.
 
 ## 4. Level-up offers
 
 - Show 3 cards. No duplicate card in same offer.
 - [DECIDED] Slot 1 = Scythe, locked forever. So only slots 2 + 3 take new weapons.
 - [DECIDED] Slots full (3/3) -> **only upgrade cards** for held weapons. No new weapons, no replacing.
-- [PROPOSAL] Slots free -> mix: at least 2 of 3 cards = new weapon (random weapon + random rarity), rest = upgrade for held weapon.
-  Lets scythe grow early too.
+- [DECIDED] Slots free -> 2 of 3 cards = new weapon (random weapon + random rarity), 1 = upgrade for held weapon.
+  Lets scythe grow early too. Pool runs dry or upgrades capped -> other kind fills the gap. Card order shuffled.
+- No duplicate weapon: held weapons never offered again.
+- Each card rolls own rarity. Card colour = rarity colour.
 
 ### 4.1 Upgrade cards  [PROPOSAL]
 
@@ -79,7 +83,7 @@ Card = held weapon + one stat + rarity. Rarity sets boost size.
 - Visual: pale blue spectral crescent, trail renderer, slight fade.
 - Upgrade path: more crescents (fan spread), wider arc, higher pierce.
 
-## 6. Weapon pool ideas  [PROPOSAL — pick 4-6 for scope]
+## 6. Weapon pool  [DECIDED: 5 built in M4, Bell cut]
 
 All original, gothic themed, all ranged:
 
@@ -89,8 +93,19 @@ All original, gothic themed, all ranged:
 | Stained-Glass Shards | Shotgun spread of 5 shards toward cursor. | Fast | Low each |
 | Censer Bomb | Lobbed arc onto cursor point, explodes in incense AoE cloud. | Slow | High (AoE) |
 | Candle Wisps | Launch toward cursor, then home on nearest enemy. | Medium | Low |
-| Bell of Vespers | Expanding shockwave ring around player. Ignores aim. Knockback. | Medium | Low |
+| ~~Bell of Vespers~~ | Cut (user, M4). | — | — |
 | Blood Chalice | Big slow orb toward cursor, pierces everything. | Very slow | Very high |
+
+Built base stats [PROPOSAL, tune in play-test] (`ScriptableObjects/Weapons/*.asset`):
+
+| Weapon | Dmg | Speed | Cooldown | Count | Spread | Pierce | Range | Size | Knock | No upgrade |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Scythe | 10 | 12 | 1.0 | 1 | 15 | 2 | 8 | 1 | 3 | — |
+| Crossbow | 14 | 30 | 0.9 | 1 | 6 | 0 | 16 | 1 | 2 | — |
+| Shards | 5 | 18 | 1.3 | 5 | 9 | 0 | 9 | 1 | 1 | — |
+| Wisps | 7 | 9 | 1.5 | 2 | 30 | 0 | 14 | 1 | 0.5 | — |
+| Censer | 16 burst + 25%/0.5 s cloud (1.5 s) | 10 | 2.4 | 1 | 20 | — | 9 | 1 (2 m blast) | 4 | Pierce |
+| Chalice | 30 | 4 | 3.0 | 1 | 25 | 999 | 12 | 1.6 | 2 | Pierce |
 
 Spread of speed/damage = clear trade-offs (fast + weak vs slow + strong).
 
