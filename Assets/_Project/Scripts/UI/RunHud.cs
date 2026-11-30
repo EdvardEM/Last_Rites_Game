@@ -2,13 +2,15 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Top-of-screen run info: survival timer, kill count, "Wave N" banner that fades out.
+/// Top-of-screen run info: survival timer, kill count, "Wave N" / boss warning banner that fades out.
 /// Rebuilds strings only when the shown value changes (once per second / on kills, throttled).
 /// </summary>
 public class RunHud : MonoBehaviour
 {
     [SerializeField] private GameManager game;
     [SerializeField] private EnemySpawner spawner;
+    [SerializeField] private BossDirector bosses;
+    [SerializeField] private Color bossBannerColor = new(1f, 0.3f, 0.2f, 1f);
     [SerializeField] private Text timerText;
     [SerializeField] private Text killsText;
     [SerializeField] private Text waveBanner;
@@ -36,22 +38,44 @@ public class RunHud : MonoBehaviour
     {
         if (spawner != null)
             spawner.WaveStarted += OnWaveStarted;
+        if (bosses != null)
+            bosses.BossWarning += OnBossWarning;
     }
 
     private void OnDisable()
     {
         if (spawner != null)
             spawner.WaveStarted -= OnWaveStarted;
+        if (bosses != null)
+            bosses.BossWarning -= OnBossWarning;
     }
+
+    private void OnBossWarning(int appearance) =>
+        ShowBanner(appearance <= 1 ? "Archfiend comes!" : $"Archfiend {BossHealthBar.Roman(appearance)} comes!", bossBannerColor, 3f);
 
     private void OnWaveStarted(int wave)
     {
+        // A boss warning outranks a wave banner.
+        if (bannerTimer > 0f && bannerPriority)
+            return;
+        ShowBanner($"Wave {wave}", bannerColor, bannerHold);
+        bannerPriority = false;
+    }
+
+    private bool bannerPriority;
+    private Color bannerShownColor;
+
+    /// <summary>Shows text in the banner slot for hold seconds, then fades.</summary>
+    public void ShowBanner(string text, Color color, float hold)
+    {
         if (waveBanner == null)
             return;
-        waveBanner.text = $"Wave {wave}";
-        waveBanner.color = bannerColor;
+        waveBanner.text = text;
+        waveBanner.color = color;
+        bannerShownColor = color;
         waveBanner.enabled = true;
-        bannerTimer = bannerHold + bannerFade;
+        bannerTimer = hold + bannerFade;
+        bannerPriority = true;
     }
 
     private void Update()
@@ -83,7 +107,7 @@ public class RunHud : MonoBehaviour
             }
             else if (bannerTimer < bannerFade)
             {
-                Color c = bannerColor;
+                Color c = bannerShownColor;
                 c.a *= bannerTimer / bannerFade;
                 waveBanner.color = c;
             }

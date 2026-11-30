@@ -21,6 +21,9 @@ public class EnemyData : ScriptableObject
 
     [Min(0)] public int xpValue = 1;
 
+    [Tooltip("0 = full knockback, 1 = immovable (boss, Hellknight).")]
+    [Range(0f, 1f)] public float knockbackResist = 0f;
+
     [Header("Spawning")]
     [Tooltip("Run minute when this type starts spawning (Bloater 1, Caster 2).")]
     [Min(0f)] public float firstAppearMinute = 0f;

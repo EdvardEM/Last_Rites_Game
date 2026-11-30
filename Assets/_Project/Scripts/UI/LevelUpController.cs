@@ -7,6 +7,9 @@ using UnityEngine.UI;
 /// On level-up: pause, show 3 cards, apply the pick, resume. Queues several level-ups in a row.
 /// Free slot -> UpgradeSettings.newWeaponCards new-weapon cards (random weapon + rarity), rest =
 /// upgrades for held weapons. Slots full -> upgrade cards only. Each card rolls its own rarity.
+/// Boss rewards use the same cards and go before queued level-ups:
+/// first kill = Legendary weapon (take into a free slot, or replace slot 2 / 3, or decline for a
+/// Legendary upgrade); later kills = pick 1 of 3 Legendary upgrades (any weapon, scythe too).
 /// </summary>
 public class LevelUpController : MonoBehaviour
 {
@@ -18,13 +21,17 @@ public class LevelUpController : MonoBehaviour
         public Text description;
     }
 
-    private enum OfferKind { Upgrade, NewWeapon }
+    private enum OfferKind { Upgrade, NewWeapon, ReplaceWeapon, Decline }
+
+    /// <summary>Queued boss reward: a Legendary weapon offer, or Legendary upgrade cards.</summary>
+    private enum RewardKind { LegendaryWeapon, LegendaryUpgrades }
 
     private struct Offer
     {
         public OfferKind kind;
         public Rarity rarity;
-        public WeaponData newWeapon;   // NewWeapon
+        public WeaponData newWeapon;   // NewWeapon, ReplaceWeapon
+        public int slot;               // ReplaceWeapon
         public WeaponInstance weapon;  // Upgrade
         public WeaponStat stat;        // Upgrade
         public float amount;           // Upgrade
@@ -35,6 +42,8 @@ public class LevelUpController : MonoBehaviour
     [SerializeField] private PlayerExperience experience;
     [SerializeField] private PlayerWeapons weapons;
     [SerializeField] private UpgradeSettings upgradeSettings;
+    [Tooltip("Keeps time stopped if the run ended while a card panel was open.")]
+    [SerializeField] private GameManager game;
     [SerializeField] private GameObject panel;
     [SerializeField] private Text header;
     [SerializeField] private Card[] cards = new Card[CardCount];
@@ -42,6 +51,8 @@ public class LevelUpController : MonoBehaviour
     [Range(0f, 1f)] [SerializeField] private float rarityTint = 0.45f;
 
     private readonly List<Offer> candidates = new();
+    private readonly List<RewardKind> pendingRewards = new();
+    private bool showingReward;
     private readonly List<WeaponData> newWeaponPool = new();
     private readonly Offer[] shown = new Offer[CardCount];
     private Color[] cardBaseColors;
@@ -74,25 +85,64 @@ public class LevelUpController : MonoBehaviour
             experience.LeveledUp -= OnLeveledUp;
     }
 
+    private bool RunOver => game != null && game.IsGameOver;
+
     private void OnLeveledUp(int level)
     {
+        if (RunOver)
+            return;
         pendingLevelUps++;
+        if (!IsOpen)
+            ShowNext();
+    }
+
+    /// <summary>Boss killed: queue its reward. Appearance 1 = Legendary weapon, later = Legendary upgrades.</summary>
+    public void ShowBossReward(int appearance)
+    {
+        if (RunOver)
+            return;
+        pendingRewards.Add(appearance <= 1 ? RewardKind.LegendaryWeapon : RewardKind.LegendaryUpgrades);
         if (!IsOpen)
             ShowNext();
     }
 
     private void ShowNext()
     {
-        RollOffers();
-        if (shownCount == 0)
+        showingReward = false;
+        while (pendingRewards.Count > 0 && !showingReward)
         {
-            // Nothing to offer: skip silently.
-            pendingLevelUps = 0;
-            return;
+            RewardKind reward = pendingRewards[0];
+            pendingRewards.RemoveAt(0);
+            if (reward == RewardKind.LegendaryWeapon)
+                RollLegendaryWeapon();
+            else
+                RollLegendaryUpgrades();
+            showingReward = shownCount > 0;
+            if (showingReward)
+                header.text = reward == RewardKind.LegendaryWeapon
+                    ? "Archfiend dead! Legendary weapon."
+                    : "Archfiend dead! Pick Legendary upgrade.";
+        }
+
+        if (!showingReward)
+        {
+            if (pendingLevelUps <= 0)
+            {
+                Close();
+                return;
+            }
+            RollOffers();
+            if (shownCount == 0)
+            {
+                // Nothing to offer: skip silently.
+                pendingLevelUps = 0;
+                Close();
+                return;
+            }
+            header.text = $"Level {experience.Level - pendingLevelUps + 1}. Pick one.";
         }
 
         Time.timeScale = 0f;
-        header.text = $"Level {experience.Level - pendingLevelUps + 1}. Pick one.";
 
         for (int i = 0; i < cards.Length; i++)
         {
@@ -119,6 +169,17 @@ public class LevelUpController : MonoBehaviour
             string bonus = mult > 1.001f ? $"\nDamage x{mult:0.##}" : "";
             cards[index].title.text = offer.newWeapon.displayName;
             cards[index].description.text = $"NEW  ·  {rarityTag}\n{offer.newWeapon.description}{bonus}";
+        }
+        else if (offer.kind == OfferKind.ReplaceWeapon)
+        {
+            float mult = upgradeSettings.Tier(offer.rarity).weaponDamageMultiplier;
+            cards[index].title.text = $"Swap {WeaponSlotsHud.Describe(weapons.Weapons[offer.slot])}";
+            cards[index].description.text = $"for {offer.newWeapon.displayName}\n{rarityTag}  ·  Damage x{mult:0.##}";
+        }
+        else if (offer.kind == OfferKind.Decline)
+        {
+            cards[index].title.text = "Decline";
+            cards[index].description.text = $"Keep weapons.\nGet {rarityTag} upgrade.";
         }
         else
         {
@@ -171,6 +232,45 @@ public class LevelUpController : MonoBehaviour
         {
             int j = Random.Range(0, i + 1);
             (shown[i], shown[j]) = (shown[j], shown[i]);
+        }
+    }
+
+    private void RollLegendaryWeapon()
+    {
+        shownCount = 0;
+        newWeaponPool.Clear();
+        foreach (WeaponData w in upgradeSettings.weaponPool)
+            if (w != null && w.projectilePrefab != null && !weapons.HasWeapon(w) && !newWeaponPool.Contains(w))
+                newWeaponPool.Add(w);
+        if (newWeaponPool.Count == 0)
+        {
+            RollLegendaryUpgrades(); // nothing new to give: fall back to upgrades
+            return;
+        }
+        WeaponData drop = newWeaponPool[Random.Range(0, newWeaponPool.Count)];
+
+        if (weapons.HasFreeSlot)
+        {
+            shown[shownCount++] = new Offer { kind = OfferKind.NewWeapon, rarity = Rarity.Legendary, newWeapon = drop };
+        }
+        else
+        {
+            // Slot 0 = Scythe, never replaced.
+            for (int slot = 1; slot < weapons.Weapons.Count && shownCount < CardCount - 1; slot++)
+                shown[shownCount++] = new Offer { kind = OfferKind.ReplaceWeapon, rarity = Rarity.Legendary, newWeapon = drop, slot = slot };
+        }
+        shown[shownCount++] = new Offer { kind = OfferKind.Decline, rarity = Rarity.Legendary };
+    }
+
+    private void RollLegendaryUpgrades()
+    {
+        shownCount = 0;
+        while (shownCount < CardCount)
+        {
+            CollectUpgrades(Rarity.Legendary);
+            if (candidates.Count == 0)
+                break;
+            shown[shownCount++] = candidates[Random.Range(0, candidates.Count)];
         }
     }
 
@@ -237,19 +337,40 @@ public class LevelUpController : MonoBehaviour
             return;
 
         Offer offer = shown[index];
-        if (offer.kind == OfferKind.NewWeapon)
-            weapons.AddWeapon(offer.newWeapon, offer.rarity, upgradeSettings.Tier(offer.rarity).weaponDamageMultiplier);
-        else
-            weapons.ApplyUpgrade(offer.weapon, offer.stat, offer.amount, upgradeSettings);
+        float mult = upgradeSettings.Tier(offer.rarity).weaponDamageMultiplier;
+        switch (offer.kind)
+        {
+            case OfferKind.NewWeapon:
+                weapons.AddWeapon(offer.newWeapon, offer.rarity, mult);
+                break;
+            case OfferKind.ReplaceWeapon:
+                weapons.ReplaceWeapon(offer.slot, offer.newWeapon, offer.rarity, mult);
+                break;
+            case OfferKind.Decline:
+                pendingRewards.Insert(0, RewardKind.LegendaryUpgrades);
+                break;
+            default:
+                weapons.ApplyUpgrade(offer.weapon, offer.stat, offer.amount, upgradeSettings);
+                break;
+        }
 
-        pendingLevelUps = Mathf.Max(0, pendingLevelUps - 1);
-        if (pendingLevelUps > 0)
+        // A boss reward pick does not use up a level-up.
+        if (!showingReward)
+            pendingLevelUps = Mathf.Max(0, pendingLevelUps - 1);
+
+        if (pendingRewards.Count > 0 || pendingLevelUps > 0)
         {
             ShowNext();
             return;
         }
+        Close();
+    }
 
+    private void Close()
+    {
+        showingReward = false;
         panel.SetActive(false);
-        Time.timeScale = 1f;
+        if (game == null || !game.IsGameOver)
+            Time.timeScale = 1f;
     }
 }

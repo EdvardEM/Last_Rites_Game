@@ -5,7 +5,7 @@ Working title: TBD. Solo/team size + deadline: TBD.
 
 ## Status (2026-11-30)
 
-M0-M4 done. M5 steps 1-3 (waves + scaling, Bloater, Caster) done. Next = M5 Archfiend boss + drops. Read "Handoff" at top of `Planning/Roadmap.md` first: what exists, what is untested, how to test via MCP.
+M0-M4 done. M5 steps 1-4 (waves + scaling, Bloater, Caster, Archfiend + drops) done. Next = M5 Hellknight, then debug keys. Read "Handoff" at top of `Planning/Roadmap.md` first: what exists, what is untested, how to test via MCP.
 Git repo: branch `main`, Git LFS for binaries (`.gitattributes`), no remote. Unity Version Control disconnected; git only.
 
 ## Full docs
@@ -32,7 +32,8 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 - Enemies: **demons**. **3 regular types** (one shoots projectiles, explosions in roster) + **1 boss**.
 - Boss spawns **every 5 minutes** (5:00, 10:00, ...), **stronger each time**.
 - **First boss** drops guaranteed **Legendary** weapon. Player may **replace one held weapon** with it (never scythe), or **decline** it.
-- **Later bosses** drop **big stat upgrades**, no new weapons.
+- **Later bosses** drop **big stat upgrades**, no new weapons (pick 1 of 3 Legendary upgrades; declining the 1st drop gives the same).
+- Boss kit: Nova ring, Ground Slam, Summon at 50%. Per appearance HP x1.5, dmg x1.25, cooldowns -10%. Spawns 50% while boss lives. Next boss 30 s after kill if mark passed.
 - **4th enemy type spawns only after first boss is killed.** Stronger than the other types.
 - Weapon pool (M4): Crossbow, Stained-Glass Shards, Censer Bomb, Candle Wisps, Blood Chalice. Bell cut.
 - Free slot -> level-up = **2 new-weapon cards + 1 upgrade**. Cards roll **Common/Rare/Epic** only; **Legendary = boss drop only**.
@@ -74,7 +75,8 @@ Mapping to game features: `Planning/RequirementsMapping.md`. Keep coverage when 
 - UI: legacy uGUI `Text` (no TMP yet). `GameManager` owns run timer + game over (timeScale 0) + restart. `RunHud` = timer, kills, wave banner.
 - Enemy subtypes: subclass `Enemy` (virtual Awake/Update/Die/`GetDestination`, `OnSpawned`). `BloaterEnemy` = fuse + blast + chain. `CasterEnemy` = walk in to 10 m then hold (never retreats), LOS, telegraph, fireball. Explosion visuals: `ExplosionPool.Instance.Play` (48 pooled, skips when busy). Enemy fireballs: `EnemyProjectilePool.Instance.Fire` (64 pooled, no collider, flat distance hit).
 - Post-processing ON (main camera). Scene `PostVolume` = Bloom only, threshold 1: only HDR colours glow. Fireball = particles with procedural flipbook `VFX/Textures/T_FireFlipbook.png`.
-- MCP test hooks: `GameManager.DebugSetElapsed(s)`, `EnemySpawner.DebugStartWave()`. `System.Reflection` is blocked in `Unity_RunCommand`.
+- Boss: `BossDirector` (scene) schedules `ArchfiendEnemy` via `EnemySpawner.SpawnSpecial` (`specialTypes` = pooled, never random). Events `BossWarning/BossSpawned/BossDefeated`, `FirstBossKilled`. Rewards: `LevelUpController.ShowBossReward(n)`. HUD: `BossHealthBar`, `RunHud.ShowBanner`.
+- MCP test hooks: `GameManager.DebugSetElapsed(s)`, `EnemySpawner.DebugStartWave()`, `BossDirector.DebugSpawnNow()`. `System.Reflection` is blocked in `Unity_RunCommand`.
 - Debug keys: F1 stats overlay, F2 camera projection, F3 +50 enemies.
 - Pools: prewarm at load via `PoolUtil.Prewarm` (never Instantiate mid-play). XP gem cap 200 (`XpGemDropper.maxGems`), overflow XP merges into one big gem.
 - Physics: Simulation Mode = Script, no `Physics.Simulate` anywhere. Physics = queries only. `PhysicsQuerySync` (GameManager object) syncs transforms once per frame. Never add dynamic Rigidbodies / OnTrigger / OnCollision without revisiting this.

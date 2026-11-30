@@ -5,8 +5,10 @@ MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
 ## Handoff — status 2026-11-30 (end of session)
 
-**Done:** M0-M4, M5 steps 1-3 (waves + scaling + run HUD, Brimstone Bloater, Hexfire Caster).
-**Next:** M5 step 4 = The Archfiend (boss) + drops. Order: Archfiend + drops -> Hellknight -> debug keys.
+**Done:** M0-M4, M5 steps 1-4 (waves + scaling + run HUD, Brimstone Bloater, Hexfire Caster, The Archfiend + drops).
+**Next:** M5 step 5 = Hellknight (`BossDirector.FirstBossKilled` gates it). Then debug keys (skip to 4:50, spawn boss N) -> MVP done.
+
+M5 step 4: `BossDirector` (schedule, warning, queue rule, `SpawnRateScale` 0.5, events, `DebugSpawnNow()`), `ArchfiendEnemy`, `EnemySpawner.SpawnSpecial` + `specialTypes`, `BossHealthBar`, `RunHud.ShowBanner`, boss rewards in `LevelUpController.ShowBossReward`. `EnemyData.knockbackResist`, `Enemy.MaxHealth`, `Enemy.TickFlash`. MCP-tested: warning banner, spawn at 5:00 with HP 3000, 50% spawns, bar + "Archfiend II", slam hit 52.5, Nova ring, summon 6 Imps, reward Take/Decline -> 3 Legendary upgrades, slots-full Swap (Crossbow -> Legendary Chalice x2), queue t+30, boss II HP 7090 + upgrade-only reward. Not tested: 2-ring Nova (n>=3), Bloater summon (n=2) in play, hand-played feel.
 
 M5 step 3: `CasterEnemy` (uses new `Enemy.GetDestination()` hook), `EnemyProjectile` + scene `EnemyProjectilePool.Instance.Fire(...)` (reuse for boss Nova). Post-processing on + Bloom volume. MCP-tested: holds 9.5 m, (back-off later removed by user: holds at 4 m and keeps firing), fireball hit 11.6 (8 x 1.45), no shots with pillar in line, 47 casters / 43 fireballs = 4.3 ms avg / 6.4 ms worst. Not eyeballed: bloom in real game view (capture was LDR), hand glow.
 
@@ -64,8 +66,8 @@ Git repo on `main` (see CLAUDE.md "GIT"). No remote.
 - [x] HUD timer + kill count (`RunHud`). (2026-11-30)
 - [x] Brimstone Bloater (fuse + explosion, chain reactions). (2026-11-30)
 - [x] Hexfire Caster (keeps distance, fireballs, enemy projectile pool). (2026-11-30)
-- The Archfiend boss every 5 min: warning, HP bar, nova/slam/summon, per-appearance scaling, queue rule.
-- Boss drops: 1st = Legendary weapon + replace-slot UI. Later = pick 1 of 3 big upgrades.
+- [x] The Archfiend boss every 5 min: warning, HP bar, nova/slam/summon, per-appearance scaling, queue rule. (2026-11-30)
+- [x] Boss drops: 1st = Legendary weapon + replace-slot UI (or decline -> Legendary upgrade). Later = pick 1 of 3 big upgrades. (2026-11-30)
 - Hellknight unlock after first boss kill (charge + fire stomp).
 - Debug keys (incl. skip to 4:50, spawn boss N). Hooks exist, keys not bound.
 

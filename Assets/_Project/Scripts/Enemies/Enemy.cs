@@ -34,6 +34,8 @@ public class Enemy : MonoBehaviour
     public EnemyData Data => data;
     public bool IsAlive { get; private set; }
     public float Health => health;
+    /// <summary>HP at spawn (base x multipliers). HP bars use Health / MaxHealth.</summary>
+    public float MaxHealth { get; private set; } = 1f;
     public float ContactDamage => data != null ? data.contactDamage * damageMultiplier : 0f;
 
     protected virtual void Awake()
@@ -53,6 +55,7 @@ public class Enemy : MonoBehaviour
         owner = spawner;
         pool = ownerPool;
         health = data.maxHealth * healthMultiplier;
+        MaxHealth = health;
         this.healthMultiplier = healthMultiplier;
         damageMultiplier = damageMult;
         IsAlive = true;
@@ -77,7 +80,8 @@ public class Enemy : MonoBehaviour
     /// <summary>Per-type reset after Spawn() set the shared state.</summary>
     protected virtual void OnSpawned() { }
 
-    protected virtual void Update()
+    /// <summary>Fades the white hit flash. Subclasses that skip base.Update() call this.</summary>
+    protected void TickFlash()
     {
         if (flashTimer > 0f)
         {
@@ -85,6 +89,11 @@ public class Enemy : MonoBehaviour
             if (flashTimer <= 0f)
                 SetFlash(false);
         }
+    }
+
+    protected virtual void Update()
+    {
+        TickFlash();
 
         if (!IsAlive || target == null)
             return;
@@ -113,8 +122,9 @@ public class Enemy : MonoBehaviour
             return;
         }
 
-        if (knockback.sqrMagnitude > 0f && agent.isOnNavMesh)
-            agent.velocity += new Vector3(knockback.x, 0f, knockback.z);
+        float push = 1f - data.knockbackResist;
+        if (push > 0f && knockback.sqrMagnitude > 0f && agent.isOnNavMesh)
+            agent.velocity += new Vector3(knockback.x, 0f, knockback.z) * push;
 
         flashTimer = hitFlashDuration;
         SetFlash(true);

@@ -75,35 +75,40 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
 - Fireballs: `EnemyProjectile` pooled by scene `EnemyProjectilePool` (64, never grows; caster skips a shot when all busy).
   No collider, no layer: player hit = flat distance check, walls = raycast.
 
-### 4.4 The Archfiend — boss  [DECIDED: every 5 min, stronger each time]
+### 4.4 The Archfiend — boss  [DECIDED: every 5 min, stronger each time; kit + scaling approved 2026-11-30, built M5]
 
 **Spawn**
 - Every 5 min: 5:00, 10:00, 15:00, ...
-- Warning 10 s before: bell toll + screen banner. Spawns at edge of spawn ring.
+- Warning 10 s before: screen banner "Archfiend comes!" (bell toll later, audio = [STRETCH]). Spawns at edge of spawn ring.
 - Regular spawns drop to 50% while boss alive.
-- [PROPOSAL] Boss still alive at next 5-min mark -> next boss waits, spawns 30 s after current one dies. Never two bosses at once.
+- [DECIDED] Boss still alive at next 5-min mark -> next boss waits, spawns 30 s after current one dies. Never two bosses at once.
 
-**Base kit** [PROPOSAL]
+**Base kit** [DECIDED]
 - Big (3x scale), slow, tanky. Boss HP bar top of screen with appearance number ("Archfiend II").
 - **Hellfire Nova** — ring of 12 fireballs outward, every 6 s.
 - **Ground Slam** — red circle telegraph 1.2 s, then explosion radius 5 m.
 - **Summon** — at 50% HP calls 6 Imps.
+- Built numbers [PROPOSAL, tune]: HP 1500, speed 2.5, contact 25, XP 100, knockback resist 90%.
+  Nova: 0.6 s wind-up (eyes glow), fireballs 6 m/s, 10 dmg, 22 m. Slam: chosen when player <= 8 m, cooldown 5 s,
+  red disc on the player's spot fills over 1.2 s, 30 dmg in 5 m. One attack at a time; boss stops while attacking.
+  Tuning on `ArchfiendEnemy` (`Prefabs/Enemies/Archfiend.prefab`), base stats in `ScriptableObjects/Enemies/Archfiend.asset`.
+- Balance note: damage scaling stacks (run mult x 1.25^(n-1)). Archfiend II at 10:45 has contact damage 82 vs player HP 100.
 
-**Gets stronger each appearance** [PROPOSAL] (`n` = appearance number, 1, 2, 3, ...)
+**Gets stronger each appearance** [DECIDED] (`n` = appearance number, 1, 2, 3, ...)
 - HP: base x difficulty HP mult x `1.5^(n-1)`.
 - Damage: base x difficulty dmg mult x `1.25^(n-1)`.
 - Attack cooldowns: -10% per appearance (floor 50% of base).
-- New tricks: n=2 summons Bloaters instead of Imps. n=3+ Nova fires 2 rings. n=4+ summons Hellknights.
+- New tricks: n=2 summons Bloaters instead of Imps. n=3+ Nova fires 2 rings. n=4+ summons Hellknights (not built yet: Bloaters until Hellknight exists).
 
 **Drops**
 - **First boss (n=1)** [DECIDED]: guaranteed **Legendary weapon**.
-  - Chest shows offered weapon. [PROPOSAL] Random weapon player does not hold yet.
+  - Built: no chest. Reward cards open on kill (pause). Random pool weapon player does not hold yet, x2 damage.
   - Free slot -> weapon goes to free slot.
   - All slots full -> player **picks slot 2 or 3 to replace**. Scythe (slot 1) never replaced.
-  - [DECIDED] Player may accept or decline the Legendary weapon (keep current weapons). [PROPOSAL] Decline -> one Legendary upgrade instead.
+  - [DECIDED] Player may accept or decline the Legendary weapon (keep current weapons). [DECIDED] Decline -> pick 1 of 3 Legendary upgrades.
   - Only exception to "slots full = upgrades only" rule (`Weapons.md`).
 - **Later bosses (n>=2)** [DECIDED]: **big stat upgrades**, no new weapons.
-  - [PROPOSAL] Chest shows 3 Legendary upgrade cards. Pick 1. Any held weapon, scythe included.
+  - [DECIDED] 3 Legendary upgrade cards. Pick 1. Any held weapon, scythe included.
 
 ### 4.5 Hellknight — post-boss elite  [DECIDED: spawns after first boss kill, stronger]
 - Armoured demon knight. Strongest regular type.

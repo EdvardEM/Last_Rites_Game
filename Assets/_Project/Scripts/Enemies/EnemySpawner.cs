@@ -13,6 +13,8 @@ public class EnemySpawner : MonoBehaviour
 {
     [SerializeField] private DifficultySettings settings;
     [SerializeField] private EnemyData[] enemyTypes;
+    [Tooltip("Pooled but never picked at random: spawned only by code (boss).")]
+    [SerializeField] private EnemyData[] specialTypes;
     [SerializeField] private PlayerHealth player;
     [Tooltip("Run clock. Difficulty reads GameManager.ElapsedTime.")]
     [SerializeField] private GameManager game;
@@ -37,6 +39,8 @@ public class EnemySpawner : MonoBehaviour
     public event System.Action<int> WaveStarted;
 
     public int WaveNumber { get; private set; }
+    /// <summary>Scales trickle rate and wave size (0.5 while a boss is alive).</summary>
+    public float SpawnRateScale { get; set; } = 1f;
     /// <summary>Run time in minutes (difficulty input).</summary>
     public float Minutes => (game != null ? game.ElapsedTime : Time.timeSinceLevelLoad) / 60f;
     public float SecondsToNextWave => waveTimer;
@@ -65,6 +69,13 @@ public class EnemySpawner : MonoBehaviour
                 continue;
             pools[type] = CreatePool(type);
         }
+        if (specialTypes != null)
+            foreach (var type in specialTypes)
+            {
+                if (type == null || type.prefab == null || pools.ContainsKey(type))
+                    continue;
+                pools[type] = CreatePool(type);
+            }
 
         // Prewarm so spawns never Instantiate mid-play. Per type: EnemyData.prewarmCount
         // (0 = full alive cap, for the main swarm type).
@@ -98,7 +109,7 @@ public class EnemySpawner : MonoBehaviour
         float minutes = Minutes;
 
         // Trickle. At the alive cap the spawn is skipped, not queued.
-        spawnAccumulator += settings.TrickleRate(minutes) * dt;
+        spawnAccumulator += settings.TrickleRate(minutes) * SpawnRateScale * dt;
         while (spawnAccumulator >= 1f)
         {
             spawnAccumulator -= 1f;
@@ -111,7 +122,7 @@ public class EnemySpawner : MonoBehaviour
         {
             waveTimer += settings.WaveInterval(minutes);
             WaveNumber++;
-            pendingWaveSpawns += settings.WaveSize(minutes);
+            pendingWaveSpawns += Mathf.CeilToInt(settings.WaveSize(minutes) * SpawnRateScale);
             WaveStarted?.Invoke(WaveNumber);
         }
 
@@ -151,6 +162,39 @@ public class EnemySpawner : MonoBehaviour
     {
         if (TryGetSpawnPoint(out Vector3 point))
             enemy.Relocate(point);
+    }
+
+    /// <summary>
+    /// Spawn one enemy of a given type by code (boss, summons). HP / damage = run multipliers x
+    /// the extra multipliers. <paramref name="at"/> null = random point on the spawn ring.
+    /// </summary>
+    public Enemy SpawnSpecial(EnemyData type, Vector3? at = null, float extraHealth = 1f, float extraDamage = 1f,
+                              bool ignoreCap = false)
+    {
+        if (type == null || !pools.TryGetValue(type, out var pool))
+            return null;
+        if (!ignoreCap && AliveCount >= settings.maxAliveEnemies)
+            return null;
+
+        Vector3 point;
+        if (at.HasValue)
+        {
+            if (!NavMesh.SamplePosition(at.Value, out NavMeshHit hit, NavMeshSampleDistance, NavMesh.AllAreas))
+                return null;
+            point = hit.position;
+        }
+        else if (!TryGetSpawnPoint(out point))
+        {
+            return null;
+        }
+
+        Enemy enemy = pool.Get();
+        enemy.transform.SetPositionAndRotation(point, Quaternion.identity);
+        enemy.gameObject.SetActive(true);
+        float minutes = Minutes;
+        enemy.Spawn(type, player.transform, this, pool,
+                    settings.HealthMultiplier(minutes) * extraHealth, settings.DamageMultiplier(minutes) * extraDamage);
+        return enemy;
     }
 
     internal float RecycleDistanceSqr => settings.recycleDistance * settings.recycleDistance;

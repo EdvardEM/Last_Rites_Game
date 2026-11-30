@@ -2,6 +2,14 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-11-30 — The Archfiend kit + drops (from user: "build boss" with proposals)
+
+- Boss kit approved: Hellfire Nova (12-fireball ring, 6 s), Ground Slam (1.2 s red circle, 5 m), Summon 6 Imps at 50% HP.
+- Scaling approved: HP x1.5, damage x1.25, cooldowns -10% (floor 50%) per appearance.
+- Regular spawns at 50% while boss alive. Queue rule: next boss 30 s after current dies if mark passed.
+- Decline Legendary weapon -> pick 1 of 3 Legendary upgrades.
+- Built without a chest: reward cards open right on kill.
+
 ## 2026-11-30 — Caster tweaks (from user, after Caster report)
 
 - Caster **never walks away** from the player. Back-off removed; it holds once within 10 m.
