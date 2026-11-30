@@ -2,6 +2,12 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-11-30 — Legendary decline + Imp stats + Bloater (from user)
+
+- First boss Legendary: player may **accept or decline**. What decline gives = still [PROPOSAL] (one Legendary upgrade).
+- Imp stats follow editor: **speed 4, contact damage 15** (was 3.5 / 5). `Imp.asset` stays uncommitted per user.
+- Bloater built with Enemies.md 4.2 rules. Fused blast = player only, no XP. Killed / chained blast = enemies only, XP.
+
 ## 2026-11-30 — M5 step 1: waves + scaling (from user)
 
 - Waves + scaling built with Spawning_Scaling.md 3 numbers. Exception: trickle base **1/s** (not 0.5; editor had 3).

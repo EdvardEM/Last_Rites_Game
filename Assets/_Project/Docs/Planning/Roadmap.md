@@ -5,8 +5,10 @@ MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
 ## Handoff — status 2026-11-30 (end of session)
 
-**Done:** M0-M4, M5 step 1 (waves + scaling + run HUD).
-**Next:** M5 step 2 = Brimstone Bloater. Order: Bloater -> Caster -> Archfiend + drops -> Hellknight -> debug keys.
+**Done:** M0-M4, M5 step 1 (waves + scaling + run HUD), M5 step 2 (Brimstone Bloater).
+**Next:** M5 step 3 = Hexfire Caster. Order: Caster -> Archfiend + drops -> Hellknight -> debug keys.
+
+M5 step 2: `BloaterEnemy : Enemy` (Enemy now has virtual Awake/Update/Die + OnSpawned). `ExplosionPool.Instance.Play(pos, r)` = pooled VFX (48, never grows; skips visual when all busy). `EnemyData.prewarmCount` (0 = full cap). MCP-tested: fuse hit 26 dmg + no XP, kill-first blast kills 4 Imps not player, 3-Bloater chain, 200-crowd chain worst frame 8.8 ms. Gotcha: MCP warp + overlap in one command reads stale physics (sync once per frame), split into two commands.
 
 M5 step 1 hooks: `GameManager.DebugSetElapsed(s)`, `EnemySpawner.DebugStartWave()` (debug keys still to bind). Add a new enemy = `EnemyData` with `firstAppearMinute` + `spawnWeight` curve, add to `EnemySpawner.enemyTypes`. MCP-tested: wave 1 fires + banner fades, timer/kills update, x3 HP / x2.5 dmg at 10:00, recycle 36 m -> 20 m, 170 alive = 4.2 ms avg / 5.2 ms worst (editor).
 
@@ -58,7 +60,7 @@ Git repo on `main` (see CLAUDE.md "GIT"). No remote.
 - [x] Wave spawner, spawn ring, `DifficultySettings` SO. "Wave N" banner. (2026-11-30)
 - [x] Damage/HP/spawn-rate scaling. Alive cap + far-enemy recycle. (2026-11-30)
 - [x] HUD timer + kill count (`RunHud`). (2026-11-30)
-- Brimstone Bloater (fuse + explosion, chain reactions).
+- [x] Brimstone Bloater (fuse + explosion, chain reactions). (2026-11-30)
 - Hexfire Caster (keeps distance, fireballs, enemy projectile pool).
 - The Archfiend boss every 5 min: warning, HP bar, nova/slam/summon, per-appearance scaling, queue rule.
 - Boss drops: 1st = Legendary weapon + replace-slot UI. Later = pick 1 of 3 big upgrades.

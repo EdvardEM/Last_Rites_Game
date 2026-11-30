@@ -32,8 +32,8 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
 
 | # | Name | Role | HP | Speed (m/s) | Contact dmg | XP | First appears |
 |---|---|---|---|---|---|---|---|
-| 1 | Imp | Swarmer (melee) | 20 [DECIDED: 2 scythe hits] | 3.5 | 5 | 1 | 0:00 |
-| 2 | Brimstone Bloater | Exploder | 20 | 4.5 | — (explodes) | 2 | 1:00 |
+| 1 | Imp | Swarmer (melee) | 20 [DECIDED: 2 scythe hits] | 4 [DECIDED] | 15 [DECIDED] | 1 | 0:00 |
+| 2 | Brimstone Bloater | Exploder | 20 | 4.5 | — (explodes) | 2 | 1:00 (built) |
 | 3 | Hexfire Caster | Ranged (shoots) | 15 | 3.0 | 4 | 2 | 2:00 |
 | B | The Archfiend | Boss | 1500 | 2.5 | 25 | 100 | 5:00, then every 5 min |
 | 4 | Hellknight | Post-boss elite | 120 | 4.0 | 18 | 10 | After first boss dies |
@@ -50,6 +50,12 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
 - Then explodes: radius 3 m, 20 damage to player.
 - Killed by player first: explodes instantly but damages **enemies only** + knockback. Rewards killing it inside crowd.
 - Explosions chain-trigger nearby Bloaters.
+- Built (M5) [PROPOSAL details]: fused blast hurts player only (x run damage mult), no kill credit / XP.
+  Killed-first blast = 20 x run HP mult to enemies (= Imp HP, kills Imps in radius), knockback 6.
+  Every blast (fused or killed) sets off Bloaters in radius after 0.12 s; chained = enemy-only blast + kill credit.
+  Fuse = stop, swell to 1.45x, pulsing red glow (property block only while fusing).
+  Tuning on `BloaterEnemy` component of `Prefabs/Enemies/Bloater.prefab`.
+- Balance note: at 5:00 a packed crowd with ~25% Bloaters chain-wipes in one kill (test: 206 of 210). Fused blast = 35 dmg at 5:00.
 - Tech [DECIDED]: `Physics.OverlapSphere` + knockback through agent velocity (no `AddExplosionForce`: no physics step) + particle burst + short point-light flash.
 
 ### 4.3 Hexfire Caster — ranged  [DECIDED: one type shoots]
@@ -84,7 +90,7 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
   - Chest shows offered weapon. [PROPOSAL] Random weapon player does not hold yet.
   - Free slot -> weapon goes to free slot.
   - All slots full -> player **picks slot 2 or 3 to replace**. Scythe (slot 1) never replaced.
-  - [PROPOSAL] Player may decline (keep current weapons) -> gets one Legendary upgrade instead.
+  - [DECIDED] Player may accept or decline the Legendary weapon (keep current weapons). [PROPOSAL] Decline -> one Legendary upgrade instead.
   - Only exception to "slots full = upgrades only" rule (`Weapons.md`).
 - **Later bosses (n>=2)** [DECIDED]: **big stat upgrades**, no new weapons.
   - [PROPOSAL] Chest shows 3 Legendary upgrade cards. Pick 1. Any held weapon, scythe included.

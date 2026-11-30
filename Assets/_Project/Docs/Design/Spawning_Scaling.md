@@ -64,6 +64,8 @@ Boss scaling + queue rule (never two bosses at once): `Enemies.md` 4.4.
 
 ## 6. Spawn weights  [PROPOSAL]
 
+Built as `EnemyData.spawnWeight` curves **relative to Imp = 1** (Imp asset untouched). Bloater: 0.15 at 1:00, 0.31 at 2:00, 0.45 at 5:00 (= 20/65, 25/55 shares).
+
 Share of each spawn (wave + trickle). Linear blend between columns.
 
 | Type | 0:00 | 2:00 | 5:00 | After boss (+0 min) | After boss (+5 min) |

@@ -6,6 +6,7 @@ using UnityEngine.Pool;
 /// Pooled enemy. Chases the target with a NavMeshAgent, re-pathing on a
 /// staggered timer instead of every frame. Contact damage is read by the
 /// player's PlayerContactSensor. Flashes white when hit.
+/// Subclasses (BloaterEnemy, ...) hook OnSpawned / Update / Die.
 /// </summary>
 [RequireComponent(typeof(NavMeshAgent))]
 public class Enemy : MonoBehaviour
@@ -15,26 +16,27 @@ public class Enemy : MonoBehaviour
     [SerializeField] private Color hitFlashColor = Color.white;
     [SerializeField] private float hitFlashDuration = 0.08f;
 
-    private NavMeshAgent agent;
-    private Renderer[] renderers;
+    protected NavMeshAgent agent;
+    protected Renderer[] renderers;
     private MaterialPropertyBlock flashBlock;
     private bool flashing;
     private float flashTimer;
 
-    private EnemyData data;
-    private Transform target;
-    private EnemySpawner owner;
+    protected EnemyData data;
+    protected Transform target;
+    protected EnemySpawner owner;
     private IObjectPool<Enemy> pool;
     private float repathTimer;
     private float health;
-    private float damageMultiplier = 1f;
+    protected float damageMultiplier = 1f;
+    protected float healthMultiplier = 1f;
 
     public EnemyData Data => data;
     public bool IsAlive { get; private set; }
     public float Health => health;
     public float ContactDamage => data != null ? data.contactDamage * damageMultiplier : 0f;
 
-    private void Awake()
+    protected virtual void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
         renderers = GetComponentsInChildren<Renderer>();
@@ -51,6 +53,7 @@ public class Enemy : MonoBehaviour
         owner = spawner;
         pool = ownerPool;
         health = data.maxHealth * healthMultiplier;
+        this.healthMultiplier = healthMultiplier;
         damageMultiplier = damageMult;
         IsAlive = true;
 
@@ -65,9 +68,13 @@ public class Enemy : MonoBehaviour
 
         flashTimer = 0f;
         SetFlash(false);
+        OnSpawned();
     }
 
-    private void Update()
+    /// <summary>Per-type reset after Spawn() set the shared state.</summary>
+    protected virtual void OnSpawned() { }
+
+    protected virtual void Update()
     {
         if (flashTimer > 0f)
         {
@@ -110,7 +117,7 @@ public class Enemy : MonoBehaviour
         SetFlash(true);
     }
 
-    private void Die()
+    protected virtual void Die()
     {
         IsAlive = false;
         if (owner != null)

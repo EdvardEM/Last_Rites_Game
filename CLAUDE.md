@@ -5,7 +5,7 @@ Working title: TBD. Solo/team size + deadline: TBD.
 
 ## Status (2026-11-30)
 
-M0-M4 done. M5 step 1 (waves + scaling) done. Next = M5 Bloater. Read "Handoff" at top of `Planning/Roadmap.md` first: what exists, what is untested, how to test via MCP.
+M0-M4 done. M5 steps 1-2 (waves + scaling, Bloater) done. Next = M5 Hexfire Caster. Read "Handoff" at top of `Planning/Roadmap.md` first: what exists, what is untested, how to test via MCP.
 Git repo: branch `main`, Git LFS for binaries (`.gitattributes`), no remote. Unity Version Control disconnected; git only.
 
 ## Full docs
@@ -22,7 +22,7 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 - 3D world, isometric top-down camera, **orthographic**. Vampire Survivors-inspired.
 - One playable character. Moves in all directions.
 - **Player aims with mouse. Weapons fire automatically.** Player only aims. Faint ground ring + arrow under player shows aim direction.
-- Imp dies in **two scythe hits** (Imp HP 20, scythe damage 10).
+- Imp dies in **two scythe hits** (Imp HP 20, scythe damage 10). Imp speed 4, contact damage 15.
 - Starts with unique weapon: **scythe that shoots projectiles**. Scythe can **never be replaced** (slot 1).
 - All weapons ranged, projectiles with varying damage + speed.
 - New weapons offered at random on level-up, in **rarity tiers**. Max **3 weapons** held.
@@ -31,7 +31,7 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 - Longer survival -> enemies spawn more often + deal more damage.
 - Enemies: **demons**. **3 regular types** (one shoots projectiles, explosions in roster) + **1 boss**.
 - Boss spawns **every 5 minutes** (5:00, 10:00, ...), **stronger each time**.
-- **First boss** drops guaranteed **Legendary** weapon. Player may **replace one held weapon** with it (never scythe).
+- **First boss** drops guaranteed **Legendary** weapon. Player may **replace one held weapon** with it (never scythe), or **decline** it.
 - **Later bosses** drop **big stat upgrades**, no new weapons.
 - **4th enemy type spawns only after first boss is killed.** Stronger than the other types.
 - Weapon pool (M4): Crossbow, Stained-Glass Shards, Censer Bomb, Candle Wisps, Blood Chalice. Bell cut.
@@ -70,6 +70,7 @@ Mapping to game features: `Planning/RequirementsMapping.md`. Keep coverage when 
 - XP: `EnemySpawner.EnemyKilled` event -> `XpGemDropper` (pooled gems) -> `PlayerPickupMagnet` -> `PlayerExperience` -> `LevelUpController` (pauses, 3 cards, `UpgradeSettings` SO).
 - Editor gotchas: Enter Play Mode Options = domain reload OFF (statics survive play sessions; reset them). MCP `Unity_RunCommand` exits play mode BEFORE running any command containing `isPlaying = false` -> never mix state reads + exit in one command.
 - UI: legacy uGUI `Text` (no TMP yet). `GameManager` owns run timer + game over (timeScale 0) + restart. `RunHud` = timer, kills, wave banner.
+- Enemy subtypes: subclass `Enemy` (virtual Awake/Update/Die, `OnSpawned`). `BloaterEnemy` = fuse + blast + chain. Explosion visuals: `ExplosionPool.Instance.Play` (48 pooled, skips when busy).
 - MCP test hooks: `GameManager.DebugSetElapsed(s)`, `EnemySpawner.DebugStartWave()`. `System.Reflection` is blocked in `Unity_RunCommand`.
 - Debug keys: F1 stats overlay, F2 camera projection, F3 +50 enemies.
 - Pools: prewarm at load via `PoolUtil.Prewarm` (never Instantiate mid-play). XP gem cap 200 (`XpGemDropper.maxGems`), overflow XP merges into one big gem.

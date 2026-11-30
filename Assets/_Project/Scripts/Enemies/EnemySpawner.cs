@@ -66,14 +66,12 @@ public class EnemySpawner : MonoBehaviour
             pools[type] = CreatePool(type);
         }
 
-        // Prewarm so spawns never Instantiate mid-play. Types are picked at random, so each
-        // pool gets an even share of the alive cap plus margin.
-        if (pools.Count > 0)
+        // Prewarm so spawns never Instantiate mid-play. Per type: EnemyData.prewarmCount
+        // (0 = full alive cap, for the main swarm type).
+        foreach (var pair in pools)
         {
-            int perType = Mathf.Min(settings.maxAliveEnemies,
-                                    Mathf.CeilToInt(settings.maxAliveEnemies * 1.25f / pools.Count));
-            foreach (var pool in pools.Values)
-                PoolUtil.Prewarm(pool, perType);
+            int count = pair.Key.prewarmCount > 0 ? pair.Key.prewarmCount : settings.maxAliveEnemies;
+            PoolUtil.Prewarm(pair.Value, Mathf.Min(count, settings.maxAliveEnemies));
         }
 
         waveTimer = settings.WaveInterval(0f);

@@ -27,6 +27,9 @@ public class EnemyData : ScriptableObject
     [Tooltip("Relative spawn share over run minutes (x = minutes, y = weight). Blended against other types.")]
     public AnimationCurve spawnWeight = AnimationCurve.Constant(0f, 1f, 1f);
 
+    [Tooltip("Pooled instances created at load. 0 = full alive cap (main swarm type).")]
+    [Min(0)] public int prewarmCount = 0;
+
     /// <summary>Weight at this run time. 0 before firstAppearMinute.</summary>
     public float SpawnWeightAt(float minutes) =>
         minutes < firstAppearMinute || spawnWeight == null ? 0f : Mathf.Max(0f, spawnWeight.Evaluate(minutes));

@@ -278,6 +278,7 @@ MonoBehaviour:
   settings: {fileID: 11400000, guid: 5a35ab20fef0cd14ba69f59029101dc9, type: 2}
   enemyTypes:
   - {fileID: 11400000, guid: 07e6fc137367e5c40a60e177a23bd4e4, type: 2}
+  - {fileID: 11400000, guid: 68001e692d13a8940963dabc2b6c69e3, type: 2}
   player: {fileID: 1354701405}
   game: {fileID: 694588530}
   debugBurstKey: 96
@@ -2976,6 +2977,52 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1252827910}
   m_CullTransparentMesh: 1
+--- !u!1 &1263347469
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1263347471}
+  - component: {fileID: 1263347470}
+  m_Layer: 0
+  m_Name: ExplosionPool
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1263347470
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1263347469}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a38596f2fa81d20409d1508781eaa051, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ExplosionPool
+  prefab: {fileID: 467718490036673563, guid: 2d3b79defe6a85149a935426c0147e8b, type: 3}
+  prewarm: 48
+--- !u!4 &1263347471
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1263347469}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1271470076
 GameObject:
   m_ObjectHideFlags: 0
@@ -3977,7 +4024,7 @@ MonoBehaviour:
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 48
     m_Alignment: 1
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -5236,3 +5283,4 @@ SceneRoots:
   - {fileID: 2033365448}
   - {fileID: 974036719}
   - {fileID: 1543759192}
+  - {fileID: 1263347471}
