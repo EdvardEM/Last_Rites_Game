@@ -38,6 +38,7 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 - Free slot -> level-up = **2 new-weapon cards + 1 upgrade**. Cards roll **Common/Rare/Epic** only; **Legendary = boss drop only**.
 - New weapon rarity multiplies base damage (x1 / x1.25 / x1.5; Legendary x2).
 - Waves + scaling per `Spawning_Scaling.md` 3, trickle base 1/s. Far enemies (> 30 m) recycle to spawn ring.
+- Bloater: every blast hurts player in range (fused or killed). Killed/chained blasts also hurt enemies; Imp needs two blasts.
 - Legendary = x2 damage, no bonus effect. Explosions = OverlapSphere + agent knockback (no AddExplosionForce).
 - Game ends only on player death.
 - Art: gothic, inside a cathedral.

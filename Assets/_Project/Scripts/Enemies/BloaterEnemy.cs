@@ -3,8 +3,9 @@ using UnityEngine;
 /// <summary>
 /// Brimstone Bloater (Enemies.md 4.2). Rushes the player; within fuse range it stops, swells and
 /// glows, then explodes and hurts only the player (no kill credit, no XP).
-/// Killed first (by the player or another blast): explodes at once and hurts only enemies.
-/// Every blast sets off nearby Bloaters after a short delay (chain reaction, enemy-only).
+/// Killed first (by the player or another blast): explodes at once and hurts enemies AND the
+/// player if in range. Enemy damage = 60% of Imp HP, so an Imp needs two blasts.
+/// Every blast sets off nearby Bloaters after a short delay (chain reaction).
 /// </summary>
 public class BloaterEnemy : Enemy
 {
@@ -22,10 +23,10 @@ public class BloaterEnemy : Enemy
 
     [Header("Blast")]
     [SerializeField] private float blastRadius = 3f;
-    [Tooltip("Damage to the player from a fused blast (x run damage multiplier).")]
+    [Tooltip("Damage to the player from any blast in range (x run damage multiplier).")]
     [SerializeField] private float playerDamage = 20f;
-    [Tooltip("Damage to enemies when killed first (x run HP multiplier, so it keeps up with enemy HP).")]
-    [SerializeField] private float enemyDamage = 20f;
+    [Tooltip("Damage to enemies when killed first (x run HP multiplier, so it keeps up with enemy HP). 12 = 60% of Imp HP: two blasts kill an Imp.")]
+    [SerializeField] private float enemyDamage = 12f;
     [SerializeField] private float enemyKnockback = 6f;
     [Tooltip("Delay before a Bloater caught in a blast goes off.")]
     [SerializeField] private float chainDelay = 0.12f;
@@ -131,24 +132,25 @@ public class BloaterEnemy : Enemy
         Vector3 center = transform.position;
         Despawn();
         SetGlow(false);
-        Blast(center, hurtPlayer: true);
+        Blast(center, hurtEnemies: false);
     }
 
-    /// <summary>Killed by the player or a blast: enemy-only explosion.</summary>
+    /// <summary>Killed by the player or a blast: hurts enemies and the player in range.</summary>
     protected override void Die()
     {
         Vector3 center = transform.position;
         base.Die();
         SetGlow(false);
-        Blast(center, hurtPlayer: false);
+        Blast(center, hurtEnemies: true);
     }
 
-    private void Blast(Vector3 center, bool hurtPlayer)
+    /// <summary>Player in range always takes damage (i-frames still apply). Enemies only when killed first.</summary>
+    private void Blast(Vector3 center, bool hurtEnemies)
     {
         if (ExplosionPool.Instance != null)
             ExplosionPool.Instance.Play(center + Vector3.up * 0.6f, blastRadius);
 
-        if (hurtPlayer && playerHealth != null)
+        if (playerHealth != null)
         {
             Vector3 toPlayer = playerHealth.transform.position - center;
             toPlayer.y = 0f;
@@ -167,7 +169,7 @@ public class BloaterEnemy : Enemy
                 bloater.TriggerChain();
                 continue;
             }
-            if (hurtPlayer)
+            if (!hurtEnemies)
                 continue; // a fused blast only hurts the player
 
             Vector3 away = enemy.transform.position - center;

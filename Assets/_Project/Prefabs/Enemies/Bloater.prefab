@@ -131,7 +131,7 @@ MonoBehaviour:
   pulseRate: 10
   blastRadius: 3
   playerDamage: 20
-  enemyDamage: 20
+  enemyDamage: 12
   enemyKnockback: 6
   chainDelay: 0.12
   enemyMask:

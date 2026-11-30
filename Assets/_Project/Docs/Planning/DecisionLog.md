@@ -2,6 +2,11 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-11-30 — Bloater balance (from user, after Bloater test report)
+
+- Imp needs **two Bloater blasts** to die: enemy blast damage 12 x run HP mult (60% of Imp HP).
+- Bloater killed by player (or chained) **also damages the player** in blast radius. User found fused blast too easy to avoid.
+
 ## 2026-11-30 — Legendary decline + Imp stats + Bloater (from user)
 
 - First boss Legendary: player may **accept or decline**. What decline gives = still [PROPOSAL] (one Legendary upgrade).

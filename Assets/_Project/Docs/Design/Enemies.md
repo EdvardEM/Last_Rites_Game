@@ -48,14 +48,15 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
 - Swollen demon full of hellfire. Rushes player.
 - Near player (< 2 m): fuse 0.8 s — swells, glows red, hiss SFX (telegraph so player can dodge).
 - Then explodes: radius 3 m, 20 damage to player.
-- Killed by player first: explodes instantly but damages **enemies only** + knockback. Rewards killing it inside crowd.
+- Killed by player first: explodes instantly, damages enemies + knockback **and the player if in range** [DECIDED 2026-11-30]. Rewards killing it inside crowd, punishes killing it up close.
 - Explosions chain-trigger nearby Bloaters.
-- Built (M5) [PROPOSAL details]: fused blast hurts player only (x run damage mult), no kill credit / XP.
-  Killed-first blast = 20 x run HP mult to enemies (= Imp HP, kills Imps in radius), knockback 6.
-  Every blast (fused or killed) sets off Bloaters in radius after 0.12 s; chained = enemy-only blast + kill credit.
+- Built (M5): fused blast hurts player only (20 x run damage mult), no kill credit / XP.
+  Killed-first or chained blast = player in range takes 20 x run damage mult (i-frames apply) +
+  enemies take 12 x run HP mult [DECIDED: Imp needs **two blasts**], knockback 6, kill credit + XP.
+  Every blast (fused or killed) sets off Bloaters in radius after 0.12 s.
   Fuse = stop, swell to 1.45x, pulsing red glow (property block only while fusing).
   Tuning on `BloaterEnemy` component of `Prefabs/Enemies/Bloater.prefab`.
-- Balance note: at 5:00 a packed crowd with ~25% Bloaters chain-wipes in one kill (test: 206 of 210). Fused blast = 35 dmg at 5:00.
+- Balance note: two-blast rule tested at 5:00 with 200 packed enemies (~30% Bloaters): 172 of 200 still died (dense packs take 2+ blasts each). Was 206 of 210 with one-blast rule. Blast to player = 35 dmg at 5:00.
 - Tech [DECIDED]: `Physics.OverlapSphere` + knockback through agent velocity (no `AddExplosionForce`: no physics step) + particle burst + short point-light flash.
 
 ### 4.3 Hexfire Caster — ranged  [DECIDED: one type shoots]
