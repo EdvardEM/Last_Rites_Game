@@ -1,6 +1,7 @@
 using System.IO;
 using UnityEditor;
 using UnityEngine;
+using static ProceduralNoise;
 
 /// <summary>
 /// Bakes the tileable rugged stone floor textures (albedo + normal) used by M_StoneFloor.
@@ -124,54 +125,5 @@ public static class StoneFloorGenerator
         imp.anisoLevel = 4;
         imp.mipmapEnabled = true;
         imp.SaveAndReimport();
-    }
-
-    private static int Mod(int a, int m) => ((a % m) + m) % m;
-
-    private static float Smooth(float a, float b, float t)
-    {
-        t = Mathf.Clamp01((t - a) / (b - a));
-        return t * t * (3f - 2f * t);
-    }
-
-    private static float Hash(int x, int y, int seed)
-    {
-        unchecked
-        {
-            uint h = (uint)(x * 374761393 + y * 668265263 + seed * 1442695041);
-            h = (h ^ (h >> 13)) * 1274126177u;
-            h ^= h >> 16;
-            return (h & 0xFFFFFF) / 16777215f;
-        }
-    }
-
-    /// <summary>Value noise with period <paramref name="period"/> cells over u, v in [0, 1).</summary>
-    private static float ValueNoise(float u, float v, int period, int seed)
-    {
-        float x = u * period, y = v * period;
-        int x0 = Mathf.FloorToInt(x), y0 = Mathf.FloorToInt(y);
-        float fx = x - x0, fy = y - y0;
-        fx = fx * fx * (3f - 2f * fx);
-        fy = fy * fy * (3f - 2f * fy);
-        int ax = Mod(x0, period), bx = Mod(x0 + 1, period);
-        int ay = Mod(y0, period), by = Mod(y0 + 1, period);
-        float a = Hash(ax, ay, seed), b = Hash(bx, ay, seed);
-        float c = Hash(ax, by, seed), d = Hash(bx, by, seed);
-        return Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(c, d, fx), fy);
-    }
-
-    /// <summary>Tileable fractal noise, 0..1.</summary>
-    private static float Fbm(float u, float v, int basePeriod, int octaves, int seed)
-    {
-        float sum = 0f, amp = 0.5f, norm = 0f;
-        int period = basePeriod;
-        for (int o = 0; o < octaves; o++)
-        {
-            sum += amp * ValueNoise(u, v, period, seed + o * 101);
-            norm += amp;
-            amp *= 0.5f;
-            period *= 2;
-        }
-        return sum / norm;
     }
 }

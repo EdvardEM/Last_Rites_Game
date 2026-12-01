@@ -2,6 +2,17 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-01 — Gothic pillars + void fog (from user)
+
+- Pillars: **way more detailed**, fit the **cathedral** look, **rugged** like the floor.
+- **Fog outside the platform**. The **platform itself stays clear**.
+- [PROPOSAL, built] Pillars = procedural gothic compound piers (plinth, moulded base, octagonal core + 8 colonnettes,
+  shaft ring, bell capital, abacus, snapped vaulting shaft + arch-rib stubs). 3 variants. Same stone textures as the floor.
+- [PROPOSAL, built] Fog = 3 drifting layers below the platform top (custom shader `Survivors/VoidFog`). The opaque platform
+  hides them, so no fog can reach the play area.
+- User tuned `PostVolume` in the Inspector the same day: Split Toning back on (red highlights), Bloom threshold 0.3 / intensity 2,
+  vignette 0.26, film grain off. Treat as the user's current grade (not committed by Claude, user's call).
+
 ## 2026-12-01 — Visual direction: Kill Knight inspired (from user)
 
 - Look **inspired by KILL KNIGHT** (PlaySide, Unity URP): grey/black world, red as accent, heavy contrast. Inspiration only, no copied assets.

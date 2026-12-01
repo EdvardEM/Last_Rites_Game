@@ -5,7 +5,13 @@ MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
 ## Handoff — status 2026-12-01 (end of session)
 
-**Latest (2026-12-01, look pass):** Kill Knight inspired post stack + grey rugged stone platform (DecisionLog "Visual direction").
+**Latest (2026-12-01, pillars + fog):** Gothic compound piers replace the test cubes (meshes `Art/Meshes/GothicPillar_A..C`,
+menu Tools/Survivors/Build Gothic Pillars, `M_StonePillar`). Colliders kept as boxes (1.6 x 6 x 1.6, centre y 3), NavMesh rebaked.
+Void fog: 3 planes under the platform (y -0.5 / -1.8 / -3.4, `M_VoidFog_Top/Mid/Low`, shader `Shaders/VoidFog.shader`, noise from
+Tools/Survivors/Bake Fog Noise). Shared noise in `Scripts/Editor/ProceduralNoise.cs`. Checked by edit-mode camera renders only.
+User's own PostVolume tuning is uncommitted in the working tree (see DecisionLog).
+
+**Look pass (2026-12-01):** Kill Knight inspired post stack + grey rugged stone platform (DecisionLog "Visual direction").
 Post profile `VFX/PostVolume.asset`: Bloom (old), ACES tonemapping, Color Adjustments (exposure 0.35, contrast 28, filter slight warm),
 Shadows/Midtones/Highlights (red shadows, end 0.15), Color Curves (hue-vs-sat keeps reds; orange -> red), Vignette 0.35 black, Film Grain Thin1 0.15.
 Split Toning kept in profile but inactive. URP asset grading mode = HDR. Floor = `M_StoneFloor` (textures baked by menu
@@ -98,6 +104,7 @@ Git repo on `main` (see CLAUDE.md "GIT"). No remote.
 
 ## M6 — Cathedral + lighting
 - [x] Look pass (2026-12-01): grey rugged stone platform (procedural baked textures), void edges, Kill Knight inspired post stack + vignette.
+- [x] Gothic compound piers (procedural, 3 variants) + drifting void fog around the platform (custom shader). (2026-12-01)
 - ProBuilder cathedral: nave, aisles, pillars, pews, altar.
 - Materials, moonlight + candles, baked GI, re-bake NavMesh.
 - Particles: candle flames, dust motes.
