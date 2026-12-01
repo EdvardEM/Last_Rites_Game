@@ -38,13 +38,13 @@ MonoBehaviour:
   - weapon: {fileID: 11400000, guid: e90f130c253635d4b9adfae5dc4cbf08, type: 2}
     sound:
       clip: {fileID: 8300000, guid: 4356075f69e272d4b897078f263e1080, type: 3}
-      volume: 0.4
+      volume: 0.7
       pitchSpread: 0.06
     minInterval: 0
   - weapon: {fileID: 11400000, guid: 6a49f6e9b247d4f4f85f165c065c4fe7, type: 2}
     sound:
       clip: {fileID: 8300000, guid: 93337b245b2c05e4a99f25197b17a233, type: 3}
-      volume: 0.4
+      volume: 0.2
       pitchSpread: 0.05
     minInterval: 0
   xpPickup:
