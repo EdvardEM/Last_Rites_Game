@@ -29,6 +29,18 @@ public class GameSounds : ScriptableObject
     [Tooltip("Weapon whose volleys play chaliceAttack.")]
     public WeaponData chaliceWeapon;
 
+    [Header("XP pickup")]
+    [Tooltip("Every XP gem picked up.")]
+    public Sound xpPickup = new() { volume = 0.35f, pitchSpread = 0.02f };
+    [Tooltip("Semitones the pitch rises per gem in a quick streak.")]
+    public float xpStreakStep = 0.5f;
+    [Tooltip("Highest streak rise in semitones (12 = one octave).")]
+    public float xpStreakMaxSemitones = 12f;
+    [Tooltip("Seconds without a pickup before the streak pitch drops back.")]
+    public float xpStreakResetTime = 0.6f;
+    [Tooltip("Gems closer together than this (s) count for the streak but play no extra sound (magnet floods).")]
+    public float xpMinInterval = 0.035f;
+
     [Header("Music")]
     [Tooltip("Loops from game start (pitch spread unused).")]
     public Sound soundtrack = new() { volume = 0.5f };

@@ -2,6 +2,13 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-01 — XP pickup sound (from user: inspired by Vampire Survivors + Megabonk)
+
+- [DECIDED] Every XP gem pickup plays a sound.
+- [PROPOSAL] Sound = synthesized crystal "tink" (`Audio/Xp_pickup.wav`, 0.26 s; A6 + fifth + glass partial + soft low
+  pop), made by `Tools/Audio/synth_xp_pickup.py`. Pitch climbs 0.5 semitone per gem in a quick streak (max 1 octave),
+  resets after 0.6 s without pickups. Gems < 35 ms apart (magnet floods) add no extra voice. All in `GameSounds`.
+
 ## 2026-12-01 — Soundtrack + reward-screen low-pass (from user)
 
 - [DECIDED] `Audio/Soundtrack.flac` loops from game start (`GameSounds.soundtrack`).

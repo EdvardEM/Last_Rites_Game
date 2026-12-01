@@ -16,6 +16,8 @@ public class PlayerExperience : MonoBehaviour
     public event Action<int, int, int> XpChanged;
     /// <summary>New level.</summary>
     public event Action<int> LeveledUp;
+    /// <summary>XP amount of one pickup (one gem). Sound hook.</summary>
+    public event Action<int> XpCollected;
 
     private void Start()
     {
@@ -28,6 +30,7 @@ public class PlayerExperience : MonoBehaviour
             return;
 
         Xp += amount;
+        XpCollected?.Invoke(amount);
         while (Xp >= XpToNext)
         {
             Xp -= XpToNext;
