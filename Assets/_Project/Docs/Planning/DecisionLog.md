@@ -2,6 +2,14 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-01 — Session close: user editor work committed (from user: "save any progress")
+
+- Committed as the user's current state: 6 extra pillars `TestPillar_4 (1)..(6)` placed around the platform,
+  `M_StonePillar` (metallic 0.7, smoothness 0.27, lighter tint), `PostVolume` (Split Toning on with red highlights,
+  Bloom threshold 0.3 / intensity 2, vignette 0.26, film grain off), `PlayerData` acceleration 500, turnSpeed 5000.
+- [OPEN] NavMesh not rebaked for the 6 new pillars.
+- [OPEN] `VersionControlSettings.asset` "Unity Version Control" mode still uncommitted: keep git-only or not?
+
 ## 2026-12-01 — Game sounds (from user)
 
 - User made 4 clips (`Assets/_Project/Audio`): **Game_over** on player death, **Scythe_slash** on every scythe attack,

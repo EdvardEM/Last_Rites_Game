@@ -5,6 +5,20 @@ MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
 ## Handoff — status 2026-12-01 (end of session)
 
+**START HERE (session close 2026-12-01, evening):** everything committed except `ProjectSettings/VersionControlSettings.asset`
+(switched to "Unity Version Control" mode, likely accidental, CLAUDE.md says git only: ask user) and `.mcp.json` (user's local
+Blender MCP config, machine path; not game content). User's own editor work committed at close: 6 extra pillars in the scene
+(`TestPillar_4 (1)..(6)`), `M_StonePillar` tuning, `PostVolume` tuning, `PlayerData` acceleration 500 / turnSpeed 5000.
+Open items, in order:
+1. **NavMesh NOT rebaked for the 6 new pillars**: enemies walk through them. Rebake (see CLAUDE.md "Pillars" for the MCP-safe way).
+2. Debug keys (skip to 4:50, spawn boss N) -> MVP done. Hooks exist.
+3. Nothing hand-played since M4: reaper walk with real input, swing feel, blood slash, HUD bar, sounds mix, boss fight.
+4. Weapon slot HUD still the old flat boxes (clashes with the gothic HP frame). Offer a restyle.
+5. Other weapons' projectiles are still the old look (only the scythe got the blood treatment).
+MCP testing tips: player has no god mode (heal every frame from a probe MonoBehaviour), probes report through `PlayerPrefs`
+(their Debug.Log does not reach the MCP console reader), `GameManager.Restart()` sometimes needs a second call, keyboard input
+is dropped while Unity is unfocused (force Animator params instead), overlay UI capture = canvas to ScreenSpaceCamera + temp camera.
+
 **Latest (2026-12-01, game sounds):** `GameAudio` on Player.prefab (2 child AudioSources, 2D) + `GameSounds` SO. Hooks: `PlayerHealth.Died`,
 `PlayerWeapons.WeaponFired` slot 0, `BossDirector.BossDefeated`, `EnemySpawner.WaveStarted` (spawner + director found in the scene at Start).
 Lives on the player prefab so the scene (user's uncommitted pillar edits) stays untouched. MCP-tested by output level (GetOutputData):

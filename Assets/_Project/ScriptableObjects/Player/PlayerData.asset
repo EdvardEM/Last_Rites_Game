@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: PlayerData
   m_EditorClassIdentifier: Assembly-CSharp::PlayerData
   moveSpeed: 6
-  acceleration: 40
-  turnSpeed: 720
+  acceleration: 500
+  turnSpeed: 5000
   maxHealth: 100
   invulnerabilityDuration: 0.5
   pickupRadius: 2
