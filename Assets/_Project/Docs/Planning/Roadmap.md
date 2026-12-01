@@ -5,7 +5,13 @@ MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
 ## Handoff — status 2026-12-01 (end of session)
 
-**Latest (2026-12-01, pillars + fog):** Gothic compound piers replace the test cubes (meshes `Art/Meshes/GothicPillar_A..C`,
+**Latest (2026-12-01, blood health bar):** Gothic HP bar (DecisionLog). `HealthBar` (root 512 x 96 top-left) -> children Blood
+(Image + `M_UI_BloodBar`, shader `Shaders/UI_BloodBar.shader`), Frame (sprite `UI/Textures/T_UI_HealthFrame.png`, menu Tools/Survivors/Bake Gothic UI),
+Label. Weapon slots moved to y -130. MCP-tested: 100 -> 63 (flash + trail, trail drains), 63 -> 22 (low pulse on), heal +30 -> 52 (trail snaps).
+Scene wiring is uncommitted together with the user's 6 new pillars (needs NavMesh rebake). Overlay UI capture trick: canvas to ScreenSpaceCamera
+with a temp camera into a transparent RT, composite on CPU. Weapon slots still the old flat style.
+
+**Pillars + fog (2026-12-01):** Gothic compound piers replace the test cubes (meshes `Art/Meshes/GothicPillar_A..C`,
 menu Tools/Survivors/Build Gothic Pillars, `M_StonePillar`). Colliders kept as boxes (1.6 x 6 x 1.6, centre y 3), NavMesh rebaked.
 Void fog: 3 planes under the platform (y -0.5 / -1.8 / -3.4, `M_VoidFog_Top/Mid/Low`, shader `Shaders/VoidFog.shader`, noise from
 Tools/Survivors/Bake Fog Noise). Shared noise in `Scripts/Editor/ProceduralNoise.cs`. Checked by edit-mode camera renders only.

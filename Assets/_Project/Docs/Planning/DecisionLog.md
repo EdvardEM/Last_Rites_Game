@@ -2,6 +2,16 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-01 — Gothic blood health bar (from user)
+
+- Health bar: **gothic, rugged** frame, **Diablo-inspired**. Life = **animated crimson blood**, **shaded** like Diablo.
+- Shape: user picked **bar in a gothic frame** (not a Diablo orb). Stays top-left, weapon slots below.
+- [PROPOSAL, built] Frame = baked iron band (rust, brass rivets, finial spikes, spiked medallion with crimson gem, end boss).
+  Blood = custom UI shader: swirling noise, sloshing front + meniscus glint, bubbles, glass-tube shading + highlight streak.
+  Extras: dull damage trail that drains after 0.45 s, flash on hit, heartbeat pulse at <= 30% HP.
+- User edits seen the same day (not committed by Claude): 6 extra pillars in the scene (`TestPillar_4 (1..6)`), `M_StonePillar` tuned
+  (metallic 0.7, smoothness 0.27, lighter tint). NavMesh not rebaked for the new pillars yet.
+
 ## 2026-12-01 — Gothic pillars + void fog (from user)
 
 - Pillars: **way more detailed**, fit the **cathedral** look, **rugged** like the floor.
