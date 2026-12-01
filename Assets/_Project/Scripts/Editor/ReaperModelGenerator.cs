@@ -1,0 +1,538 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+
+/// <summary>
+/// Builds the player reaper (Megabonk-like: chunky low-poly, flat facets, tiny point-filtered pixel
+/// textures, exaggerated proportions): tattered black robe + mantle + crimson cord, big drooping hood
+/// with a pitch-black face and faint ember eyes, bony hands, oversized scythe in the right hand.
+/// Output in Assets/_Project/Art/Characters/Reaper: part meshes, textures, materials, Idle + Walk
+/// clips, an Animator Controller (1D blend on "Speed") and ReaperModel.prefab.
+/// Rig (paths used by the clips): Hips, Hips/Head, Hips/ArmL, Hips/ArmR, Hips/ArmR/Scythe, FootL, FootR.
+/// Menu: Tools/Survivors/Build Reaper.
+/// </summary>
+public static class ReaperModelGenerator
+{
+    public const string Folder = "Assets/_Project/Art/Characters/Reaper";
+    public const string PrefabPath = Folder + "/ReaperModel.prefab";
+    public const string ControllerPath = Folder + "/Reaper.controller";
+
+    // Rest pose (model space, origin at the feet, +z forward).
+    private static readonly Vector3 HipsPos = new(0f, 0.55f, 0f);
+    private static readonly Vector3 HipsRot = new(6f, 0f, 0f);
+    private static readonly Vector3 HeadPos = new(0f, 0.85f, 0f);       // local to Hips (world y 1.4)
+    private static readonly Vector3 ArmLPos = new(-0.36f, 0.7f, 0.02f);
+    private static readonly Vector3 ArmLRot = new(-20f, 0f, -10f);
+    private static readonly Vector3 ArmRPos = new(0.36f, 0.7f, 0.02f);
+    private static readonly Vector3 ArmRRot = new(-50f, 0f, 20f);
+    private static readonly Vector3 ScythePos = new(0f, -0.68f, 0.03f);  // local to ArmR (in the hand)
+    private static readonly Vector3 ScytheRot = new(50f, -20f, -14f);
+    private static readonly Vector3 FootLPos = new(-0.15f, 0.05f, 0.03f);
+    private static readonly Vector3 FootRPos = new(0.15f, 0.05f, 0.03f);
+
+    private const float HoodFaceCos = 0.9397f; // cos(20 deg): 9-sided hood, a flat face looks forward
+
+    [MenuItem("Tools/Survivors/Build Reaper")]
+    public static void Build()
+    {
+        EnsureFolder();
+        var cloth = Mat("M_Reaper_Cloth", Tex("T_Reaper_Cloth", ClothPixel), 0.12f, 0f);
+        var bone = Mat("M_Reaper_Bone", Tex("T_Reaper_Bone", BonePixel), 0.25f, 0f);
+        var wood = Mat("M_Reaper_Wood", Tex("T_Reaper_Wood", WoodPixel), 0.2f, 0f);
+        var metal = Mat("M_Reaper_Metal", Tex("T_Reaper_Metal", MetalPixel), 0.65f, 0.85f);
+        var trim = Mat("M_Reaper_Trim", Tex("T_Reaper_Trim", TrimPixel), 0.3f, 0f);
+        var voidMat = UnlitMat("M_Reaper_Void", Color.black);
+        var eyes = UnlitMat("M_Reaper_Eyes", new Color(0.5f, 0.05f, 0.03f));
+
+        var robe = SaveMesh("Reaper_Robe", BuildRobe());
+        var hood = SaveMesh("Reaper_Hood", BuildHood());
+        var armL = SaveMesh("Reaper_ArmL", BuildArm(false));
+        var armR = SaveMesh("Reaper_ArmR", BuildArm(true));
+        var scythe = SaveMesh("Reaper_Scythe", BuildScythe());
+        var foot = SaveMesh("Reaper_Foot", BuildFoot());
+
+        var idle = SaveClip("Reaper_Idle", 2f, IdlePose);
+        var walk = SaveClip("Reaper_Walk", 0.5f, WalkPose);
+        var controller = BuildController(idle, walk);
+
+        // Prefab.
+        var root = new GameObject("ReaperModel");
+        var animator = root.AddComponent<Animator>();
+        animator.runtimeAnimatorController = controller;
+        animator.applyRootMotion = false;
+        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+
+        var hips = Part("Hips", root.transform, HipsPos, HipsRot, robe, cloth, trim);
+        Part("Head", hips, HeadPos, Vector3.zero, hood, cloth, voidMat, eyes);
+        Part("ArmL", hips, ArmLPos, ArmLRot, armL, cloth, bone);
+        var armRT = Part("ArmR", hips, ArmRPos, ArmRRot, armR, cloth, bone);
+        Part("Scythe", armRT, ScythePos, ScytheRot, scythe, wood, metal, trim);
+        Part("FootL", root.transform, FootLPos, Vector3.zero, foot, cloth);
+        Part("FootR", root.transform, FootRPos, Vector3.zero, foot, cloth);
+
+        PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+        Object.DestroyImmediate(root);
+        AssetDatabase.SaveAssets();
+        Debug.Log("Reaper built: " + PrefabPath);
+    }
+
+    // ---------- Meshes (built in model space, then moved to the part pivot) ----------
+
+    private static Mesh BuildRobe()
+    {
+        var m = new LowPolyMesh(2);
+        var hips = Matrix4x4.Translate(-HipsPos);
+        // Robe body: wide hem, narrow waist, chest, shoulders.
+        m.Lathe(0, new[] { V(0.58f, 0.08f), V(0.5f, 0.45f), V(0.4f, 0.85f), V(0.36f, 1.05f), V(0.41f, 1.2f),
+                           V(0.27f, 1.36f), V(0.1f, 1.42f) }, 10, hips, 0f);
+        Teeth(m, 0, hips, 0.58f, 0.08f, 10, 0f, 0.06f, 0.17f, 11);
+        // Mantle over the shoulders, ragged edge.
+        m.Lathe(0, new[] { V(0.52f, 1.1f), V(0.46f, 1.28f), V(0.3f, 1.42f), V(0.12f, 1.47f) }, 10, hips, 18f);
+        Teeth(m, 0, hips, 0.52f, 1.1f, 10, 18f, 0.05f, 0.14f, 23);
+        // Crimson cord belt.
+        m.Lathe(1, new[] { V(0.4f, 0.82f), V(0.425f, 0.85f), V(0.425f, 0.89f), V(0.4f, 0.92f) }, 10, hips, 0f);
+        // Hanging cord end.
+        m.Box(1, hips.MultiplyPoint3x4(new Vector3(0.18f, 0.72f, 0.38f)), new Vector3(0.04f, 0.2f, 0.04f), Quaternion.Euler(-12f, 0f, 8f));
+        return ToMesh(m);
+    }
+
+    /// <summary>Ragged hem: a downward triangle under every side of a lathe ring.</summary>
+    private static void Teeth(LowPolyMesh m, int sub, Matrix4x4 frame, float r, float y, int sides, float offDeg,
+                              float minLen, float maxLen, int seed)
+    {
+        var rng = new System.Random(seed);
+        float off = offDeg * Mathf.Deg2Rad;
+        for (int j = 0; j < sides; j++)
+        {
+            float a0 = off + j * Mathf.PI * 2f / sides, a1 = off + (j + 1) * Mathf.PI * 2f / sides;
+            var d0 = new Vector3(Mathf.Cos(a0), 0f, Mathf.Sin(a0));
+            var d1 = new Vector3(Mathf.Cos(a1), 0f, Mathf.Sin(a1));
+            var dm = (d0 + d1).normalized;
+            float len = minLen + (float)rng.NextDouble() * (maxLen - minLen);
+            float tipShift = ((float)rng.NextDouble() - 0.5f) * 0.6f;
+            Vector3 a = d0 * r + Vector3.up * y;
+            Vector3 b = d1 * r + Vector3.up * y;
+            Vector3 tip = Vector3.Lerp(d0, d1, 0.5f + tipShift) * (r * 1.03f) + Vector3.up * (y - len);
+            m.Triangle(sub, frame.MultiplyPoint3x4(a), frame.MultiplyPoint3x4(b), frame.MultiplyPoint3x4(tip), frame.MultiplyVector(dm));
+        }
+    }
+
+    private static Mesh BuildHood()
+    {
+        var m = new LowPolyMesh(3);
+        var head = Matrix4x4.Translate(-(HipsPos + HeadPos));
+        Vector2[] prof = { V(0.17f, 1.36f), V(0.36f, 1.47f), V(0.42f, 1.63f), V(0.39f, 1.8f), V(0.28f, 1.95f),
+                           V(0.12f, 2.05f), V(0f, 2.1f) };
+        int start = m.VertexCount;
+        m.Lathe(0, prof, 9, head, 70f); // one flat face points straight forward
+
+        // Rim around the face opening, following the hood surface.
+        const int seg = 12;
+        const float cy = 1.64f, rx = 0.2f, ry = 0.17f, outer = 1.3f;
+        for (int i = 0; i < seg; i++)
+        {
+            float a0 = i * Mathf.PI * 2f / seg, a1 = (i + 1) * Mathf.PI * 2f / seg;
+            Vector3 In(float a) { float y = cy + Mathf.Sin(a) * ry; return new Vector3(Mathf.Cos(a) * rx, y, HoodFrontZ(prof, y) + 0.05f); }
+            Vector3 Out(float a) { float y = cy + Mathf.Sin(a) * ry * outer; return new Vector3(Mathf.Cos(a) * rx * outer, y, HoodFrontZ(prof, y) + 0.005f); }
+            Vector3 i0 = In(a0), i1 = In(a1), o0 = Out(a0), o1 = Out(a1);
+            m.Quad(0, head.MultiplyPoint3x4(o0), head.MultiplyPoint3x4(o1), head.MultiplyPoint3x4(i1), head.MultiplyPoint3x4(i0), Vector3.forward);
+            // Inner lip, facing the void.
+            Vector3 b0 = new(i0.x * 0.95f, cy + (i0.y - cy) * 0.95f, i0.z - 0.06f);
+            Vector3 b1 = new(i1.x * 0.95f, cy + (i1.y - cy) * 0.95f, i1.z - 0.06f);
+            Vector3 toCenter = new Vector3(0f, cy, i0.z) - (i0 + i1) * 0.5f;
+            m.Quad(0, head.MultiplyPoint3x4(i0), head.MultiplyPoint3x4(i1), head.MultiplyPoint3x4(b1), head.MultiplyPoint3x4(b0), toCenter + Vector3.forward * 0.2f);
+        }
+
+        // Droop the hood peak backwards (rim stays below the droop line).
+        float headY = HipsPos.y + HeadPos.y;
+        m.Deform(start, p =>
+        {
+            float y = p.y + headY;
+            if (y <= 1.78f)
+                return p;
+            float k = y - 1.78f;
+            return new Vector3(p.x * (1f - k * 0.4f), p.y - k * k * 0.6f, p.z - k * 1.1f);
+        });
+
+        // Face void: pitch-black disc recessed behind the rim lip.
+        var ring = new Vector3[seg];
+        float zVoid = HoodFrontZ(prof, cy) - 0.005f;
+        for (int i = 0; i < seg; i++)
+        {
+            float a = i * Mathf.PI * 2f / seg;
+            ring[i] = head.MultiplyPoint3x4(new Vector3(Mathf.Cos(a) * rx * 1.02f, cy + Mathf.Sin(a) * ry * 1.02f, zVoid));
+        }
+        m.Fan(1, head.MultiplyPoint3x4(new Vector3(0f, cy, zVoid)), ring, Vector3.forward);
+
+        // Faint ember eyes deep in the dark.
+        foreach (float ex in new[] { -0.075f, 0.075f })
+        {
+            Vector3 c = new(ex, cy + 0.005f, zVoid + 0.004f);
+            var d = new[] { c + new Vector3(0f, 0.018f, 0f), c + new Vector3(0.026f, 0f, 0f), c + new Vector3(0f, -0.014f, 0f), c + new Vector3(-0.026f, 0f, 0f) };
+            for (int i = 0; i < 4; i++)
+                d[i] = head.MultiplyPoint3x4(d[i]);
+            m.Fan(2, head.MultiplyPoint3x4(c), d, Vector3.forward);
+        }
+        return ToMesh(m);
+    }
+
+    /// <summary>Distance from the hood axis to its forward flat face at height y.</summary>
+    private static float HoodFrontZ(Vector2[] prof, float y)
+    {
+        for (int i = 0; i < prof.Length - 1; i++)
+            if (y >= prof[i].y && y <= prof[i + 1].y)
+                return Mathf.Lerp(prof[i].x, prof[i + 1].x, Mathf.InverseLerp(prof[i].y, prof[i + 1].y, y)) * HoodFaceCos;
+        return prof[0].x * HoodFaceCos;
+    }
+
+    private static Mesh BuildArm(bool right)
+    {
+        var m = new LowPolyMesh(2);
+        // Arm space: shoulder at origin, arm hangs along -y.
+        m.Lathe(0, new[] { V(0.2f, -0.6f), V(0.17f, -0.52f), V(0.13f, -0.15f), V(0.12f, 0.06f), V(0f, 0.1f) }, 7, Matrix4x4.identity, 0f);
+        // Bony hand.
+        Vector3 palm = new(0f, -0.67f, 0.02f);
+        m.Box(1, palm, new Vector3(0.1f, 0.11f, 0.06f), Quaternion.identity);
+        float curl = right ? 70f : 25f;
+        for (int f = 0; f < 3; f++)
+        {
+            float fx = (f - 1) * 0.033f;
+            Vector3 knuckle = palm + new Vector3(fx, -0.06f, 0.01f);
+            Quaternion q = Quaternion.Euler(-curl, 0f, 0f);
+            m.Box(1, knuckle + q * new Vector3(0f, -0.04f, 0f), new Vector3(0.024f, 0.08f, 0.024f), q);
+            m.Box(1, knuckle + q * new Vector3(0f, -0.08f, 0f) + Quaternion.Euler(-curl * 1.8f, 0f, 0f) * new Vector3(0f, -0.03f, 0f),
+                  new Vector3(0.02f, 0.06f, 0.02f), Quaternion.Euler(-curl * 1.8f, 0f, 0f));
+        }
+        // Thumb.
+        m.Box(1, palm + new Vector3(right ? -0.06f : 0.06f, -0.03f, 0.03f), new Vector3(0.024f, 0.07f, 0.024f),
+              Quaternion.Euler(-30f, 0f, right ? 35f : -35f));
+        return ToMesh(m);
+    }
+
+    private static Mesh BuildScythe()
+    {
+        var m = new LowPolyMesh(3) { UvTile = 0.32f };
+        // Pole (wood) along +y, grip at the origin.
+        m.Lathe(0, new[] { V(0.036f, -0.8f), V(0.036f, 1.44f), V(0f, 1.46f) }, 6, Matrix4x4.identity, 0f);
+        // Leather grip wraps (crimson trim).
+        m.Lathe(2, new[] { V(0f, -0.09f), V(0.047f, -0.08f), V(0.047f, 0.1f), V(0f, 0.11f) }, 6, Matrix4x4.identity, 0f);
+        m.Lathe(2, new[] { V(0f, 0.5f), V(0.045f, 0.51f), V(0.045f, 0.6f), V(0f, 0.61f) }, 6, Matrix4x4.identity, 0f);
+        // Iron spike at the butt.
+        m.Lathe(1, new[] { V(0f, -1f), V(0.045f, -0.84f), V(0.042f, -0.78f), V(0f, -0.77f) }, 6, Matrix4x4.identity, 0f);
+        // Bracket.
+        m.Box(1, new Vector3(0f, 1.42f, 0f), new Vector3(0.11f, 0.13f, 0.1f), Quaternion.identity);
+
+        // Blade: crescent in the x-y plane, wedge cross-section (thick spine, sharp edge).
+        const int n = 12;
+        const float len = 1.4f, half = 0.02f;
+        var spine = new Vector3[n + 1];
+        var edge = new Vector3[n + 1];
+        for (int i = 0; i <= n; i++)
+        {
+            float s = i / (float)n;
+            float sx = -len * s;
+            float sy = 1.47f + 0.26f * Mathf.Sin(Mathf.PI * 0.85f * s) - 0.46f * s * s;
+            float w = 0.3f * Mathf.Pow(1f - s, 0.85f) + 0.012f;
+            spine[i] = new Vector3(sx, sy, 0f);
+            edge[i] = new Vector3(sx + 0.03f * s, sy - w, 0f);
+        }
+        for (int i = 0; i < n; i++)
+        {
+            float u0 = i / (float)n, u1 = (i + 1) / (float)n;
+            foreach (float side in new[] { 1f, -1f })
+            {
+                Vector3 sp0 = spine[i] + Vector3.forward * half * side, sp1 = spine[i + 1] + Vector3.forward * half * side;
+                m.QuadUv(1, edge[i], edge[i + 1], sp1, sp0,
+                         new Vector2(u0, 0.97f), new Vector2(u1, 0.97f), new Vector2(u1, 0.15f), new Vector2(u0, 0.15f),
+                         Vector3.forward * side);
+            }
+            // Spine top.
+            Vector3 up = Vector3.Cross(spine[i + 1] - spine[i], Vector3.forward);
+            if (up.y < 0f) up = -up;
+            m.QuadUv(1, spine[i] - Vector3.forward * half, spine[i + 1] - Vector3.forward * half,
+                     spine[i + 1] + Vector3.forward * half, spine[i] + Vector3.forward * half,
+                     new Vector2(u0, 0.1f), new Vector2(u1, 0.1f), new Vector2(u1, 0.1f), new Vector2(u0, 0.1f), up);
+        }
+        return ToMesh(m);
+    }
+
+    private static Mesh BuildFoot()
+    {
+        var m = new LowPolyMesh(1);
+        m.Box(0, new Vector3(0f, 0f, 0.04f), new Vector3(0.14f, 0.1f, 0.26f), Quaternion.identity);
+        m.Box(0, new Vector3(0f, -0.01f, 0.18f), new Vector3(0.1f, 0.07f, 0.08f), Quaternion.Euler(-15f, 0f, 0f));
+        return ToMesh(m);
+    }
+
+    // ---------- Animation ----------
+
+    private delegate void PoseFn(float ph, Pose p);
+
+    /// <summary>Values for one sample; anything left unset keeps the rest pose.</summary>
+    private sealed class Pose
+    {
+        public Vector3 HipsPos = ReaperModelGenerator.HipsPos, HipsRot = ReaperModelGenerator.HipsRot;
+        public Vector3 HeadRot, ArmLRot = ReaperModelGenerator.ArmLRot, ArmRRot = ReaperModelGenerator.ArmRRot;
+        public Vector3 ScytheRot = ReaperModelGenerator.ScytheRot;
+        public Vector3 FootLPos = ReaperModelGenerator.FootLPos, FootRPos = ReaperModelGenerator.FootRPos;
+    }
+
+    private static void IdlePose(float ph, Pose p)
+    {
+        float s = Mathf.Sin(ph), s2 = Mathf.Sin(2f * ph);
+        p.HipsPos += Vector3.up * (0.018f * s);
+        p.HipsRot += new Vector3(1.5f * s, 0f, 0f);
+        p.HeadRot = new Vector3(2.5f * Mathf.Sin(ph + 0.6f), 3f * Mathf.Sin(ph), 1.2f * s2);
+        p.ArmLRot += new Vector3(3f * Mathf.Sin(ph + 0.4f), 0f, 2f * s);
+        p.ArmRRot += new Vector3(2f * Mathf.Sin(ph + 1f), 0f, 0f);
+        p.ScytheRot += new Vector3(1.5f * Mathf.Sin(ph + 1.5f), 0f, 1f * s);
+    }
+
+    /// <summary>Bouncy cartoon waddle: two hops per cycle, hips roll, arm swing, feet step under the hem.</summary>
+    private static void WalkPose(float ph, Pose p)
+    {
+        float s = Mathf.Sin(ph), c = Mathf.Cos(ph);
+        float bounce = Mathf.Abs(s);
+        p.HipsPos += Vector3.up * (0.07f * bounce);
+        p.HipsRot = new Vector3(12f + 2f * bounce, 5f * s, 6f * s);
+        p.HeadRot = new Vector3(-4f + 4f * bounce, -4f * s, -4f * s);
+        p.ArmLRot += new Vector3(30f * s, 0f, -4f * bounce);
+        p.ArmRRot += new Vector3(-8f * s, 0f, 3f * bounce);
+        p.ScytheRot += new Vector3(6f * s, 0f, 3f * s);
+        p.FootLPos += new Vector3(0f, 0.09f * Mathf.Max(0f, c), 0.24f * s);
+        p.FootRPos += new Vector3(0f, 0.09f * Mathf.Max(0f, -c), -0.24f * s);
+    }
+
+    private static AnimationClip SaveClip(string name, float length, PoseFn fn)
+    {
+        string path = $"{Folder}/{name}.anim";
+        var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+        if (clip == null)
+        {
+            clip = new AnimationClip { name = name };
+            AssetDatabase.CreateAsset(clip, path);
+        }
+        clip.ClearCurves();
+        clip.frameRate = 30f;
+
+        const int samples = 24;
+        var keys = new System.Collections.Generic.Dictionary<string, Keyframe[]>();
+        void Key(string bindingPath, string prop, int i, float t, float v)
+        {
+            string k = bindingPath + "|" + prop;
+            if (!keys.TryGetValue(k, out var arr))
+                keys[k] = arr = new Keyframe[samples + 1];
+            arr[i] = new Keyframe(t, v);
+        }
+        void Vec(string bindingPath, string prop, int i, float t, Vector3 v)
+        {
+            Key(bindingPath, prop + ".x", i, t, v.x);
+            Key(bindingPath, prop + ".y", i, t, v.y);
+            Key(bindingPath, prop + ".z", i, t, v.z);
+        }
+
+        for (int i = 0; i <= samples; i++)
+        {
+            float t = length * i / samples;
+            var p = new Pose();
+            fn(Mathf.PI * 2f * i / samples, p);
+            Vec("Hips", "m_LocalPosition", i, t, p.HipsPos);
+            Vec("Hips", "localEulerAnglesRaw", i, t, p.HipsRot);
+            Vec("Hips/Head", "localEulerAnglesRaw", i, t, p.HeadRot);
+            Vec("Hips/ArmL", "localEulerAnglesRaw", i, t, p.ArmLRot);
+            Vec("Hips/ArmR", "localEulerAnglesRaw", i, t, p.ArmRRot);
+            Vec("Hips/ArmR/Scythe", "localEulerAnglesRaw", i, t, p.ScytheRot);
+            Vec("FootL", "m_LocalPosition", i, t, p.FootLPos);
+            Vec("FootR", "m_LocalPosition", i, t, p.FootRPos);
+        }
+
+        foreach (var kv in keys)
+        {
+            var parts = kv.Key.Split('|');
+            var curve = new AnimationCurve(kv.Value) { preWrapMode = WrapMode.Loop, postWrapMode = WrapMode.Loop };
+            for (int i = 0; i < curve.length; i++)
+            {
+                AnimationUtility.SetKeyLeftTangentMode(curve, i, AnimationUtility.TangentMode.ClampedAuto);
+                AnimationUtility.SetKeyRightTangentMode(curve, i, AnimationUtility.TangentMode.ClampedAuto);
+            }
+            AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(parts[0], typeof(Transform), parts[1]), curve);
+        }
+
+        var settings = AnimationUtility.GetAnimationClipSettings(clip);
+        settings.loopTime = true;
+        AnimationUtility.SetAnimationClipSettings(clip, settings);
+        EditorUtility.SetDirty(clip);
+        return clip;
+    }
+
+    private static AnimatorController BuildController(AnimationClip idle, AnimationClip walk)
+    {
+        if (AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath) != null)
+            AssetDatabase.DeleteAsset(ControllerPath);
+        var controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
+        controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
+        controller.CreateBlendTreeInController("Locomotion", out BlendTree tree, 0);
+        tree.blendType = BlendTreeType.Simple1D;
+        tree.blendParameter = "Speed";
+        tree.useAutomaticThresholds = false;
+        tree.AddChild(idle, 0f);
+        tree.AddChild(walk, 1f);
+        EditorUtility.SetDirty(controller);
+        return controller;
+    }
+
+    // ---------- Assets ----------
+
+    private static Vector2 V(float r, float y) => new(r, y);
+
+    private static Mesh ToMesh(LowPolyMesh m)
+    {
+        var mesh = new Mesh();
+        m.ToMesh(mesh);
+        return mesh;
+    }
+
+    private static Mesh SaveMesh(string name, Mesh built)
+    {
+        string path = $"{Folder}/{name}.asset";
+        var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if (mesh == null)
+        {
+            built.name = name;
+            AssetDatabase.CreateAsset(built, path);
+            return built;
+        }
+        EditorUtility.CopySerialized(built, mesh);
+        mesh.name = name;
+        Object.DestroyImmediate(built);
+        EditorUtility.SetDirty(mesh);
+        return mesh;
+    }
+
+    private static Transform Part(string name, Transform parent, Vector3 pos, Vector3 rot, Mesh mesh, params Material[] mats)
+    {
+        var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = pos;
+        go.transform.localEulerAngles = rot;
+        go.GetComponent<MeshFilter>().sharedMesh = mesh;
+        go.GetComponent<MeshRenderer>().sharedMaterials = mats;
+        return go.transform;
+    }
+
+    private static void EnsureFolder()
+    {
+        if (!AssetDatabase.IsValidFolder("Assets/_Project/Art/Characters"))
+            AssetDatabase.CreateFolder("Assets/_Project/Art", "Characters");
+        if (!AssetDatabase.IsValidFolder(Folder))
+            AssetDatabase.CreateFolder("Assets/_Project/Art/Characters", "Reaper");
+    }
+
+    private static Material Mat(string name, Texture2D tex, float smooth, float metal)
+    {
+        string path = $"{Folder}/{name}.mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m == null)
+        {
+            m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            AssetDatabase.CreateAsset(m, path);
+        }
+        m.SetTexture("_BaseMap", tex);
+        m.SetColor("_BaseColor", Color.white);
+        m.SetFloat("_Smoothness", smooth);
+        m.SetFloat("_Metallic", metal);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    private static Material UnlitMat(string name, Color c)
+    {
+        string path = $"{Folder}/{name}.mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m == null)
+        {
+            m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            AssetDatabase.CreateAsset(m, path);
+        }
+        m.SetColor("_BaseColor", c);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    // ---------- 16 px pixel textures (point filtered) ----------
+
+    private delegate Color PixelFn(int x, int y, System.Random rng);
+
+    private static Texture2D Tex(string name, PixelFn fn)
+    {
+        const int size = 16;
+        string path = $"{Folder}/{name}.png";
+        int seed = 17;
+        foreach (char ch in name)
+            seed = seed * 31 + ch; // stable across runs (string.GetHashCode is not)
+        var rng = new System.Random(seed);
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+            tex.SetPixel(x, y, fn(x, y, rng));
+        tex.Apply();
+        File.WriteAllBytes(path, tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+        AssetDatabase.ImportAsset(path);
+        var imp = (TextureImporter)AssetImporter.GetAtPath(path);
+        imp.filterMode = FilterMode.Point;
+        imp.mipmapEnabled = false;
+        imp.wrapMode = TextureWrapMode.Repeat;
+        imp.textureCompression = TextureImporterCompression.Uncompressed;
+        imp.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+    }
+
+    private static float Pick(System.Random r, params float[] v) => v[r.Next(v.Length)];
+
+    private static Color ClothPixel(int x, int y, System.Random r)
+    {
+        float k = Pick(r, 0.8f, 1f, 1f, 1.15f, 1.3f);
+        var c = new Color(0.1f, 0.093f, 0.112f) * k;
+        if (r.NextDouble() < 0.08) c = new Color(0.14f, 0.085f, 0.16f);   // purple sheen
+        if (y % 8 == 0 && r.NextDouble() < 0.5) c *= 0.7f;                 // fold line
+        c.a = 1f;
+        return c;
+    }
+
+    private static Color BonePixel(int x, int y, System.Random r)
+    {
+        var c = new Color(0.82f, 0.77f, 0.64f) * Pick(r, 0.85f, 1f, 1f, 1.08f);
+        if (r.NextDouble() < 0.06) c = new Color(0.45f, 0.4f, 0.32f);
+        c.a = 1f;
+        return c;
+    }
+
+    private static Color WoodPixel(int x, int y, System.Random r)
+    {
+        float grain = (x % 4 == 0) ? 0.75f : (x % 4 == 2 ? 1.12f : 1f);
+        var c = new Color(0.26f, 0.15f, 0.08f) * grain * Pick(r, 0.92f, 1f, 1.05f);
+        if (x == 9 && (y == 5 || y == 6)) c = new Color(0.13f, 0.07f, 0.04f); // knot
+        c.a = 1f;
+        return c;
+    }
+
+    private static Color MetalPixel(int x, int y, System.Random r)
+    {
+        Color c;
+        if (y >= 13) c = new Color(0.86f, 0.87f, 0.9f);                    // honed edge (v ~0.97)
+        else if (y >= 11) c = new Color(0.55f, 0.56f, 0.6f);
+        else c = new Color(0.3f, 0.31f, 0.34f) * Pick(r, 0.85f, 1f, 1f, 1.12f);
+        if (y < 11 && r.NextDouble() < 0.05) c = new Color(0.3f, 0.14f, 0.08f); // rust fleck
+        c.a = 1f;
+        return c;
+    }
+
+    private static Color TrimPixel(int x, int y, System.Random r)
+    {
+        var c = new Color(0.45f, 0.03f, 0.05f) * ((x + y) % 3 == 0 ? 0.75f : Pick(r, 1f, 1.1f));
+        c.a = 1f;
+        return c;
+    }
+}

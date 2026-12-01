@@ -5,7 +5,14 @@ MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
 ## Handoff — status 2026-12-01 (end of session)
 
-**Latest (2026-12-01, blood health bar):** Gothic HP bar (DecisionLog). `HealthBar` (root 512 x 96 top-left) -> children Blood
+**Latest (2026-12-01, reaper player):** `Player.prefab` capsule + FacingMarker replaced by `Model` = nested `Art/Characters/Reaper/ReaperModel.prefab`
+(menu Tools/Survivors/Build Reaper, `Scripts/Editor/ReaperModelGenerator.cs` + shared `LowPolyMesh.cs`). Rig: Hips, Hips/Head, Hips/ArmL, Hips/ArmR(/Scythe),
+FootL, FootR, ~950 tris, 7 renderers (all in `PlayerHitFlash.renderers`). `Reaper.controller`: blend tree "Locomotion" on `Speed` (0 Idle 2 s, 1 Walk 0.5 s).
+`PlayerModelAnimator` sets Speed = |velocity| / PlayerData.moveSpeed (damped 0.08 s), freezes on death. MCP-tested: idle plays, forced Speed 1 ->
+0.5 s stride, hips bounce 0.55-0.62, roll +-6 deg, feet +-0.27 m with lift on the forward swing. Not tested: real keyboard walking
+(input is dropped while Unity is unfocused), hit-flash look on the model, hand-played feel. Scythe projectile visuals unchanged.
+
+**Blood health bar (2026-12-01):** Gothic HP bar (DecisionLog). `HealthBar` (root 512 x 96 top-left) -> children Blood
 (Image + `M_UI_BloodBar`, shader `Shaders/UI_BloodBar.shader`), Frame (sprite `UI/Textures/T_UI_HealthFrame.png`, menu Tools/Survivors/Bake Gothic UI),
 Label. Weapon slots moved to y -130. MCP-tested: 100 -> 63 (flash + trail, trail drains), 63 -> 22 (low pulse on), heal +30 -> 52 (trail snaps).
 Scene wiring is uncommitted together with the user's 6 new pillars (needs NavMesh rebake). Overlay UI capture trick: canvas to ScreenSpaceCamera

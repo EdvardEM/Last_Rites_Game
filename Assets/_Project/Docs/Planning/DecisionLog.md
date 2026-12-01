@@ -2,6 +2,15 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-01 — Player model: the Reaper (from user)
+
+- Player = **reaper**: long black robes, **scythe in hand**, **hood** with the face **very dark, in shadow** (mysterious).
+- Art style **like Megabonk**: reviewers describe low-poly, sharp edges, pixel-inspired look, cartoonishly exaggerated characters.
+- **Walk animation** required.
+- [PROPOSAL, built] Chunky proportions (big drooping hood, short robe, oversized scythe), flat facets, 16 px point-filtered textures.
+  Faint ember-red eyes in the black face, crimson cord belt (ties to the red palette). Idle + Walk clips, 1D blend on speed.
+  Eyes can go: delete the Eyes submesh material slot or set `M_Reaper_Eyes` to black.
+
 ## 2026-12-01 — Gothic blood health bar (from user)
 
 - Health bar: **gothic, rugged** frame, **Diablo-inspired**. Life = **animated crimson blood**, **shaded** like Diablo.
