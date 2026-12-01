@@ -36,6 +36,11 @@ public class PlayerWeapons : MonoBehaviour
     public event Action WeaponsChanged;
     /// <summary>Raised when a weapon fires. Args = slot (0 = Scythe), weapon. Drives the swing animation.</summary>
     public event Action<int, WeaponInstance> WeaponFired;
+    /// <summary>An area tick (pentagram) hurt at least one enemy. Args = weapon, enemies hit. Sound hook.</summary>
+    public event Action<WeaponData, int> DamageTick;
+
+    /// <summary>Called by area projectiles after a tick that hit something.</summary>
+    public void ReportDamageTick(WeaponData source, int enemiesHit) => DamageTick?.Invoke(source, enemiesHit);
 
     private void Awake()
     {
@@ -170,7 +175,7 @@ public class PlayerWeapons : MonoBehaviour
 
         if (weapon.Data.firePattern == WeaponFirePattern.Aura)
         {
-            Launch(pool, transform.position, forward, aimPoint, stats); // one area, count ignored
+            Launch(pool, weapon.Data, transform.position, forward, aimPoint, stats); // one area, count ignored
             return;
         }
 
@@ -181,14 +186,17 @@ public class PlayerWeapons : MonoBehaviour
         {
             float angle = orbit ? i * spread : (i - (count - 1) * 0.5f) * spread;
             Vector3 dir = Quaternion.AngleAxis(angle, Vector3.up) * (orbit ? Vector3.forward : forward);
-            Launch(pool, origin, dir, aimPoint, stats);
+            Launch(pool, weapon.Data, origin, dir, aimPoint, stats);
         }
     }
 
-    private void Launch(ObjectPool<Projectile> pool, Vector3 origin, Vector3 dir, Vector3 aimPoint, in WeaponStats stats)
+    private void Launch(ObjectPool<Projectile> pool, WeaponData source, Vector3 origin, Vector3 dir, Vector3 aimPoint,
+                        in WeaponStats stats)
     {
         Projectile p = pool.Get();
         p.Owner = transform;
+        p.Source = source;
+        p.Launcher = this;
         p.Launch(origin, dir, aimPoint, stats, enemyMask, wallMask, pool);
     }
 

@@ -85,6 +85,7 @@ public class AuraProjectile : Projectile
     {
         Vector3 center = Owner != null ? Owner.position : transform.position;
         int count = Physics.OverlapSphereNonAlloc(center, radius, Hits, enemyMask, QueryTriggerInteraction.Collide);
+        int hit = 0;
         for (int i = 0; i < count; i++)
         {
             if (!Hits[i].TryGetComponent(out Enemy enemy) || !enemy.IsAlive)
@@ -93,7 +94,10 @@ public class AuraProjectile : Projectile
             away.y = 0f;
             Vector3 kick = away.sqrMagnitude > 0.0001f ? away.normalized * knockback : Vector3.zero;
             enemy.TakeDamage(damage, kick);
+            hit++;
         }
+        if (hit > 0 && Launcher != null)
+            Launcher.ReportDamageTick(Source, hit);
     }
 
     private void Apply()

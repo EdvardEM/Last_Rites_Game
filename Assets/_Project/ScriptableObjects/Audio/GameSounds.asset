@@ -18,7 +18,7 @@ MonoBehaviour:
     pitchSpread: 0
   scytheSlash:
     clip: {fileID: 8300000, guid: 51fe2520f57fc804abc1591974fd207a, type: 3}
-    volume: 0.4
+    volume: 0.3
     pitchSpread: 0.08
   bossSlain:
     clip: {fileID: 8300000, guid: 54adfadb2b63fb94f96fd23af36d7d13, type: 3}
@@ -34,18 +34,35 @@ MonoBehaviour:
       clip: {fileID: 8300000, guid: 4272e0a4575e4cb42aff054745d3f17f, type: 3}
       volume: 0.3
       pitchSpread: 0.05
+    trigger: 0
     minInterval: 0
   - weapon: {fileID: 11400000, guid: e90f130c253635d4b9adfae5dc4cbf08, type: 2}
     sound:
       clip: {fileID: 8300000, guid: 4356075f69e272d4b897078f263e1080, type: 3}
       volume: 0.5
       pitchSpread: 0.06
+    trigger: 0
     minInterval: 0
   - weapon: {fileID: 11400000, guid: 6a49f6e9b247d4f4f85f165c065c4fe7, type: 2}
     sound:
       clip: {fileID: 8300000, guid: 93337b245b2c05e4a99f25197b17a233, type: 3}
       volume: 0.2
       pitchSpread: 0.05
+    trigger: 0
+    minInterval: 0
+  - weapon: {fileID: 11400000, guid: fb45ac25aa777684e84dd213138b6ef4, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: eee5d4840f6017f4cae842987df7008a, type: 3}
+      volume: 0.4
+      pitchSpread: 0.05
+    trigger: 1
+    minInterval: 0
+  - weapon: {fileID: 11400000, guid: 8108b0a7c817abf46a7b9744e04526f5, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 6db2339f1a18985489cc8b8b93c7dd96, type: 3}
+      volume: 0.4
+      pitchSpread: 0.05
+    trigger: 0
     minInterval: 0
   relicTick:
     clip: {fileID: 8300000, guid: 491ecd9a3e7bbe4418ade912f08de93c, type: 3}
@@ -65,7 +82,7 @@ MonoBehaviour:
   xpMinInterval: 0.035
   soundtrack:
     clip: {fileID: 8300000, guid: 7c4f8893c3ed7b646be8974417d146c3, type: 3}
-    volume: 0.6
+    volume: 0.75
     pitchSpread: 0
   rewardLowPassCutoff: 500
   lowPassSweepTime: 0.15

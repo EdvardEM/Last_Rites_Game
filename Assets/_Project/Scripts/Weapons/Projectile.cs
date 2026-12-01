@@ -31,6 +31,9 @@ public class Projectile : MonoBehaviour
 
     /// <summary>Who fired it (set by PlayerWeapons before Launch). Orbit / aura weapons follow it.</summary>
     public Transform Owner { get; set; }
+    /// <summary>Weapon + launcher that fired it (set by PlayerWeapons). Aura ticks report hits back (sound hook).</summary>
+    public WeaponData Source { get; set; }
+    public PlayerWeapons Launcher { get; set; }
 
     protected virtual void Awake()
     {

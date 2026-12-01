@@ -24,11 +24,21 @@ public class GameSounds : ScriptableObject
     public Sound bossSlain = new() { volume = 1f };
     [Tooltip("Every new wave.")]
     public Sound newWave = new() { volume = 0.9f };
+    public enum WeaponSoundTrigger
+    {
+        /// <summary>Every volley (books spawning, a shot fired).</summary>
+        OnFire,
+        /// <summary>Every area tick that hurts at least one enemy (pentagram).</summary>
+        OnDamageTick,
+    }
+
     [Serializable]
     public struct WeaponSound
     {
         public WeaponData weapon;
         public Sound sound;
+        [Tooltip("OnFire = every volley. OnDamageTick = only when an area tick (pentagram) hurts an enemy.")]
+        public WeaponSoundTrigger trigger;
         [Tooltip("Volleys closer together than this (s) play no extra sound (0 = every volley).")]
         public float minInterval;
     }

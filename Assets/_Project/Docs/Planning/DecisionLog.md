@@ -2,6 +2,12 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Pentagram + Grimoire sounds (from user)
+
+- [DECIDED] `Audio/Unholy_Pentagram.wav` plays whenever a pentagram tick does damage (silent when the circle is empty).
+- [DECIDED] `Audio/Cursed_Grimoire.wav` plays whenever the books spawn and start to orbit (once per volley, not per book).
+- [PROPOSAL] `GameSounds.weaponSounds` entries get a trigger: OnFire (default) or OnDamageTick. Both start at volume 0.4.
+
 ## 2026-12-02 — Unholy Pentagram + Cursed Grimoire weapons (from user)
 
 - [DECIDED] **Unholy Pentagram** (Garlic-like): circle sigil under the player, follows them; enemies inside take tick

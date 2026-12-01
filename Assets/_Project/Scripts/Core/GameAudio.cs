@@ -140,7 +140,7 @@ public class GameAudio : MonoBehaviour
         if (on)
         {
             if (health != null) health.Died += OnDied;
-            if (weapons != null) weapons.WeaponFired += OnWeaponFired;
+            if (weapons != null) { weapons.WeaponFired += OnWeaponFired; weapons.DamageTick += OnDamageTick; }
             if (experience != null) experience.XpCollected += OnXpCollected;
             if (spawner != null) spawner.WaveStarted += OnWaveStarted;
             if (bossDirector != null) bossDirector.BossDefeated += OnBossDefeated;
@@ -149,7 +149,7 @@ public class GameAudio : MonoBehaviour
         else
         {
             if (health != null) health.Died -= OnDied;
-            if (weapons != null) weapons.WeaponFired -= OnWeaponFired;
+            if (weapons != null) { weapons.WeaponFired -= OnWeaponFired; weapons.DamageTick -= OnDamageTick; }
             if (experience != null) experience.XpCollected -= OnXpCollected;
             if (spawner != null) spawner.WaveStarted -= OnWaveStarted;
             if (bossDirector != null) bossDirector.BossDefeated -= OnBossDefeated;
@@ -166,21 +166,32 @@ public class GameAudio : MonoBehaviour
             if (sounds != null)
                 Play(slashSource, sounds.scytheSlash);
         }
-        else if (sounds != null && weapon != null && weapon.Data != null)
+        else if (weapon != null)
         {
-            GameSounds.WeaponSound[] list = sounds.weaponSounds;
-            for (int i = 0; i < list.Length; i++)
-            {
-                if (list[i].weapon != weapon.Data)
-                    continue;
-                EnsureWeaponSources(list.Length);
-                float now = Time.unscaledTime;
-                if (now - lastWeaponSound[i] < list[i].minInterval)
-                    return;
-                lastWeaponSound[i] = now;
-                Play(weaponSources[i], list[i].sound);
+            PlayWeaponSound(weapon.Data, GameSounds.WeaponSoundTrigger.OnFire);
+        }
+    }
+
+    private void OnDamageTick(WeaponData weapon, int enemiesHit) =>
+        PlayWeaponSound(weapon, GameSounds.WeaponSoundTrigger.OnDamageTick);
+
+    /// <summary>First weaponSounds entry for this weapon + trigger (rate-limited by its minInterval).</summary>
+    private void PlayWeaponSound(WeaponData weapon, GameSounds.WeaponSoundTrigger trigger)
+    {
+        if (sounds == null || weapon == null)
+            return;
+        GameSounds.WeaponSound[] list = sounds.weaponSounds;
+        for (int i = 0; i < list.Length; i++)
+        {
+            if (list[i].weapon != weapon || list[i].trigger != trigger)
+                continue;
+            EnsureWeaponSources(list.Length);
+            float now = Time.unscaledTime;
+            if (now - lastWeaponSound[i] < list[i].minInterval)
                 return;
-            }
+            lastWeaponSound[i] = now;
+            Play(weaponSources[i], list[i].sound);
+            return;
         }
     }
 
