@@ -28,7 +28,7 @@ public class GameSounds : ScriptableObject
     {
         /// <summary>Every volley (books spawning, a shot fired).</summary>
         OnFire,
-        /// <summary>Every area tick that hurts at least one enemy (pentagram).</summary>
+        /// <summary>Every pentagram tick / grimoire book touch that hurts at least one enemy.</summary>
         OnDamageTick,
     }
 
@@ -37,7 +37,7 @@ public class GameSounds : ScriptableObject
     {
         public WeaponData weapon;
         public Sound sound;
-        [Tooltip("OnFire = every volley. OnDamageTick = only when an area tick (pentagram) hurts an enemy.")]
+        [Tooltip("OnFire = every volley. OnDamageTick = only when a pentagram tick or grimoire book hurts an enemy.")]
         public WeaponSoundTrigger trigger;
         [Tooltip("Volleys closer together than this (s) play no extra sound (0 = every volley).")]
         public float minInterval;

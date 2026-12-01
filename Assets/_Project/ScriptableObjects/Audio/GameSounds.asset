@@ -64,6 +64,13 @@ MonoBehaviour:
       pitchSpread: 0.05
     trigger: 0
     minInterval: 0
+  - weapon: {fileID: 11400000, guid: 8108b0a7c817abf46a7b9744e04526f5, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: eee5d4840f6017f4cae842987df7008a, type: 3}
+      volume: 0.4
+      pitchSpread: 0.05
+    trigger: 1
+    minInterval: 0.1
   relicTick:
     clip: {fileID: 8300000, guid: 491ecd9a3e7bbe4418ade912f08de93c, type: 3}
     volume: 0.1

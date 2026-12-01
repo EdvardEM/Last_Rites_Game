@@ -83,6 +83,7 @@ public class OrbitProjectile : Projectile
     {
         float now = Time.time;
         int count = Physics.OverlapSphereNonAlloc(transform.position, hitRadius, Overlaps, enemyMask, QueryTriggerInteraction.Collide);
+        int hit = 0;
         for (int i = 0; i < count; i++)
         {
             if (!Overlaps[i].TryGetComponent(out Enemy enemy) || !enemy.IsAlive)
@@ -91,6 +92,10 @@ public class OrbitProjectile : Projectile
                 continue;
             nextHit[enemy] = now + rehitInterval;
             enemy.TakeDamage(damage, direction * knockback);
+            hit++;
         }
+        // One report per frame per book (sound hook; GameSounds minInterval keeps crowds from spamming).
+        if (hit > 0 && Launcher != null)
+            Launcher.ReportDamageTick(Source, hit);
     }
 }

@@ -36,10 +36,10 @@ public class PlayerWeapons : MonoBehaviour
     public event Action WeaponsChanged;
     /// <summary>Raised when a weapon fires. Args = slot (0 = Scythe), weapon. Drives the swing animation.</summary>
     public event Action<int, WeaponInstance> WeaponFired;
-    /// <summary>An area tick (pentagram) hurt at least one enemy. Args = weapon, enemies hit. Sound hook.</summary>
+    /// <summary>A pentagram tick or a grimoire book hurt at least one enemy. Args = weapon, enemies hit. Sound hook.</summary>
     public event Action<WeaponData, int> DamageTick;
 
-    /// <summary>Called by area projectiles after a tick that hit something.</summary>
+    /// <summary>Called by aura / orbit projectiles after a tick or touch that hit something.</summary>
     public void ReportDamageTick(WeaponData source, int enemiesHit) => DamageTick?.Invoke(source, enemiesHit);
 
     private void Awake()
