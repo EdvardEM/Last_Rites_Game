@@ -12,6 +12,27 @@ public class WeaponInstance
     public WeaponStats Stats;
     public float CooldownTimer;
 
+    /// <summary>Extra casts per attack (Multicast Madness relic). 0 = normal.</summary>
+    public int Multicasts { get; private set; }
+    /// <summary>Seconds between an attack and each repeat cast.</summary>
+    public float RecastDelay { get; private set; } = 0.15f;
+    /// <summary>Repeat casts still to fire for the current attack (PlayerWeapons runs them).</summary>
+    public int RecastsPending;
+    public float RecastTimer;
+
+    public void AddMulticast(int extraCasts, float recastDelay)
+    {
+        Multicasts += Mathf.Max(1, extraCasts);
+        RecastDelay = Mathf.Max(0f, recastDelay);
+    }
+
+    /// <summary>Keep the relic when a boss drop replaces this weapon in its slot.</summary>
+    internal void CopyMulticastFrom(WeaponInstance other)
+    {
+        Multicasts = other.Multicasts;
+        RecastDelay = other.RecastDelay;
+    }
+
     /// <param name="damageMultiplier">Rarity multiplier on base damage (UpgradeSettings.RarityTier).</param>
     public WeaponInstance(WeaponData data, Rarity rarity = Rarity.Common, float damageMultiplier = 1f)
     {

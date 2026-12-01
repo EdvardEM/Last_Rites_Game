@@ -27,6 +27,8 @@ public class PlayerWeapons : MonoBehaviour
 
     public IReadOnlyList<WeaponInstance> Weapons => weapons;
     public bool HasFreeSlot => weapons.Count < MaxSlots;
+    /// <summary>Global damage multiplier on every weapon (relics, e.g. Grimoire). Applied at fire time.</summary>
+    public float DamageMultiplier { get; set; } = 1f;
 
     /// <summary>Raised after a weapon is added, replaced or upgraded (HUD refresh).</summary>
     public event Action WeaponsChanged;
@@ -75,7 +77,9 @@ public class PlayerWeapons : MonoBehaviour
             return false;
         if (HasWeapon(data) && weapons[slot].Data != data)
             return false;
-        weapons[slot] = new WeaponInstance(data, rarity, damageMultiplier);
+        var replacement = new WeaponInstance(data, rarity, damageMultiplier);
+        replacement.CopyMulticastFrom(weapons[slot]); // relic stays with the slot
+        weapons[slot] = replacement;
         PrepareProjectiles(data);
         WeaponsChanged?.Invoke();
         return true;
@@ -85,6 +89,16 @@ public class PlayerWeapons : MonoBehaviour
     {
         weapon.ApplyUpgrade(stat, amount, caps);
         WeaponsChanged?.Invoke();
+    }
+
+    /// <summary>Multicast Madness: the weapon in <paramref name="slot"/> repeats each attack.</summary>
+    public bool AddMulticast(int slot, int extraCasts, float recastDelay)
+    {
+        if (slot < 0 || slot >= weapons.Count)
+            return false;
+        weapons[slot].AddMulticast(extraCasts, recastDelay);
+        WeaponsChanged?.Invoke();
+        return true;
     }
 
     /// <summary>Build + prewarm the pool now (load, or the level-up pause) instead of on first shot.</summary>
@@ -103,14 +117,37 @@ public class PlayerWeapons : MonoBehaviour
         for (int slot = 0; slot < weapons.Count; slot++)
         {
             WeaponInstance weapon = weapons[slot];
+
+            // Multicast repeats of the last attack.
+            if (weapon.RecastsPending > 0)
+            {
+                weapon.RecastTimer -= dt;
+                if (weapon.RecastTimer <= 0f)
+                {
+                    weapon.RecastsPending--;
+                    weapon.RecastTimer += RecastDelay(weapon);
+                    Fire(weapon);
+                    WeaponFired?.Invoke(slot, weapon);
+                }
+            }
+
             weapon.CooldownTimer -= dt;
             if (weapon.CooldownTimer > 0f)
                 continue;
             weapon.CooldownTimer += weapon.Stats.cooldown;
             Fire(weapon);
             WeaponFired?.Invoke(slot, weapon);
+            if (weapon.Multicasts > 0)
+            {
+                weapon.RecastsPending = weapon.Multicasts;
+                weapon.RecastTimer = RecastDelay(weapon);
+            }
         }
     }
+
+    /// <summary>Repeats always fit inside one cooldown, so fast weapons never drop a recast.</summary>
+    private static float RecastDelay(WeaponInstance weapon) =>
+        Mathf.Min(weapon.RecastDelay, weapon.Stats.cooldown / (weapon.Multicasts + 1));
 
     private void Fire(WeaponInstance weapon)
     {
@@ -123,13 +160,15 @@ public class PlayerWeapons : MonoBehaviour
         Vector3 forward = aim != null ? aim.AimDirection : transform.forward;
         Vector3 aimPoint = aim != null ? aim.AimPoint : transform.position + forward * 5f;
 
-        int count = Mathf.Max(1, weapon.Stats.projectileCount);
-        float spread = weapon.Stats.spreadAngle;
+        WeaponStats stats = weapon.Stats;
+        stats.damage *= DamageMultiplier;
+        int count = Mathf.Max(1, stats.projectileCount);
+        float spread = stats.spreadAngle;
         for (int i = 0; i < count; i++)
         {
             float angle = (i - (count - 1) * 0.5f) * spread;
             Vector3 dir = Quaternion.AngleAxis(angle, Vector3.up) * forward;
-            pool.Get().Launch(origin, dir, aimPoint, weapon.Stats, enemyMask, wallMask, pool);
+            pool.Get().Launch(origin, dir, aimPoint, stats, enemyMask, wallMask, pool);
         }
     }
 

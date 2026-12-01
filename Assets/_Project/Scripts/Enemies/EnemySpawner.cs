@@ -40,6 +40,8 @@ public class EnemySpawner : MonoBehaviour
     public event System.Action<int> WaveStarted;
 
     public int WaveNumber { get; private set; }
+    /// <summary>False once spawning stopped (player died).</summary>
+    public bool IsSpawning => spawning;
     /// <summary>Scales trickle rate and wave size (0.5 while a boss is alive).</summary>
     public float SpawnRateScale { get; set; } = 1f;
     /// <summary>Run time in minutes (difficulty input).</summary>
@@ -205,6 +207,36 @@ public class EnemySpawner : MonoBehaviour
         enemy.Spawn(type, player.transform, this, pool,
                     settings.HealthMultiplier(minutes) * extraHealth, settings.DamageMultiplier(minutes) * extraDamage);
         return enemy;
+    }
+
+    /// <summary>
+    /// Spawn one enemy for an elite: type picked from <paramref name="candidates"/> by their current
+    /// spawn weight (so gated types stay off), ignores the alive cap. Caller makes it elite.
+    /// </summary>
+    public Enemy SpawnEliteCandidate(EnemyData[] candidates)
+    {
+        if (candidates == null || candidates.Length == 0)
+            return null;
+        float minutes = Minutes;
+        float total = 0f;
+        foreach (EnemyData type in candidates)
+            if (type != null && pools.ContainsKey(type))
+                total += type.SpawnWeightAt(minutes, BossKillMinute);
+        if (total <= 0f)
+            return null;
+        float roll = Random.value * total;
+        foreach (EnemyData type in candidates)
+        {
+            if (type == null || !pools.ContainsKey(type))
+                continue;
+            float w = type.SpawnWeightAt(minutes, BossKillMinute);
+            if (w <= 0f)
+                continue;
+            roll -= w;
+            if (roll < 0f)
+                return SpawnSpecial(type, null, 1f, 1f, ignoreCap: true);
+        }
+        return null;
     }
 
     internal float RecycleDistanceSqr => settings.recycleDistance * settings.recycleDistance;

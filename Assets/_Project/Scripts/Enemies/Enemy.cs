@@ -7,6 +7,7 @@ using UnityEngine.Pool;
 /// staggered timer instead of every frame. Contact damage is read by the
 /// player's PlayerContactSensor. Flashes white when hit.
 /// Subclasses (BloaterEnemy, ...) hook OnSpawned / Update / Die.
+/// Elites (EliteDirector): more HP + damage, bigger, glowing material variants; reset on next Spawn.
 /// </summary>
 [RequireComponent(typeof(NavMeshAgent))]
 public class Enemy : MonoBehaviour
@@ -30,6 +31,12 @@ public class Enemy : MonoBehaviour
     private float health;
     protected float damageMultiplier = 1f;
     protected float healthMultiplier = 1f;
+    private Vector3 baseScale = Vector3.one;
+    private Material[][] originalMaterials;
+    private Material[][] eliteMaterials;
+
+    /// <summary>Elite: drops a relic chest on death (EliteDirector).</summary>
+    public bool IsElite { get; private set; }
 
     public EnemyData Data => data;
     public bool IsAlive { get; private set; }
@@ -43,6 +50,7 @@ public class Enemy : MonoBehaviour
     {
         agent = GetComponent<NavMeshAgent>();
         renderers = GetComponentsInChildren<Renderer>();
+        baseScale = transform.localScale;
         flashBlock = new MaterialPropertyBlock();
         flashBlock.SetColor(BaseColorId, hitFlashColor);
     }
@@ -72,7 +80,52 @@ public class Enemy : MonoBehaviour
 
         flashTimer = 0f;
         SetFlash(false);
+        ClearElite();
         OnSpawned();
+    }
+
+    /// <summary>
+    /// Turn this freshly spawned enemy into an elite: HP / contact damage x the multipliers, scaled up,
+    /// renderers swapped to glowing variants (shared per base material, so the SRP Batcher still batches).
+    /// </summary>
+    public void MakeElite(float healthMult, float damageMult, float scale, EliteDirector look)
+    {
+        if (!IsAlive || IsElite)
+            return;
+        IsElite = true;
+        health *= healthMult;
+        MaxHealth = health;
+        healthMultiplier *= healthMult;
+        damageMultiplier *= damageMult;
+        transform.localScale = baseScale * scale;
+
+        if (look == null)
+            return;
+        if (originalMaterials == null)
+        {
+            originalMaterials = new Material[renderers.Length][];
+            eliteMaterials = new Material[renderers.Length][];
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                originalMaterials[i] = renderers[i].sharedMaterials;
+                eliteMaterials[i] = new Material[originalMaterials[i].Length];
+                for (int m = 0; m < originalMaterials[i].Length; m++)
+                    eliteMaterials[i][m] = look.EliteMaterial(originalMaterials[i][m]);
+            }
+        }
+        for (int i = 0; i < renderers.Length; i++)
+            renderers[i].sharedMaterials = eliteMaterials[i];
+    }
+
+    private void ClearElite()
+    {
+        if (!IsElite)
+            return;
+        IsElite = false;
+        transform.localScale = baseScale;
+        if (originalMaterials != null)
+            for (int i = 0; i < renderers.Length; i++)
+                renderers[i].sharedMaterials = originalMaterials[i];
     }
 
     /// <summary>Where to walk on each re-path. Default: straight at the target.</summary>

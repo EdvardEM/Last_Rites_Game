@@ -5,6 +5,8 @@ public enum PickupKind
 {
     Magnet,
     Heart,
+    /// <summary>Relic chest from an elite: opens the relic reel (LevelUpController.ShowRelicChest).</summary>
+    Chest,
 }
 
 /// <summary>

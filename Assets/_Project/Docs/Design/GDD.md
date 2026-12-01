@@ -65,6 +65,16 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
 - [PROPOSAL] XP needed per level: `xpToNext = 5 + 10 * (level - 1)` (tune later).
 - On level up: game pauses, panel shows 3 random offers. Rules in `Weapons.md`.
 
+## 7b. Relics  [DECIDED 2026-12-01]
+
+- Passive items, no limit per run. Dropped by **elite enemies** in a relic chest (see `Enemies.md` 4.6).
+- Chest pickup pauses the game: one fluid column spins a reel of relic names, slows down, lands on one. Click skips /
+  claims. Fluid colour = relic rarity.
+- **Multicast Madness** (Legendary): pick a weapon (cards), it casts its attack twice. Again later = another weapon.
+- **Grimoire of Forbidden Knowledge** (Epic, unique): +5% total weapon damage per 100 kills after pickup, max +25%.
+- No relic left to find: chest gives a Legendary upgrade pick instead. HUD lists held relics under the weapon slots.
+- Data: `RelicData` assets + `RelicSettings` (pool, elites, reel) in `ScriptableObjects/Relics`.
+
 ## 8. Game over + restart
 
 - [DECIDED] Game runs until player dies. No win condition. No time limit.

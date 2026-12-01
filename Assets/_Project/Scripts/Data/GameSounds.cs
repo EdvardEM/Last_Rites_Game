@@ -37,6 +37,12 @@ public class GameSounds : ScriptableObject
     [Tooltip("Played on every volley of the matching weapon (scythe uses scytheSlash).")]
     public WeaponSound[] weaponSounds = Array.Empty<WeaponSound>();
 
+    [Header("Relic chest")]
+    [Tooltip("Each name passing the centre of the relic reel.")]
+    public Sound relicTick = new() { volume = 0.35f, pitchSpread = 0.04f };
+    [Tooltip("Reel lands on the relic.")]
+    public Sound relicReveal = new() { volume = 0.6f };
+
     [Header("XP pickup")]
     [Tooltip("Every XP gem picked up.")]
     public Sound xpPickup = new() { volume = 0.35f, pitchSpread = 0.02f };

@@ -23,6 +23,8 @@ public class GameAudio : MonoBehaviour
     [SerializeField] private BossDirector bossDirector;
     [Tooltip("Optional. Found in the scene at start when empty. Open = music low-passed.")]
     [SerializeField] private LevelUpController levelUp;
+    [Tooltip("Optional. Found in the scene at start when empty. Reel tick + reveal sounds.")]
+    [SerializeField] private RelicChestScreen relicScreen;
 
     private AudioSource oneShots;   // game over, boss, wave
     private AudioSource slashSource; // own source: random pitch per slash
@@ -77,6 +79,8 @@ public class GameAudio : MonoBehaviour
             bossDirector = FindAnyObjectByType<BossDirector>();
         if (levelUp == null)
             levelUp = FindAnyObjectByType<LevelUpController>(FindObjectsInactive.Include);
+        if (relicScreen == null)
+            relicScreen = FindAnyObjectByType<RelicChestScreen>(FindObjectsInactive.Include);
         Subscribe(true);
         StartMusic();
     }
@@ -140,6 +144,7 @@ public class GameAudio : MonoBehaviour
             if (experience != null) experience.XpCollected += OnXpCollected;
             if (spawner != null) spawner.WaveStarted += OnWaveStarted;
             if (bossDirector != null) bossDirector.BossDefeated += OnBossDefeated;
+            if (relicScreen != null) { relicScreen.Ticked += OnRelicTick; relicScreen.Landed += OnRelicLanded; }
         }
         else
         {
@@ -148,6 +153,7 @@ public class GameAudio : MonoBehaviour
             if (experience != null) experience.XpCollected -= OnXpCollected;
             if (spawner != null) spawner.WaveStarted -= OnWaveStarted;
             if (bossDirector != null) bossDirector.BossDefeated -= OnBossDefeated;
+            if (relicScreen != null) { relicScreen.Ticked -= OnRelicTick; relicScreen.Landed -= OnRelicLanded; }
         }
     }
 
@@ -213,6 +219,18 @@ public class GameAudio : MonoBehaviour
             weaponSources[i] = CreateSource("WeaponSfx" + i);
             lastWeaponSound[i] = -10f;
         }
+    }
+
+    private void OnRelicTick()
+    {
+        if (sounds != null)
+            Play(slashSource, sounds.relicTick); // scythe source: game is paused while the reel spins
+    }
+
+    private void OnRelicLanded(RelicData relic)
+    {
+        if (sounds != null)
+            Play(oneShots, sounds.relicReveal);
     }
 
     private void OnBossDefeated(int appearance)

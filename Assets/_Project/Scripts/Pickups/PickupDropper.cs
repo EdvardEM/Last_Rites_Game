@@ -5,6 +5,7 @@ using UnityEngine.Pool;
 /// Rolls the rare drops on every enemy death (PickupSettings) and applies them on pickup:
 /// magnet = every XP gem and every heart on the map flies to the player, heart = heal.
 /// Hearts cannot be picked up at full health (they stay on the floor).
+/// Relic chests are not rolled here: EliteDirector calls DropChest when an elite dies.
 /// One pool per kind, prewarmed at load; drops past the pool size are skipped.
 /// </summary>
 public class PickupDropper : MonoBehaviour
@@ -13,6 +14,11 @@ public class PickupDropper : MonoBehaviour
     [SerializeField] private PickupSettings settings;
     [SerializeField] private Pickup magnetPrefab;
     [SerializeField] private Pickup heartPrefab;
+    [SerializeField] private Pickup chestPrefab;
+    [Tooltip("Chests that can lie on the floor at once.")]
+    [SerializeField] private int maxChests = 6;
+    [Tooltip("Opens the relic reel when a chest is picked up.")]
+    [SerializeField] private LevelUpController rewards;
     [SerializeField] private XpGemDropper gems;
     [SerializeField] private PlayerHealth playerHealth;
     [SerializeField] private PlayerExperience playerExperience;
@@ -21,6 +27,7 @@ public class PickupDropper : MonoBehaviour
 
     private ObjectPool<Pickup> magnetPool;
     private ObjectPool<Pickup> heartPool;
+    private ObjectPool<Pickup> chestPool;
     private Transform poolRoot;
 
     /// <summary>Fired when a pickup is collected (HUD / SFX hooks).</summary>
@@ -32,13 +39,14 @@ public class PickupDropper : MonoBehaviour
         poolRoot.SetParent(transform, false);
         magnetPool = CreatePool(magnetPrefab);
         heartPool = CreatePool(heartPrefab);
+        chestPool = CreatePool(chestPrefab, maxChests);
     }
 
-    private ObjectPool<Pickup> CreatePool(Pickup prefab)
+    private ObjectPool<Pickup> CreatePool(Pickup prefab, int poolSize = 0)
     {
         if (prefab == null)
             return null;
-        int size = Mathf.Max(1, settings.maxPerKind);
+        int size = Mathf.Max(1, poolSize > 0 ? poolSize : settings.maxPerKind);
         var pool = new ObjectPool<Pickup>(
             createFunc: () =>
             {
@@ -80,8 +88,15 @@ public class PickupDropper : MonoBehaviour
     }
 
     /// <summary>Drop one of a kind at a point (also used by tests).</summary>
-    public bool Drop(PickupKind kind, Vector3 position) =>
-        TryDrop(kind == PickupKind.Magnet ? magnetPool : heartPool, position);
+    public bool Drop(PickupKind kind, Vector3 position) => kind switch
+    {
+        PickupKind.Magnet => TryDrop(magnetPool, position),
+        PickupKind.Chest => TryDrop(chestPool, position),
+        _ => TryDrop(heartPool, position),
+    };
+
+    /// <summary>Relic chest where an elite died.</summary>
+    public bool DropChest(Vector3 position) => TryDrop(chestPool, position);
 
     private bool TryDrop(ObjectPool<Pickup> pool, Vector3 position)
     {
@@ -127,6 +142,10 @@ public class PickupDropper : MonoBehaviour
             case PickupKind.Heart:
                 if (playerHealth != null)
                     playerHealth.Heal(settings.heartHeal);
+                break;
+            case PickupKind.Chest:
+                if (rewards != null)
+                    rewards.ShowRelicChest();
                 break;
         }
         Collected?.Invoke(pickup.Kind);

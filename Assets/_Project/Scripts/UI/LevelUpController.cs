@@ -10,6 +10,8 @@ using UnityEngine.UI;
 /// Boss rewards use the same cards and go before queued level-ups:
 /// first kill = Legendary weapon (take into a free slot, or replace slot 2 / 3, or decline for a
 /// Legendary upgrade); later kills = pick 1 of 3 Legendary upgrades (any weapon, scythe too).
+/// Relic chests (elite drops) queue with the boss rewards: RelicChestScreen spins a reel onto a relic;
+/// Multicast Madness then shows one card per weapon without multicast. No relic left = Legendary upgrades.
 /// </summary>
 public class LevelUpController : MonoBehaviour
 {
@@ -25,17 +27,17 @@ public class LevelUpController : MonoBehaviour
         public UpgradeColumn column;
     }
 
-    private enum OfferKind { Upgrade, NewWeapon, ReplaceWeapon, Decline }
+    private enum OfferKind { Upgrade, NewWeapon, ReplaceWeapon, Decline, Multicast }
 
-    /// <summary>Queued boss reward: a Legendary weapon offer, or Legendary upgrade cards.</summary>
-    private enum RewardKind { LegendaryWeapon, LegendaryUpgrades }
+    /// <summary>Queued reward: boss Legendary weapon / Legendary upgrade cards, or a relic chest.</summary>
+    private enum RewardKind { LegendaryWeapon, LegendaryUpgrades, RelicChest }
 
     private struct Offer
     {
         public OfferKind kind;
         public Rarity rarity;
         public WeaponData newWeapon;   // NewWeapon, ReplaceWeapon
-        public int slot;               // ReplaceWeapon
+        public int slot;               // ReplaceWeapon, Multicast
         public WeaponInstance weapon;  // Upgrade
         public WeaponStat stat;        // Upgrade
         public float amount;           // Upgrade
@@ -60,6 +62,9 @@ public class LevelUpController : MonoBehaviour
     [SerializeField] private float cardWidthFor3 = 380f;
     [SerializeField] private float cardWidthFor4 = 340f;
     [SerializeField] private float cardGap = 50f;
+    [Header("Relics")]
+    [SerializeField] private RelicInventory relics;
+    [SerializeField] private RelicChestScreen relicScreen;
 
     private readonly List<Offer> candidates = new();
     private readonly List<RewardKind> pendingRewards = new();
@@ -69,8 +74,12 @@ public class LevelUpController : MonoBehaviour
     private Color[] cardBaseColors;
     private int shownCount;
     private int pendingLevelUps;
+    private readonly List<RelicData> pendingChestRelics = new(); // one per queued chest (null = roll)
+    private readonly List<int> multicastSlots = new();
+    private RelicData multicastRelic;
 
-    public bool IsOpen => panel != null && panel.activeSelf;
+    /// <summary>Card panel or relic reel open (game paused, music low-passed).</summary>
+    public bool IsOpen => (panel != null && panel.activeSelf) || (relicScreen != null && relicScreen.IsOpen);
 
     private void Awake()
     {
@@ -128,6 +137,20 @@ public class LevelUpController : MonoBehaviour
             ShowNext();
     }
 
+    /// <summary>
+    /// Relic chest picked up: queue the reel. <paramref name="forced"/> = land on this relic (tests);
+    /// null = random offerable relic.
+    /// </summary>
+    public void ShowRelicChest(RelicData forced = null)
+    {
+        if (RunOver)
+            return;
+        pendingRewards.Add(RewardKind.RelicChest);
+        pendingChestRelics.Add(forced);
+        if (!IsOpen)
+            ShowNext();
+    }
+
     private void ShowNext()
     {
         showingReward = false;
@@ -135,6 +158,23 @@ public class LevelUpController : MonoBehaviour
         {
             RewardKind reward = pendingRewards[0];
             pendingRewards.RemoveAt(0);
+            if (reward == RewardKind.RelicChest)
+            {
+                RelicData forced = pendingChestRelics.Count > 0 ? pendingChestRelics[0] : null;
+                if (pendingChestRelics.Count > 0)
+                    pendingChestRelics.RemoveAt(0);
+                RelicData relic = forced != null ? forced : relics != null ? relics.Roll() : null;
+                if (relic != null && relicScreen != null)
+                {
+                    BeginRelicReel(relic);
+                    return;
+                }
+                RollLegendaryUpgrades(); // no relic left to find
+                showingReward = shownCount > 0;
+                if (showingReward)
+                    header.text = "Reliquary empty! Pick Legendary upgrade.";
+                continue;
+            }
             if (reward == RewardKind.LegendaryWeapon)
                 RollLegendaryWeapon();
             else
@@ -164,6 +204,43 @@ public class LevelUpController : MonoBehaviour
             header.text = $"Level {experience.Level - pendingLevelUps + 1}. Pick one.";
         }
 
+        DisplayCards();
+    }
+
+    private void BeginRelicReel(RelicData relic)
+    {
+        Time.timeScale = 0f;
+        panel.SetActive(false);
+        Shader.SetGlobalFloat(UiTimeId, Time.unscaledTime);
+        RelicSettings rs = relics != null ? relics.Settings : null;
+        relicScreen.Show(relic, rs != null ? rs.relicPool : null,
+                         rs != null ? rs.spinTime : 2.6f, rs != null ? rs.reelLength : 30, OnRelicClaimed);
+    }
+
+    private void OnRelicClaimed(RelicData relic)
+    {
+        if (relics != null)
+            relics.Grant(relic);
+        if (relic.kind == RelicKind.MulticastMadness && relics != null)
+        {
+            relics.MulticastCandidates(multicastSlots);
+            shownCount = 0;
+            multicastRelic = relic;
+            for (int i = 0; i < multicastSlots.Count && shownCount < CardCount; i++)
+                shown[shownCount++] = new Offer { kind = OfferKind.Multicast, rarity = relic.rarity, slot = multicastSlots[i] };
+            if (shownCount > 0)
+            {
+                showingReward = true;
+                header.text = $"{relic.displayName}! Pick weapon.";
+                DisplayCards();
+                return;
+            }
+        }
+        ShowNext();
+    }
+
+    private void DisplayCards()
+    {
         Time.timeScale = 0f;
 
         LayoutCards();
@@ -208,6 +285,13 @@ public class LevelUpController : MonoBehaviour
             label = $"SWAP  ·  {rarityName}";
             card.title.text = $"Swap {WeaponSlotsHud.Describe(weapons.Weapons[offer.slot])}";
             card.description.text = $"{tag}for {offer.newWeapon.displayName}\nDamage x{mult:0.##}";
+        }
+        else if (offer.kind == OfferKind.Multicast)
+        {
+            int extra = multicastRelic != null ? multicastRelic.extraCasts : 1;
+            label = multicastRelic != null ? multicastRelic.displayName.ToUpperInvariant() : "MULTICAST";
+            card.title.text = WeaponSlotsHud.Describe(weapons.Weapons[offer.slot]);
+            card.description.text = extra == 1 ? $"{tag}Casts its attack twice." : $"{tag}Casts its attack {extra + 1} times.";
         }
         else if (offer.kind == OfferKind.Decline)
         {
@@ -412,6 +496,11 @@ public class LevelUpController : MonoBehaviour
             case OfferKind.Decline:
                 pendingRewards.Insert(0, RewardKind.LegendaryUpgrades);
                 break;
+            case OfferKind.Multicast:
+                if (multicastRelic != null)
+                    weapons.AddMulticast(offer.slot, multicastRelic.extraCasts, multicastRelic.recastDelay);
+                multicastRelic = null;
+                break;
             default:
                 weapons.ApplyUpgrade(offer.weapon, offer.stat, offer.amount, upgradeSettings);
                 break;
@@ -433,6 +522,8 @@ public class LevelUpController : MonoBehaviour
     {
         showingReward = false;
         panel.SetActive(false);
+        if (relicScreen != null)
+            relicScreen.Hide();
         if (game == null || !game.IsGameOver)
             Time.timeScale = 1f;
     }

@@ -5,6 +5,12 @@ MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
 ## Handoff — status 2026-12-01 (end of session)
 
+**Relics + elites (2026-12-01, latest):** see DecisionLog "Relics + elite enemies + chest reel". MCP-tested: elite spawn
+(Imp HP 120, x1.35, glow + light), kill -> chest drops -> pickup -> reel spins + lands, Grimoire +250 kills = x1.10, cap
+x1.25, Multicast on Scythe = 8 casts in 4 s (cd 1 s) vs Crossbow 13 (cd 0.3), HUD list, level-up queued during reel.
+Reel claim + weapon pick were done by hand in the Game view. Not tested: timed elite at 1:30 in a normal run, Caster /
+Hellknight elites, empty-pool fallback, chest during boss reward, 4 weapons all multicast.
+
 **Level-up screen restyle (2026-12-01, later):** Diablo stone frame + rarity fluid columns (see DecisionLog). MCP-tested:
 level 2 offer shows Common = silver, Rare = blue, forced Epic = purple / Legendary = gold, fill-up + selected glow, pick closes
 panel + timeScale 1. Not tested: 4-card boss swap layout look, gamepad navigation feel, hand-played.

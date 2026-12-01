@@ -132,6 +132,14 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
   Side-step 1.6 m at dash start: dash misses, stomp hits 15 at 1.89 m. Archfiend IV at 50% HP summons 3 Hellknights.
   Not tested: dash into pillar, 100 knights perf, hand-played feel.
 
+### 4.6 Elites  [DECIDED 2026-12-01: elites drop relic chests; numbers = PROPOSAL]
+
+- `EliteDirector` (scene) spawns one elite from 1:30, then every 75 s +- 15 s (max 3 alive). Type = Imp / Caster /
+  Hellknight by current spawn weight (gating respected). Ignores the alive cap.
+- HP x6 and contact damage x1.25 on top of run scaling, size x1.35, gold-tinted glowing materials (shared variants,
+  SRP Batcher safe) + a warm point light that follows it.
+- Death drops a relic chest (`PickupDropper.DropChest`). Normal XP drop too.
+
 ## 5. Open questions  [OPEN]
 
 - Q7: visuals — primitives/low-poly, Asset Store, or AI-generated? User answers later, along with more enemy talk.

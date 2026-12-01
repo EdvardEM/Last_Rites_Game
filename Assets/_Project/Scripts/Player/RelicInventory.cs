@@ -1,0 +1,135 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// Relics held this run (no limit). Rolls the chest relic, applies passive effects:
+/// Grimoire of Forbidden Knowledge counts kills after pickup and sets PlayerWeapons.DamageMultiplier;
+/// Multicast Madness is applied per weapon by LevelUpController (player picks the weapon).
+/// </summary>
+public class RelicInventory : MonoBehaviour
+{
+    [SerializeField] private RelicSettings settings;
+    [SerializeField] private PlayerWeapons weapons;
+    [SerializeField] private EnemySpawner spawner;
+
+    private readonly List<RelicData> owned = new();
+    private RelicData grimoire;
+    private int grimoireKills;
+
+    /// <summary>Relic added or a relic bonus changed (HUD refresh).</summary>
+    public event System.Action Changed;
+
+    public IReadOnlyList<RelicData> Owned => owned;
+    public RelicSettings Settings => settings;
+    /// <summary>Current Grimoire damage bonus (0.1 = +10%). 0 without the relic.</summary>
+    public float GrimoireBonus { get; private set; }
+    public int GrimoireKills => grimoireKills;
+
+    private void OnEnable()
+    {
+        if (spawner != null)
+            spawner.EnemyKilled += OnEnemyKilled;
+    }
+
+    private void OnDisable()
+    {
+        if (spawner != null)
+            spawner.EnemyKilled -= OnEnemyKilled;
+    }
+
+    public bool Has(RelicData relic) => owned.Contains(relic);
+
+    /// <summary>Can a chest land on this relic now?</summary>
+    public bool CanOffer(RelicData relic)
+    {
+        if (relic == null || (relic.unique && Has(relic)))
+            return false;
+        if (relic.kind == RelicKind.MulticastMadness)
+            return FirstWeaponWithoutMulticast() >= 0;
+        return true;
+    }
+
+    /// <summary>Random offerable relic from the pool, or null (chest then gives a Legendary upgrade).</summary>
+    public RelicData Roll()
+    {
+        if (settings == null || settings.relicPool == null)
+            return null;
+        int count = 0;
+        foreach (RelicData r in settings.relicPool)
+            if (CanOffer(r))
+                count++;
+        if (count == 0)
+            return null;
+        int pick = Random.Range(0, count);
+        foreach (RelicData r in settings.relicPool)
+            if (CanOffer(r) && pick-- == 0)
+                return r;
+        return null;
+    }
+
+    /// <summary>Add a relic. Multicast: the weapon choice is applied separately (PlayerWeapons.AddMulticast).</summary>
+    public void Grant(RelicData relic)
+    {
+        if (relic == null)
+            return;
+        owned.Add(relic);
+        if (relic.kind == RelicKind.GrimoireOfForbiddenKnowledge && grimoire == null)
+        {
+            grimoire = relic;
+            grimoireKills = 0;
+            UpdateGrimoire();
+        }
+        Changed?.Invoke();
+    }
+
+    /// <summary>Weapons that can take Multicast Madness (slot indices, no repeat on one weapon).</summary>
+    public void MulticastCandidates(List<int> slots)
+    {
+        slots.Clear();
+        if (weapons == null)
+            return;
+        for (int i = 0; i < weapons.Weapons.Count; i++)
+            if (weapons.Weapons[i].Multicasts == 0)
+                slots.Add(i);
+    }
+
+    private int FirstWeaponWithoutMulticast()
+    {
+        if (weapons == null)
+            return -1;
+        for (int i = 0; i < weapons.Weapons.Count; i++)
+            if (weapons.Weapons[i].Multicasts == 0)
+                return i;
+        return -1;
+    }
+
+    private void OnEnemyKilled(Enemy enemy)
+    {
+        if (grimoire == null)
+            return;
+        grimoireKills++;
+        if (grimoireKills % grimoire.killsPerStep == 0)
+            UpdateGrimoire();
+    }
+
+    /// <summary>MCP test hook: count kills for the Grimoire without killing enemies.</summary>
+    public void DebugAddKills(int kills)
+    {
+        if (grimoire == null)
+            return;
+        grimoireKills += Mathf.Max(0, kills);
+        UpdateGrimoire();
+    }
+
+    private void UpdateGrimoire()
+    {
+        int steps = grimoireKills / Mathf.Max(1, grimoire.killsPerStep);
+        float bonus = Mathf.Min(grimoire.maxDamageBonus, steps * grimoire.damagePerStep);
+        if (Mathf.Approximately(bonus, GrimoireBonus) && grimoireKills > 0)
+            return;
+        GrimoireBonus = bonus;
+        if (weapons != null)
+            weapons.DamageMultiplier = 1f + bonus;
+        Changed?.Invoke();
+    }
+}

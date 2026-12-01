@@ -2,6 +2,21 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-01 — Relics + elite enemies + chest reel (from user)
+
+- [DECIDED] Relics = passive items picked up during a run. No limit on how many.
+- [DECIDED] Elite enemies drop relics in a chest. Opening it runs a slot-machine reel that lands on one relic.
+- [DECIDED] First relics: **Multicast Madness** (pick a weapon; it casts its attack twice) and **Grimoire of
+  Forbidden Knowledge** (+5% total damage per 100 kills, max +25%).
+- [PROPOSAL] Elites: first at 1:30, then every 75 s +- 15 s, max 3 alive. Picked from Imp / Caster / Hellknight by
+  current spawn weight (Bloater left out: its fuse death gives no kill). HP x6, damage x1.25, size x1.35, gold glow +
+  point light. All in `ScriptableObjects/Relics/RelicSettings.asset`.
+- [PROPOSAL] Grimoire counts kills **after pickup** (grows during the run, no instant max). Unique (once per run).
+- [PROPOSAL] Multicast can be found again for another weapon; one per weapon. Repeat cast 0.15 s later (always inside
+  the cooldown). Stays with the slot if a boss drop replaces that weapon.
+- [PROPOSAL] Chest with no relic left to give = pick 1 of 3 Legendary upgrades. Reel: 2.6 s, click skips, click claims.
+  Rarity colour per relic: Multicast Legendary (gold), Grimoire Epic (purple).
+
 ## 2026-12-01 — Crossbow + Candle Wisps attack sounds (from user)
 
 - [DECIDED] User's `Audio/Crossbow.wav` and `Audio/CandleWisps.wav` play on every volley of those weapons.

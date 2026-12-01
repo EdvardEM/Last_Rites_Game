@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d6995cfef673ca4892e88a4740d997c, type: 3}
+  m_Name: RelicSettings
+  m_EditorClassIdentifier: Assembly-CSharp::RelicSettings
+  relicPool:
+  - {fileID: 11400000, guid: bbb0239c2b5e6ef46a754906ab10fdfc, type: 2}
+  - {fileID: 11400000, guid: 50f27f71962ebba49949b494b056b882, type: 2}
+  eliteTypes:
+  - {fileID: 11400000, guid: 07e6fc137367e5c40a60e177a23bd4e4, type: 2}
+  - {fileID: 11400000, guid: 83b2cce81ac0ce4469a3a0589eb86943, type: 2}
+  - {fileID: 11400000, guid: b50c4f928b0fe1d4787283e8aa25bb8b, type: 2}
+  firstEliteMinute: 1.5
+  eliteInterval: 75
+  eliteIntervalJitter: 15
+  maxElitesAlive: 3
+  eliteHealthMultiplier: 6
+  eliteDamageMultiplier: 1.25
+  eliteScale: 1.35
+  eliteGlow: {r: 1.6, g: 0.95, b: 0.25, a: 1}
+  eliteTint: 0.3
+  eliteEmission: 0.12
+  eliteLightColor: {r: 1, g: 0.75, b: 0.3, a: 1}
+  eliteLightIntensity: 3
+  eliteLightRange: 4
+  spinTime: 2.6
+  reelLength: 30
