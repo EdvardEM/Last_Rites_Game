@@ -87,7 +87,7 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
 - The longer player lives: enemies spawn more often + deal more damage.
 - Endless ("infinite scalability"). Formulas + perf caps in `Spawning_Scaling.md`.
 - Demon roster: 3 types + boss every 5 min (stronger each time) + Hellknight after first boss kill. See `Enemies.md`.
-- First boss drops Legendary weapon (may replace held weapon). Later bosses drop big stat upgrades.
+- Every boss kill: raise one held weapon's rarity one tier. All Legendary -> every weapon upgraded.
 
 ## 10. Art direction  [DECIDED: gothic cathedral]
 

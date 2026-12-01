@@ -6,7 +6,7 @@ using UnityEngine;
 public class WeaponInstance
 {
     public WeaponData Data { get; }
-    public Rarity Rarity { get; }
+    public Rarity Rarity { get; private set; }
     /// <summary>Level-up upgrades applied so far (HUD "+N").</summary>
     public int UpgradeCount { get; private set; }
     public WeaponStats Stats;
@@ -26,11 +26,11 @@ public class WeaponInstance
         RecastDelay = Mathf.Max(0f, recastDelay);
     }
 
-    /// <summary>Keep the relic when a boss drop replaces this weapon in its slot.</summary>
-    internal void CopyMulticastFrom(WeaponInstance other)
+    /// <summary>Boss rarity upgrade: new tier, damage x <paramref name="damageScale"/> (new / old tier multiplier).</summary>
+    internal void SetRarity(Rarity rarity, float damageScale)
     {
-        Multicasts = other.Multicasts;
-        RecastDelay = other.RecastDelay;
+        Rarity = rarity;
+        Stats.damage *= damageScale;
     }
 
     /// <param name="damageMultiplier">Rarity multiplier on base damage (UpgradeSettings.RarityTier).</param>

@@ -31,7 +31,7 @@ public class Enemy : MonoBehaviour
     private float health;
     protected float damageMultiplier = 1f;
     protected float healthMultiplier = 1f;
-    private Vector3 baseScale = Vector3.one;
+    private Vector3 spawnScale = Vector3.one;
     private Material[][] originalMaterials;
     private Material[][] eliteMaterials;
 
@@ -50,7 +50,7 @@ public class Enemy : MonoBehaviour
     {
         agent = GetComponent<NavMeshAgent>();
         renderers = GetComponentsInChildren<Renderer>();
-        baseScale = transform.localScale;
+        spawnScale = transform.localScale;
         flashBlock = new MaterialPropertyBlock();
         flashBlock.SetColor(BaseColorId, hitFlashColor);
     }
@@ -97,7 +97,7 @@ public class Enemy : MonoBehaviour
         MaxHealth = health;
         healthMultiplier *= healthMult;
         damageMultiplier *= damageMult;
-        transform.localScale = baseScale * scale;
+        transform.localScale = spawnScale * scale;
 
         if (look == null)
             return;
@@ -122,7 +122,7 @@ public class Enemy : MonoBehaviour
         if (!IsElite)
             return;
         IsElite = false;
-        transform.localScale = baseScale;
+        transform.localScale = spawnScale;
         if (originalMaterials != null)
             for (int i = 0; i < renderers.Length; i++)
                 renderers[i].sharedMaterials = originalMaterials[i];

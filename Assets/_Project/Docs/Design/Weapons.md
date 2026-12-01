@@ -10,8 +10,7 @@ Status: v0.2 — 2026-11-30 (M4 built)
 - New weapons offered at random on level-up, in different **rarity tiers**.
 - **Player aims with mouse. Weapons fire automatically.** Player only aims, never presses fire.
 - All 4 slots full -> level-up offers **only stat upgrades** for held weapons.
-- **Exception — first boss drop:** Legendary weapon. Player may replace one held weapon with it (slot 2, 3 or 4, never scythe).
-- Later boss drops = big stat upgrades, no new weapons.
+- Boss drop (every Archfiend kill) = raise one held weapon's rarity one tier (scythe too). All Legendary -> upgrade every weapon. No new weapons.
 
 ## 2. Weapon stats (data per weapon)
 
@@ -42,7 +41,7 @@ Same weapon can roll at different rarity. Higher rarity = stat multiplier + colo
 | Legendary | Gold | 2 | x2.00 + bonus effect |
 
 - [DECIDED] Multiplier hits new weapon's base `damage` only.
-- [DECIDED 2026-12-01] Level-up cards roll Common / Rare / Epic / Legendary at 57 / 28 / 10 / 5 (Legendary = 5% per card). First boss still drops a guaranteed Legendary weapon (M5). [DECIDED] No bonus effect: x2 damage only.
+- [DECIDED 2026-12-01] Level-up cards roll Common / Rare / Epic / Legendary at 57 / 28 / 10 / 5 (Legendary = 5% per card). [DECIDED] No bonus effect: x2 damage only.
 - Data: `UpgradeSettings.rarityTiers` (colour, weight, damage multiplier).
 - [PROPOSAL] Rare+ weights rise slowly with player level -> late game feels stronger. Not built.
 
@@ -71,7 +70,7 @@ Card = held weapon + one stat + rarity. Rarity sets boost size.
 
 - Upgrades stack forever -> fits endless scaling.
 - Caps so game stays playable: cooldown min 0.15 s, projectile count max 12. Damage uncapped.
-- Boss drops (first = Legendary weapon w/ replace, later = big upgrades): full rules in `Enemies.md` 4.4.
+- Boss drops (rarity +1 on a picked weapon; all Legendary = upgrade every weapon): full rules in `Enemies.md` 4.4.
 - [STRETCH] Reroll button (1 per run).
 
 ## 5. Starting weapon — Scythe  [DECIDED: shoots projectiles, slot 1, never replaced]

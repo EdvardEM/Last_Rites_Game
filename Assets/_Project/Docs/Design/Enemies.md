@@ -9,8 +9,7 @@ Status: roster + names decided. Stats = proposal. More enemy talk planned with u
 - One regular type **shoots projectiles**.
 - Roster uses **explosions** (user: "explosions are cool").
 - Boss appears **every 5 minutes** (5:00, 10:00, 15:00, ...). **Stronger each time.**
-- **First boss** drops guaranteed weapon of **highest tier** (Legendary). Player may **replace one held weapon** with it (scythe excluded).
-- **Later bosses** drop **big stat upgrades**, not new weapons.
+- **Every boss kill**: pick one held weapon (scythe too) to raise **one rarity tier** (Common > Rare > Epic > Legendary; damage x1 / x1.25 / x1.5 / x2). All held weapons Legendary -> **every weapon gets a Legendary upgrade** instead. [DECIDED 2026-12-01, replaces Legendary weapon drop]
 - Enemies spawn in waves, endless, chase player, deal contact damage.
 - Enemy damage + spawn rate rise the longer player survives (see `Spawning_Scaling.md`).
 - Names below: user approved.
@@ -101,14 +100,10 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
 - New tricks: n=2 summons Bloaters instead of Imps. n=3+ Nova fires 2 rings. n=4+ summons Hellknights (built: 3 Hellknights, `summonLate` on `ArchfiendEnemy`) [PROPOSAL: count 3].
 
 **Drops**
-- **First boss (n=1)** [DECIDED]: guaranteed **Legendary weapon**.
-  - Built: no chest. Reward cards open on kill (pause). Random pool weapon player does not hold yet, x2 damage.
-  - Free slot -> weapon goes to free slot.
-  - All slots full -> player **picks slot 2, 3 or 4 to replace** (4 cards: 3 swaps + decline). Scythe (slot 1) never replaced.
-  - [DECIDED] Player may accept or decline the Legendary weapon (keep current weapons). [DECIDED] Decline -> pick 1 of 3 Legendary upgrades.
-  - Only exception to "slots full = upgrades only" rule (`Weapons.md`).
-- **Later bosses (n>=2)** [DECIDED]: **big stat upgrades**, no new weapons.
-  - [DECIDED] 3 Legendary upgrade cards. Pick 1. Any held weapon, scythe included.
+- [DECIDED 2026-12-01] Every appearance: reward cards open on kill (pause). One card per held weapon below Legendary
+  (scythe included), pick one: its rarity goes up one tier, damage rescaled to the new tier multiplier.
+- [DECIDED] Every held weapon Legendary -> every weapon gets an upgrade. [PROPOSAL] one random Legendary stat upgrade per
+  weapon, shown as cards, any click applies all. (Old rule, removed: first boss = Legendary weapon swap / decline.)
 
 ### 4.5 Hellknight — post-boss elite  [DECIDED: spawns after first boss kill, stronger]
 - Armoured demon knight. Strongest regular type.
@@ -149,5 +144,5 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
 - `EnemyData` ScriptableObject: `prefab`, `maxHP`, `moveSpeed`, `contactDamage`, `xpDrop`,
   `knockbackResist`, `firstAppearMinute`, `spawnWeight`, `requiresBossKill` (bool, Hellknight).
 - `BossData`: spawn interval (300 s), per-appearance HP/damage growth, cooldown reduction + floor,
-  attack unlocks by appearance, drop rule (n=1 Legendary weapon w/ replace, n>=2 Legendary upgrades).
+  attack unlocks by appearance, drop rule (rarity +1 on a picked weapon; all Legendary -> upgrade on every weapon).
 - Enemy fireballs = own pool (`EnemyProjectile`), separate layer from player projectiles.

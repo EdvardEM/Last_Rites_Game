@@ -68,19 +68,21 @@ public class PlayerWeapons : MonoBehaviour
     }
 
     /// <summary>
-    /// Swap the weapon in <paramref name="slot"/> for a new one (first boss drop, M5).
-    /// Slot 0 = Scythe, never replaced.
+    /// Boss drop: raise the weapon in <paramref name="slot"/> one rarity tier (scythe too). Damage is
+    /// rescaled from the old tier multiplier to the new one, upgrades already taken stay.
+    /// False when the slot is empty or already Legendary.
     /// </summary>
-    public bool ReplaceWeapon(int slot, WeaponData data, Rarity rarity, float damageMultiplier = 1f)
+    public bool UpgradeRarity(int slot, UpgradeSettings tiers)
     {
-        if (slot <= 0 || slot >= weapons.Count || data == null)
+        if (slot < 0 || slot >= weapons.Count || tiers == null)
             return false;
-        if (HasWeapon(data) && weapons[slot].Data != data)
+        WeaponInstance weapon = weapons[slot];
+        if (weapon.Rarity >= Rarity.Legendary)
             return false;
-        var replacement = new WeaponInstance(data, rarity, damageMultiplier);
-        replacement.CopyMulticastFrom(weapons[slot]); // relic stays with the slot
-        weapons[slot] = replacement;
-        PrepareProjectiles(data);
+        Rarity next = weapon.Rarity + 1;
+        float oldMult = Mathf.Max(0.01f, tiers.Tier(weapon.Rarity).weaponDamageMultiplier);
+        float newMult = tiers.Tier(next).weaponDamageMultiplier;
+        weapon.SetRarity(next, newMult / oldMult);
         WeaponsChanged?.Invoke();
         return true;
     }

@@ -7,9 +7,9 @@ using UnityEngine.UI;
 /// On level-up: pause, show 3 cards, apply the pick, resume. Queues several level-ups in a row.
 /// Free slot -> UpgradeSettings.newWeaponCards new-weapon cards (random weapon + rarity), rest =
 /// upgrades for held weapons. Slots full -> upgrade cards only. Each card rolls its own rarity.
-/// Boss rewards use the same cards and go before queued level-ups:
-/// first kill = Legendary weapon (take into a free slot, or replace slot 2 / 3, or decline for a
-/// Legendary upgrade); later kills = pick 1 of 3 Legendary upgrades (any weapon, scythe too).
+/// Boss rewards use the same cards and go before queued level-ups: every Archfiend kill = pick a held
+/// weapon (scythe too) to raise one rarity tier; once every held weapon is Legendary, every weapon
+/// gets a Legendary upgrade instead (cards list them, any click applies all).
 /// Relic chests (elite drops) queue with the boss rewards: RelicChestScreen spins a reel onto a relic;
 /// Multicast Madness then shows one card per weapon without multicast. No relic left = Legendary upgrades.
 /// </summary>
@@ -27,23 +27,24 @@ public class LevelUpController : MonoBehaviour
         public UpgradeColumn column;
     }
 
-    private enum OfferKind { Upgrade, NewWeapon, ReplaceWeapon, Decline, Multicast }
+    /// <summary>RarityUp = boss pick (slot + next rarity). BossUpgrade = one of the "all weapons" boss upgrades.</summary>
+    private enum OfferKind { Upgrade, NewWeapon, Multicast, RarityUp, BossUpgrade }
 
-    /// <summary>Queued reward: boss Legendary weapon / Legendary upgrade cards, or a relic chest.</summary>
-    private enum RewardKind { LegendaryWeapon, LegendaryUpgrades, RelicChest }
+    /// <summary>Queued reward: Archfiend drop, Legendary upgrade cards (empty chest), or a relic chest.</summary>
+    private enum RewardKind { BossReward, LegendaryUpgrades, RelicChest }
 
     private struct Offer
     {
         public OfferKind kind;
         public Rarity rarity;
-        public WeaponData newWeapon;   // NewWeapon, ReplaceWeapon
-        public int slot;               // ReplaceWeapon, Multicast
-        public WeaponInstance weapon;  // Upgrade
-        public WeaponStat stat;        // Upgrade
-        public float amount;           // Upgrade
+        public WeaponData newWeapon;   // NewWeapon
+        public int slot;               // Multicast, RarityUp
+        public WeaponInstance weapon;  // Upgrade, BossUpgrade
+        public WeaponStat stat;        // Upgrade, BossUpgrade
+        public float amount;           // Upgrade, BossUpgrade
     }
 
-    /// <summary>Card objects in the panel. A boss swap offer with 4 slots needs 3 swaps + decline.</summary>
+    /// <summary>Card objects in the panel: one per weapon slot for boss + multicast picks.</summary>
     private const int CardCount = 4;
     /// <summary>Cards in a normal level-up / upgrade offer.</summary>
     private const int OfferCards = 3;
@@ -127,12 +128,12 @@ public class LevelUpController : MonoBehaviour
             ShowNext();
     }
 
-    /// <summary>Boss killed: queue its reward. Appearance 1 = Legendary weapon, later = Legendary upgrades.</summary>
+    /// <summary>Boss killed (any appearance): queue the rarity-up pick (or all-weapon upgrades).</summary>
     public void ShowBossReward(int appearance)
     {
         if (RunOver)
             return;
-        pendingRewards.Add(appearance <= 1 ? RewardKind.LegendaryWeapon : RewardKind.LegendaryUpgrades);
+        pendingRewards.Add(RewardKind.BossReward);
         if (!IsOpen)
             ShowNext();
     }
@@ -177,15 +178,20 @@ public class LevelUpController : MonoBehaviour
                     header.text = "Reliquary empty! Pick Legendary upgrade.";
                 continue;
             }
-            if (reward == RewardKind.LegendaryWeapon)
-                RollLegendaryWeapon();
-            else
-                RollLegendaryUpgrades();
+            if (reward == RewardKind.BossReward)
+            {
+                bool allLegendary = RollBossReward();
+                showingReward = shownCount > 0;
+                if (showingReward)
+                    header.text = allLegendary
+                        ? "Archfiend dead! All upgraded."
+                        : "Archfiend dead! Raise rarity.";
+                continue;
+            }
+            RollLegendaryUpgrades();
             showingReward = shownCount > 0;
             if (showingReward)
-                header.text = reward == RewardKind.LegendaryWeapon
-                    ? "Archfiend dead! Legendary weapon."
-                    : "Archfiend dead! Pick Legendary upgrade.";
+                header.text = "Pick Legendary upgrade.";
         }
 
         if (!showingReward)
@@ -282,11 +288,13 @@ public class LevelUpController : MonoBehaviour
             card.title.text = offer.newWeapon.displayName;
             card.description.text = $"{tag}{offer.newWeapon.description}{bonus}";
         }
-        else if (offer.kind == OfferKind.ReplaceWeapon)
+        else if (offer.kind == OfferKind.RarityUp)
         {
-            label = $"SWAP  ·  {rarityName}";
-            card.title.text = $"Swap {WeaponSlotsHud.Describe(weapons.Weapons[offer.slot])}";
-            card.description.text = $"{tag}for {offer.newWeapon.displayName}\nDamage x{mult:0.##}";
+            WeaponInstance w = weapons.Weapons[offer.slot];
+            float oldMult = upgradeSettings.Tier(w.Rarity).weaponDamageMultiplier;
+            label = $"{RarityName(w.Rarity)}  →  {rarityName}";
+            card.title.text = WeaponSlotsHud.Describe(w);
+            card.description.text = $"{tag}Rarity up.\nDamage x{oldMult:0.##} → x{mult:0.##}";
         }
         else if (offer.kind == OfferKind.Multicast)
         {
@@ -295,11 +303,11 @@ public class LevelUpController : MonoBehaviour
             card.title.text = WeaponSlotsHud.Describe(weapons.Weapons[offer.slot]);
             card.description.text = extra == 1 ? $"{tag}Casts its attack twice." : $"{tag}Casts its attack {extra + 1} times.";
         }
-        else if (offer.kind == OfferKind.Decline)
+        else if (offer.kind == OfferKind.BossUpgrade)
         {
-            label = rarityName;
-            card.title.text = "Decline";
-            card.description.text = $"{tag}Keep weapons.\nGet {rarityName.ToLowerInvariant()} upgrade.";
+            label = $"ALL  ·  {rarityName}";
+            card.title.text = offer.weapon.Data.displayName;
+            card.description.text = $"{tag}{WeaponInstance.Describe(offer.stat, offer.amount)}";
         }
         else
         {
@@ -384,31 +392,34 @@ public class LevelUpController : MonoBehaviour
         }
     }
 
-    private void RollLegendaryWeapon()
+    /// <summary>
+    /// Archfiend drop. One RarityUp card per held weapon below Legendary. All Legendary: one random
+    /// Legendary upgrade per weapon (BossUpgrade, all applied on pick). Returns true for the latter.
+    /// </summary>
+    private bool RollBossReward()
     {
         shownCount = 0;
-        newWeaponPool.Clear();
-        foreach (WeaponData w in upgradeSettings.weaponPool)
-            if (w != null && w.projectilePrefab != null && !weapons.HasWeapon(w) && !newWeaponPool.Contains(w))
-                newWeaponPool.Add(w);
-        if (newWeaponPool.Count == 0)
+        for (int slot = 0; slot < weapons.Weapons.Count && shownCount < CardCount; slot++)
         {
-            RollLegendaryUpgrades(); // nothing new to give: fall back to upgrades
-            return;
+            Rarity r = weapons.Weapons[slot].Rarity;
+            if (r < Rarity.Legendary)
+                shown[shownCount++] = new Offer { kind = OfferKind.RarityUp, rarity = r + 1, slot = slot };
         }
-        WeaponData drop = newWeaponPool[Random.Range(0, newWeaponPool.Count)];
+        if (shownCount > 0)
+            return false;
 
-        if (weapons.HasFreeSlot)
+        foreach (WeaponInstance weapon in weapons.Weapons)
         {
-            shown[shownCount++] = new Offer { kind = OfferKind.NewWeapon, rarity = Rarity.Legendary, newWeapon = drop };
+            if (shownCount >= CardCount)
+                break;
+            CollectUpgrades(Rarity.Legendary, weapon);
+            if (candidates.Count == 0)
+                continue; // every stat capped on this weapon
+            Offer pick = candidates[Random.Range(0, candidates.Count)];
+            pick.kind = OfferKind.BossUpgrade;
+            shown[shownCount++] = pick;
         }
-        else
-        {
-            // Slot 0 = Scythe, never replaced.
-            for (int slot = 1; slot < weapons.Weapons.Count && shownCount < CardCount - 1; slot++)
-                shown[shownCount++] = new Offer { kind = OfferKind.ReplaceWeapon, rarity = Rarity.Legendary, newWeapon = drop, slot = slot };
-        }
-        shown[shownCount++] = new Offer { kind = OfferKind.Decline, rarity = Rarity.Legendary };
+        return true;
     }
 
     private void RollLegendaryUpgrades()
@@ -447,11 +458,14 @@ public class LevelUpController : MonoBehaviour
         return true;
     }
 
-    private void CollectUpgrades(Rarity rarity)
+    /// <param name="only">Just this weapon (boss all-weapon upgrades); null = every held weapon.</param>
+    private void CollectUpgrades(Rarity rarity, WeaponInstance only = null)
     {
         candidates.Clear();
         foreach (WeaponInstance weapon in weapons.Weapons)
         {
+            if (only != null && weapon != only)
+                continue;
             foreach (WeaponStat stat in weapon.Data.upgradableStats)
             {
                 float amount = upgradeSettings.Amount(stat, rarity);
@@ -492,11 +506,14 @@ public class LevelUpController : MonoBehaviour
             case OfferKind.NewWeapon:
                 weapons.AddWeapon(offer.newWeapon, offer.rarity, mult);
                 break;
-            case OfferKind.ReplaceWeapon:
-                weapons.ReplaceWeapon(offer.slot, offer.newWeapon, offer.rarity, mult);
+            case OfferKind.RarityUp:
+                weapons.UpgradeRarity(offer.slot, upgradeSettings);
                 break;
-            case OfferKind.Decline:
-                pendingRewards.Insert(0, RewardKind.LegendaryUpgrades);
+            case OfferKind.BossUpgrade:
+                // Every weapon gets its card's upgrade, whichever card was clicked.
+                for (int i = 0; i < shownCount; i++)
+                    if (shown[i].kind == OfferKind.BossUpgrade)
+                        weapons.ApplyUpgrade(shown[i].weapon, shown[i].stat, shown[i].amount, upgradeSettings);
                 break;
             case OfferKind.Multicast:
                 if (multicastRelic != null)

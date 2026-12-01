@@ -2,6 +2,15 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-01 — Archfiend drop = rarity upgrade (from user)
+
+- [DECIDED] Every Archfiend kill: player picks one held weapon and raises its rarity one tier. Replaces the first-boss
+  Legendary weapon (swap / decline) and the later-boss pick-1-of-3 Legendary upgrades.
+- [DECIDED] All held weapons at max rarity (Legendary) -> every weapon gets an upgrade instead.
+- [PROPOSAL] Scythe can be raised too (it still can never be replaced). Damage rescales old tier mult -> new tier mult,
+  upgrades already taken stay. All-Legendary: one random Legendary stat upgrade per weapon, shown as cards, any click
+  applies all. Empty relic chest keeps the pick-1-of-3 Legendary upgrades.
+
 ## 2026-12-01 — One of each relic per run (from user)
 
 - [DECIDED] Each relic can be found only once per run (no second Multicast Madness). Replaces the earlier proposal
