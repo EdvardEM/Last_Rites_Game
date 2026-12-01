@@ -19,6 +19,10 @@ public class PlayerExperience : MonoBehaviour
     /// <summary>XP amount of one pickup (one gem). Sound hook.</summary>
     public event Action<int> XpCollected;
 
+    /// <summary>Relics (Unlimited Potential): XP x this. Fractions carry over, so +10% works on 1-XP gems.</summary>
+    public float XpMultiplier { get; set; } = 1f;
+    private float xpCarry;
+
     private void Start()
     {
         XpChanged?.Invoke(Xp, XpToNext, Level);
@@ -29,7 +33,10 @@ public class PlayerExperience : MonoBehaviour
         if (amount <= 0)
             return;
 
-        Xp += amount;
+        float scaled = amount * XpMultiplier + xpCarry;
+        int gained = Mathf.FloorToInt(scaled);
+        xpCarry = scaled - gained;
+        Xp += gained;
         XpCollected?.Invoke(amount);
         while (Xp >= XpToNext)
         {

@@ -2,6 +2,18 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Five more relics (from user)
+
+- [DECIDED] Added to the relic pool: **Unlimited Potential** (+10% EXP), **Enhanced Weaponry** (+2 projectiles for all
+  weapons), **Boots of Swiftness** (+25% move speed), **Eye of the Abyss** (marks nearest enemy every 10 s, a marked
+  enemy explodes on death and damages nearby enemies), **Lucky Devil** (slightly higher chance of higher rarity upgrades).
+- [PROPOSAL] Numbers: EXP fractions carry over (1-XP gems still give +10%). Extra projectiles go past the upgrade cap
+  and use each weapon's spread. Eye: marks within 18 m, retries every 0.5 s if nobody in range, marks stay until the
+  enemy dies; blast 4 m, damage = 60% of the marked enemy's max HP (min 40) x global damage bonus, knockback 6, can
+  chain through other marked enemies. Lucky Devil: tier weight x (1 + 0.35 x tier), 57/28/10/5 -> about 47/31/14/8
+  (level-up cards only; boss + chest rarities unchanged). Reel colours: Potential + Boots Rare, Eye + Lucky Epic,
+  Weaponry Legendary.
+
 ## 2026-12-01 — Archfiend drop = rarity upgrade (from user)
 
 - [DECIDED] Every Archfiend kill: player picks one held weapon and raises its rarity one tier. Replaces the first-boss

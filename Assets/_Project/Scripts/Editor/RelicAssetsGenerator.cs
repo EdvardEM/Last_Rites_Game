@@ -37,11 +37,66 @@ public static class RelicAssetsGenerator
             r.rarity = Rarity.Epic;
         });
 
+        RelicData potential = EnsureRelic("UnlimitedPotential", r =>
+        {
+            r.displayName = "Unlimited Potential";
+            r.description = "+10% EXP.";
+            r.kind = RelicKind.UnlimitedPotential;
+            r.rarity = Rarity.Rare;
+        });
+        RelicData weaponry = EnsureRelic("EnhancedWeaponry", r =>
+        {
+            r.displayName = "Enhanced Weaponry";
+            r.description = "+2 projectiles\nfor all weapons.";
+            r.kind = RelicKind.EnhancedWeaponry;
+            r.rarity = Rarity.Legendary;
+        });
+        RelicData boots = EnsureRelic("BootsOfSwiftness", r =>
+        {
+            r.displayName = "Boots of Swiftness";
+            r.description = "+25% move speed.";
+            r.kind = RelicKind.BootsOfSwiftness;
+            r.rarity = Rarity.Rare;
+        });
+        RelicData eye = EnsureRelic("EyeOfTheAbyss", r =>
+        {
+            r.displayName = "Eye of the Abyss";
+            r.description = "Marks nearest enemy\nevery 10 s.\nMarked enemy explodes\non death.";
+            r.kind = RelicKind.EyeOfTheAbyss;
+            r.rarity = Rarity.Epic;
+        });
+        RelicData lucky = EnsureRelic("LuckyDevil", r =>
+        {
+            r.displayName = "Lucky Devil";
+            r.description = "Higher rarity upgrades\nshow up more often.";
+            r.kind = RelicKind.LuckyDevil;
+            r.rarity = Rarity.Epic;
+        });
+        RelicData[] all = { multicast, grimoire, potential, weaponry, boots, eye, lucky };
+
         string settingsPath = RelicFolder + "/RelicSettings.asset";
-        if (AssetDatabase.LoadAssetAtPath<RelicSettings>(settingsPath) == null)
+        var existing = AssetDatabase.LoadAssetAtPath<RelicSettings>(settingsPath);
+        if (existing != null)
+        {
+            // Append relics missing from the pool; keep the order + anything hand-added.
+            var pool = new System.Collections.Generic.List<RelicData>(existing.relicPool ?? new RelicData[0]);
+            bool changed = false;
+            foreach (RelicData r in all)
+                if (!pool.Contains(r))
+                {
+                    pool.Add(r);
+                    changed = true;
+                }
+            if (changed)
+            {
+                existing.relicPool = pool.ToArray();
+                EditorUtility.SetDirty(existing);
+            }
+        }
+        else
         {
             var s = ScriptableObject.CreateInstance<RelicSettings>();
-            s.relicPool = new[] { multicast, grimoire };
+            s.relicPool = all;
             s.eliteTypes = new[]
             {
                 AssetDatabase.LoadAssetAtPath<EnemyData>(EnemyFolder + "Imp.asset"),

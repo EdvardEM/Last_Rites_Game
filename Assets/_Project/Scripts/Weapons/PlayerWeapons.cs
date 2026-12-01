@@ -29,6 +29,8 @@ public class PlayerWeapons : MonoBehaviour
     public bool HasFreeSlot => weapons.Count < MaxSlots;
     /// <summary>Global damage multiplier on every weapon (relics, e.g. Grimoire). Applied at fire time.</summary>
     public float DamageMultiplier { get; set; } = 1f;
+    /// <summary>Extra projectiles per volley on every weapon (Enhanced Weaponry). Beyond the upgrade cap.</summary>
+    public int ExtraProjectiles { get; set; }
 
     /// <summary>Raised after a weapon is added, replaced or upgraded (HUD refresh).</summary>
     public event Action WeaponsChanged;
@@ -164,7 +166,7 @@ public class PlayerWeapons : MonoBehaviour
 
         WeaponStats stats = weapon.Stats;
         stats.damage *= DamageMultiplier;
-        int count = Mathf.Max(1, stats.projectileCount);
+        int count = Mathf.Max(1, stats.projectileCount + ExtraProjectiles);
         float spread = stats.spreadAngle;
         for (int i = 0; i < count; i++)
         {

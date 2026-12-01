@@ -83,20 +83,25 @@ public class UpgradeSettings : ScriptableObject
 
     public Color RarityColor(Rarity rarity) => Tier(rarity).color;
 
+    private static float LuckyWeight(RarityTier tier, float luck) =>
+        Mathf.Max(0f, tier.weight) * (1f + Mathf.Max(0f, luck) * (int)tier.rarity);
+
     /// <summary>Weighted random rarity for a level-up card.</summary>
-    public Rarity RollRarity()
+    /// <param name="luck">Lucky Devil: tier weight x (1 + luck x tier index). 0 = normal odds.</param>
+    public Rarity RollRarity(float luck = 0f)
     {
         float total = 0f;
         foreach (var t in rarityTiers)
-            total += t.weight;
+            total += LuckyWeight(t, luck);
         if (total <= 0f)
             return Rarity.Common;
 
         float roll = UnityEngine.Random.value * total;
         foreach (var t in rarityTiers)
         {
-            roll -= t.weight;
-            if (roll < 0f && t.weight > 0f)
+            float w = LuckyWeight(t, luck);
+            roll -= w;
+            if (roll < 0f && w > 0f)
                 return t.rarity;
         }
         return Rarity.Common;

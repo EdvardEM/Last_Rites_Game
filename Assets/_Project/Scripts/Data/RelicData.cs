@@ -6,6 +6,16 @@ public enum RelicKind
     MulticastMadness,
     /// <summary>+damagePerStep total weapon damage per killsPerStep kills after pickup, up to maxDamageBonus.</summary>
     GrimoireOfForbiddenKnowledge,
+    /// <summary>+xpBonus experience from every gem.</summary>
+    UnlimitedPotential,
+    /// <summary>+extraProjectiles projectiles per volley on every weapon.</summary>
+    EnhancedWeaponry,
+    /// <summary>+moveSpeedBonus movement speed.</summary>
+    BootsOfSwiftness,
+    /// <summary>Marks the nearest enemy every markInterval s; a marked enemy explodes when killed.</summary>
+    EyeOfTheAbyss,
+    /// <summary>Higher rarity tiers weigh more on level-up cards (rarityLuck).</summary>
+    LuckyDevil,
 }
 
 /// <summary>
@@ -33,4 +43,30 @@ public class RelicData : ScriptableObject
     [Min(0f)] public float damagePerStep = 0.05f;
     [Tooltip("Highest total bonus (0.25 = +25%).")]
     [Min(0f)] public float maxDamageBonus = 0.25f;
+
+    [Header("Unlimited Potential")]
+    [Tooltip("Extra experience (0.1 = +10%).")]
+    [Min(0f)] public float xpBonus = 0.1f;
+
+    [Header("Enhanced Weaponry")]
+    [Min(0)] public int extraProjectiles = 2;
+
+    [Header("Boots of Swiftness")]
+    [Tooltip("Extra movement speed (0.25 = +25%).")]
+    [Min(0f)] public float moveSpeedBonus = 0.25f;
+
+    [Header("Eye of the Abyss")]
+    [Min(0.5f)] public float markInterval = 10f;
+    [Tooltip("Only enemies this close to the player can be marked (m).")]
+    [Min(1f)] public float markRange = 18f;
+    [Min(0.5f)] public float markExplosionRadius = 4f;
+    [Tooltip("Blast damage = marked enemy max HP x this (x global damage multiplier).")]
+    [Min(0f)] public float markExplosionHealthFraction = 0.6f;
+    [Tooltip("Blast damage never below this.")]
+    [Min(0f)] public float markExplosionMinDamage = 40f;
+    [Min(0f)] public float markExplosionKnockback = 6f;
+
+    [Header("Lucky Devil")]
+    [Tooltip("Rarity tier i weight x (1 + rarityLuck x i): 0.35 turns 57/28/10/5 into about 47/31/14/8.")]
+    [Min(0f)] public float rarityLuck = 0.35f;
 }

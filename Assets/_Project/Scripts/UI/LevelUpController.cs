@@ -348,6 +348,8 @@ public class LevelUpController : MonoBehaviour
         }
     }
 
+    private float RarityLuck => relics != null ? relics.RarityLuck : 0f;
+
     public static string RarityName(Rarity rarity) => rarity switch
     {
         Rarity.Common => "COMMON",
@@ -439,14 +441,14 @@ public class LevelUpController : MonoBehaviour
         shown[shownCount++] = new Offer
         {
             kind = OfferKind.NewWeapon,
-            rarity = upgradeSettings.RollRarity(),
+            rarity = upgradeSettings.RollRarity(RarityLuck),
             newWeapon = data,
         };
     }
 
     private bool TryAddUpgradeOffer()
     {
-        Rarity rarity = upgradeSettings.RollRarity();
+        Rarity rarity = upgradeSettings.RollRarity(RarityLuck);
         CollectUpgrades(rarity);
         // Rolled rarity has nothing to give (e.g. Pierce/Count only exist at Rare+): fall back to Common.
         if (candidates.Count == 0 && rarity != Rarity.Common)

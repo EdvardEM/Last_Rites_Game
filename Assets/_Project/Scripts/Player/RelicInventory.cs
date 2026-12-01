@@ -2,15 +2,20 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Relics held this run (no limit). Rolls the chest relic, applies passive effects:
+/// Relics held this run (no limit, but each relic once per run). Rolls the chest relic, applies passive effects:
 /// Grimoire of Forbidden Knowledge counts kills after pickup and sets PlayerWeapons.DamageMultiplier;
-/// Multicast Madness is applied per weapon by LevelUpController (player picks the weapon).
+/// Multicast Madness is applied per weapon by LevelUpController (player picks the weapon);
+/// Unlimited Potential -> PlayerExperience.XpMultiplier, Enhanced Weaponry -> PlayerWeapons.ExtraProjectiles,
+/// Boots of Swiftness -> PlayerMovement.SpeedMultiplier, Eye of the Abyss -> AbyssEye, Lucky Devil -> RarityLuck.
 /// </summary>
 public class RelicInventory : MonoBehaviour
 {
     [SerializeField] private RelicSettings settings;
     [SerializeField] private PlayerWeapons weapons;
     [SerializeField] private EnemySpawner spawner;
+    [SerializeField] private PlayerExperience experience;
+    [SerializeField] private PlayerMovement movement;
+    [SerializeField] private AbyssEye abyssEye;
 
     private readonly List<RelicData> owned = new();
     private RelicData grimoire;
@@ -24,6 +29,8 @@ public class RelicInventory : MonoBehaviour
     /// <summary>Current Grimoire damage bonus (0.1 = +10%). 0 without the relic.</summary>
     public float GrimoireBonus { get; private set; }
     public int GrimoireKills => grimoireKills;
+    /// <summary>Lucky Devil: extra weight on higher rarity tiers (UpgradeSettings.RollRarity).</summary>
+    public float RarityLuck { get; private set; }
 
     private void OnEnable()
     {
@@ -73,11 +80,32 @@ public class RelicInventory : MonoBehaviour
         if (relic == null)
             return;
         owned.Add(relic);
-        if (relic.kind == RelicKind.GrimoireOfForbiddenKnowledge && grimoire == null)
+        switch (relic.kind)
         {
-            grimoire = relic;
-            grimoireKills = 0;
-            UpdateGrimoire();
+            case RelicKind.GrimoireOfForbiddenKnowledge when grimoire == null:
+                grimoire = relic;
+                grimoireKills = 0;
+                UpdateGrimoire();
+                break;
+            case RelicKind.UnlimitedPotential:
+                if (experience != null)
+                    experience.XpMultiplier += relic.xpBonus;
+                break;
+            case RelicKind.EnhancedWeaponry:
+                if (weapons != null)
+                    weapons.ExtraProjectiles += relic.extraProjectiles;
+                break;
+            case RelicKind.BootsOfSwiftness:
+                if (movement != null)
+                    movement.SpeedMultiplier += relic.moveSpeedBonus;
+                break;
+            case RelicKind.EyeOfTheAbyss:
+                if (abyssEye != null)
+                    abyssEye.Activate(relic);
+                break;
+            case RelicKind.LuckyDevil:
+                RarityLuck += relic.rarityLuck;
+                break;
         }
         Changed?.Invoke();
     }

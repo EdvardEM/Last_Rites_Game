@@ -8,6 +8,9 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(CharacterController))]
 public class PlayerMovement : MonoBehaviour
 {
+    /// <summary>Relics (Boots of Swiftness): move speed x this.</summary>
+    public float SpeedMultiplier { get; set; } = 1f;
+
     [SerializeField] private PlayerData data;
 
     [Tooltip("Camera that defines 'screen up'. Falls back to Camera.main.")]
@@ -41,7 +44,7 @@ public class PlayerMovement : MonoBehaviour
         if (input.sqrMagnitude > 1f)
             input.Normalize();
 
-        Vector3 targetVelocity = ToWorldDirection(input) * data.moveSpeed;
+        Vector3 targetVelocity = ToWorldDirection(input) * data.moveSpeed * SpeedMultiplier;
         velocity = Vector3.MoveTowards(velocity, targetVelocity, data.acceleration * Time.deltaTime);
 
         if (controller.isGrounded && verticalSpeed < 0f)
