@@ -24,4 +24,8 @@ public class GameSounds : ScriptableObject
     public Sound bossSlain = new() { volume = 1f };
     [Tooltip("Every new wave.")]
     public Sound newWave = new() { volume = 0.9f };
+    [Tooltip("Every Blood Chalice attack (each volley of chaliceWeapon).")]
+    public Sound chaliceAttack = new() { volume = 0.6f, pitchSpread = 0.05f };
+    [Tooltip("Weapon whose volleys play chaliceAttack.")]
+    public WeaponData chaliceWeapon;
 }

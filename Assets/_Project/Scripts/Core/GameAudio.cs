@@ -2,8 +2,8 @@ using UnityEngine;
 
 /// <summary>
 /// Plays the game event sounds from <see cref="GameSounds"/> (2D, ignores time scale):
-/// game over on player death, scythe slash on every slot-0 shot, WeaponData.fireSound on every
-/// volley of the other weapons (e.g. Blood Chalice), boss slain on every Archfiend
+/// game over on player death, scythe slash on every slot-0 shot, chalice attack on every
+/// Blood Chalice volley, boss slain on every Archfiend
 /// kill, new wave on every wave start. Lives on the Player prefab; the spawner and boss director
 /// are scene objects and are looked up once at start if not assigned.
 /// </summary>
@@ -19,7 +19,7 @@ public class GameAudio : MonoBehaviour
 
     private AudioSource oneShots;   // game over, boss, wave
     private AudioSource slashSource; // own source: random pitch per slash
-    private AudioSource weaponSource; // other weapons' fire sounds (own pitch)
+    private AudioSource weaponSource; // chalice attacks (own pitch)
     private bool subscribed;
 
     private void Awake()
@@ -88,9 +88,9 @@ public class GameAudio : MonoBehaviour
             if (sounds != null)
                 Play(slashSource, sounds.scytheSlash);
         }
-        else if (weapon != null && weapon.Data != null)
+        else if (sounds != null && weapon != null && sounds.chaliceWeapon != null && weapon.Data == sounds.chaliceWeapon)
         {
-            Play(weaponSource, weapon.Data.fireSound);
+            Play(weaponSource, sounds.chaliceAttack);
         }
     }
 

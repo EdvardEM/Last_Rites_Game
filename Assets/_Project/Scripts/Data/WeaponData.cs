@@ -58,9 +58,6 @@ public class WeaponData : ScriptableObject
         knockback = 0f,
     };
 
-    [Tooltip("Played by GameAudio on every volley of this weapon (empty = silent). The scythe uses GameSounds.scytheSlash instead.")]
-    public GameSounds.Sound fireSound = new() { volume = 0.6f, pitchSpread = 0.05f };
-
     [Tooltip("Stats that level-up cards may improve for this weapon.")]
     public WeaponStat[] upgradableStats =
     {

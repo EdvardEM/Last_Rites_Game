@@ -4,8 +4,8 @@ Newest on top. Format: date — decision — source.
 
 ## 2026-12-01 — Chalice sound + heart / magnet rules (from user)
 
-- [DECIDED] User's `Audio/Blood_chalice.wav` plays on every Blood Chalice attack. Built as generic
-  `WeaponData.fireSound` (any weapon can get a clip; scythe keeps `GameSounds.scytheSlash`).
+- [DECIDED] User's `Audio/Blood_chalice.wav` plays on every Blood Chalice attack. Lives in `GameSounds`
+  (`chaliceAttack` + `chaliceWeapon`), like all other game sounds (user: put it in GameSounds).
 - [DECIDED] Heart cannot be picked up at full health. It stays on the floor until the player is hurt.
 - [DECIDED] Magnet also pulls every heart on the map (not only XP gems).
 - [PROPOSAL] Hearts pulled by a magnet stop where they are once health hits full (no wasted hearts).
