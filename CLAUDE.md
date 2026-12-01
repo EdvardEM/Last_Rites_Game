@@ -6,7 +6,7 @@ Working title: TBD. Solo/team size + deadline: TBD.
 ## Status (2026-12-01)
 
 M0-M4 done. M5 steps 1-5 (waves + scaling, Bloater, Caster, Archfiend + drops, Hellknight) + pickups + 4 weapon slots done. Next = debug keys -> MVP done.
-User tuned many SO values by hand (DecisionLog 2026-12-01). Two [OPEN] conflicts: Legendary weight 5 on level-ups, enemy damagePerMinute 0. Ask user. Read "Handoff" at top of `Planning/Roadmap.md` first: what exists, what is untested, how to test via MCP.
+User tuned many SO values by hand (DecisionLog 2026-12-01). Legendary 5% on level-up cards + damagePerMinute 0 confirmed by user (DecisionLog). Read "Handoff" at top of `Planning/Roadmap.md` first: what exists, what is untested, how to test via MCP.
 Git repo: branch `main`, Git LFS for binaries (`.gitattributes`), no remote. Unity Version Control disconnected; git only.
 
 ## Full docs
@@ -38,7 +38,8 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 - Boss kit: Nova ring, Ground Slam, Summon at 50%. Per appearance HP x1.5, dmg x1.25, cooldowns -10%. Spawns 50% while boss lives. Next boss 30 s after kill if mark passed.
 - **4th enemy type spawns only after first boss is killed.** Stronger than the other types.
 - Weapon pool (M4): Crossbow, Stained-Glass Shards, Censer Bomb, Candle Wisps, Blood Chalice. Bell cut.
-- Free slot -> level-up = **2 new-weapon cards + 1 upgrade**. Cards roll **Common/Rare/Epic** only; **Legendary = boss drop only**.
+- Free slot -> level-up = **2 new-weapon cards + 1 upgrade**. Cards roll Common/Rare/Epic/Legendary **57/28/10/5** (Legendary 5% per card, 2026-12-01). First boss still drops a guaranteed Legendary.
+- Enemy damage growth over time **off for now** (`damagePerMinute` 0, user 2026-12-01). HP + spawn rate still grow.
 - New weapon rarity multiplies base damage (x1 / x1.25 / x1.5; Legendary x2).
 - Waves + scaling per `Spawning_Scaling.md` 3, trickle base 1/s. Far enemies (> 30 m) recycle to spawn ring.
 - Caster fireballs: particles, glow, animated particle (user). Caster never backs off from player.
@@ -76,7 +77,8 @@ Mapping to game features: `Planning/RequirementsMapping.md`. Keep coverage when 
 - Editor gotchas: Enter Play Mode Options = domain reload OFF (statics survive play sessions; reset them). MCP `Unity_RunCommand` exits play mode BEFORE running any command containing `isPlaying = false` -> never mix state reads + exit in one command.
 - UI: legacy uGUI `Text` (no TMP yet). `GameManager` owns run timer + game over (timeScale 0) + restart. `RunHud` = timer, kills, wave banner.
 - Enemy subtypes: subclass `Enemy` (virtual Awake/Update/Die/`GetDestination`/`ContactDamage`, `OnSpawned`). `HellknightEnemy` = telegraph, `agent.Move` dash, fire stomp. Boss-gated types: `EnemyData.requiresBossKill`, unlocked by `EnemySpawner.UnlockBossGatedTypes()` (BossDirector, first kill); curve x = minutes since kill. `BloaterEnemy` = fuse + blast + chain. `CasterEnemy` = walk in to 10 m then hold (never retreats), LOS, telegraph, fireball. Explosion visuals: `ExplosionPool.Instance.Play` (48 pooled, skips when busy). Enemy fireballs: `EnemyProjectilePool.Instance.Fire` (64 pooled, no collider, flat distance hit).
-- Post-processing ON (main camera). Scene `PostVolume` = Bloom only, threshold 1: only HDR colours glow. Fireball = particles with procedural flipbook `VFX/Textures/T_FireFlipbook.png`.
+- Post-processing ON (main camera). Look = Kill Knight inspired (user 2026-12-01): grey world, red accents, red only in darkest tones, slight dark vignette. Profile `VFX/PostVolume.asset`: Bloom (threshold 1, only HDR glows), ACES, Color Adjustments, Shadows/Midtones/Highlights, Color Curves (hue-vs-sat keeps reds), Vignette 0.35, Film Grain. URP grading mode HDR. Adding a volume component by script: `profile.Add<T>()` then `AssetDatabase.AddObjectToAsset` or it is lost on reload.
+- Floor: `M_StoneFloor` (rugged grey slabs, normal map) from menu Tools/Survivors/Bake Stone Floor (`Scripts/Editor/StoneFloorGenerator.cs`). `PlatformSides` mesh drops into near-black void (camera solid colour). Fireball = particles with procedural flipbook `VFX/Textures/T_FireFlipbook.png`.
 - Boss: `BossDirector` (scene) schedules `ArchfiendEnemy` via `EnemySpawner.SpawnSpecial` (`specialTypes` = pooled, never random). Events `BossWarning/BossSpawned/BossDefeated`, `FirstBossKilled`. Rewards: `LevelUpController.ShowBossReward(n)`. HUD: `BossHealthBar`, `RunHud.ShowBanner`.
 - MCP test hooks: `GameManager.DebugSetElapsed(s)`, `EnemySpawner.DebugStartWave()`, `BossDirector.DebugSpawnNow()`. `System.Reflection` is blocked in `Unity_RunCommand`.
 - Debug keys: F1 stats overlay, F2 camera projection, F3 +50 enemies.

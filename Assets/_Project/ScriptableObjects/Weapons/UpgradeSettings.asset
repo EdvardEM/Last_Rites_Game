@@ -22,7 +22,7 @@ MonoBehaviour:
   rarityTiers:
   - rarity: 0
     color: {r: 0.62, g: 0.62, b: 0.62, a: 1}
-    weight: 60
+    weight: 57
     weaponDamageMultiplier: 1
   - rarity: 1
     color: {r: 0.3, g: 0.55, b: 1, a: 1}

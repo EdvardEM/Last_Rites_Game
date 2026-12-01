@@ -5,13 +5,20 @@ MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
 ## Handoff — status 2026-12-01 (end of session)
 
-**Latest (2026-12-01, Hellknight session):** M5 step 5 Hellknight done + MCP-tested (see `Enemies.md` 4.5).
+**Latest (2026-12-01, look pass):** Kill Knight inspired post stack + grey rugged stone platform (DecisionLog "Visual direction").
+Post profile `VFX/PostVolume.asset`: Bloom (old), ACES tonemapping, Color Adjustments (exposure 0.35, contrast 28, filter slight warm),
+Shadows/Midtones/Highlights (red shadows, end 0.15), Color Curves (hue-vs-sat keeps reds; orange -> red), Vignette 0.35 black, Film Grain Thin1 0.15.
+Split Toning kept in profile but inactive. URP asset grading mode = HDR. Floor = `M_StoneFloor` (textures baked by menu
+Tools/Survivors/Bake Stone Floor, `Scripts/Editor/StoneFloorGenerator.cs`), `PlatformSides` mesh into a black void. Flat ambient, cool key light.
+Not eyeballed: in-game UI with the grade (uGUI overlay is not in captures), pillars still plain grey. Legendary 5% per level-up card + damagePerMinute 0 confirmed.
+
+**Earlier (2026-12-01, Hellknight session):** M5 step 5 Hellknight done + MCP-tested (see `Enemies.md` 4.5).
 `EnemyData.requiresBossKill`, `EnemySpawner.UnlockBossGatedTypes()` / `BossKillMinute`, `Enemy.ContactDamage` now virtual,
 `ArchfiendEnemy.summonLate`. Dash length + stomp numbers = [PROPOSAL]. Next = debug keys -> MVP done.
 MCP test tip: player has no god mode and dies while idle between commands. Call `EnemySpawner.StopSpawning()` right after
 a restart, and run timed checks with a small probe MonoBehaviour that writes to `PlayerPrefs` (Debug.Log from it does not reach the MCP console reader).
 
-**Read first (2026-12-01 close):**
+**Read first (2026-12-01 close, partly outdated: see Latest above):**
 - All work committed except `ProjectSettings/VersionControlSettings.asset` (switched to Unity VC mode, likely accidental; ask user).
 - User's Inspector tuning committed (DecisionLog 2026-12-01). Two values conflict with decisions and are [OPEN]:
   Legendary weight 5 on level-up cards, and enemy `damagePerMinute` 0. Ask before "fixing" them.
@@ -90,6 +97,7 @@ Git repo on `main` (see CLAUDE.md "GIT"). No remote.
 - Debug keys (incl. skip to 4:50, spawn boss N). Hooks exist, keys not bound.
 
 ## M6 — Cathedral + lighting
+- [x] Look pass (2026-12-01): grey rugged stone platform (procedural baked textures), void edges, Kill Knight inspired post stack + vignette.
 - ProBuilder cathedral: nave, aisles, pillars, pews, altar.
 - Materials, moonlight + candles, baked GI, re-bake NavMesh.
 - Particles: candle flames, dust motes.

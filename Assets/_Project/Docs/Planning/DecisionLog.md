@@ -2,6 +2,23 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-01 — Visual direction: Kill Knight inspired (from user)
+
+- Look **inspired by KILL KNIGHT** (PlaySide, Unity URP): grey/black world, red as accent, heavy contrast. Inspiration only, no copied assets.
+- **Grey rugged platform** floor. **Slight dark vignette**. **Red post-processing**.
+- [PROPOSAL, built] How "red" is done: red goes into the darkest tones only (Shadows/Midtones/Highlights, shadows end 0.15),
+  hue-vs-sat curve keeps reds saturated and greys out other hues, orange shifted toward blood red.
+  A full red wash (split toning / strong filter) was tried and dropped: floor stopped reading grey.
+- [PROPOSAL, built] Playfield = stone platform with sides dropping into a near-black void (camera solid colour). Cathedral (M6) still planned on top.
+- [PROPOSAL, built] Light film grain (lo-fi). No dithering: Kill Knight devs found it noisy in 3D.
+
+## 2026-12-01 — Legendary on level-up + damage scaling off (from user)
+
+- **Legendary cards may roll on level-up: 5% chance per card.** Replaces "Legendary = boss drop only".
+  Weights Common 60 -> **57**, Rare 28, Epic 10, Legendary 5 (sum 100, so Legendary = exactly 5%). Boss drops unchanged.
+- **`damagePerMinute` 0 is intentional for now**: enemy damage does not grow with time. Spawn rate + HP still grow.
+  Brief rule "longer survival -> more damage" paused, not dropped. Boss per-appearance x1.25 still applies.
+
 ## 2026-12-01 — User Inspector tuning (committed at session close, user: "save any progress")
 
 User changed these SO values by hand in the editor. Committed as-is. Treat as the user's current tuning.
@@ -10,10 +27,8 @@ User changed these SO values by hand in the editor. Committed as-is. Treat as th
 - Crossbow cooldown 0.9 -> **0.3**. Shards damage 5 -> **8**, cooldown 1.3 -> **1.0**. Wisps damage 7 -> **10**, speed 9 -> **14**, count 2 -> **4**.
   Censer damage 16 -> **20**. Chalice speed 4 -> **6**, cooldown 3 -> **2**, size 1.6 -> **2**.
 - Pickups: magnet 1% -> **0.8%**, heart 2% -> **0.8%**, max on floor per kind 12 -> **3**.
-- [OPEN] `UpgradeSettings` Legendary weight 0 -> **5**: Legendary can now roll on level-up cards (~5%).
-  Conflicts with decision "Legendary = boss drop only". Ask user: keep or revert?
-- [OPEN] `DifficultySettings.damagePerMinute` 0.15 -> **0**: enemy damage no longer grows with time.
-  Conflicts with brief "longer survival -> enemies deal more damage". Ask user: keep (e.g. testing) or revert?
+- `UpgradeSettings` Legendary weight 0 -> **5**. Resolved: keep, 5% per card (see entry above).
+- `DifficultySettings.damagePerMinute` 0.15 -> **0**. Resolved: intentional for now (see entry above).
 - Not committed: `ProjectSettings/VersionControlSettings.asset` changed to "Unity Version Control" mode (CLAUDE.md says git only). Likely accidental. Ask user before committing or reverting.
 
 ## 2026-12-01 — Pickups + 4 weapon slots (from user)

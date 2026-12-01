@@ -37,7 +37,7 @@ public class UpgradeSettings : ScriptableObject
     {
         public Rarity rarity;
         public Color color;
-        [Tooltip("Relative chance on level-up cards. 0 = never rolled on level-up (Legendary = boss drop only).")]
+        [Tooltip("Relative chance on level-up cards (weights sum 100 = percent). 0 = never rolled on level-up.")]
         [Min(0f)] public float weight;
         [Tooltip("Multiplies a new weapon's base damage at this rarity.")]
         [Min(0f)] public float weaponDamageMultiplier;
