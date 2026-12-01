@@ -2,6 +2,13 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-01 — Soundtrack + reward-screen low-pass (from user)
+
+- [DECIDED] `Audio/Soundtrack.flac` loops from game start (`GameSounds.soundtrack`).
+- [DECIDED] While the level-up reward screen is open, the music gets a 500 Hz low-pass. Back to normal on resume.
+- [PROPOSAL] Filter sweeps in / out over 0.15 s (not a hard cut). Music restarts from the top on run restart
+  (scene reload). Clip imported as Vorbis, compressed in memory (gapless 32 s loop).
+
 ## 2026-12-01 — Chalice sound + heart / magnet rules (from user)
 
 - [DECIDED] User's `Audio/Blood_chalice.wav` plays on every Blood Chalice attack. Lives in `GameSounds`

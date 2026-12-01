@@ -4,7 +4,9 @@ using UnityEngine;
 /// Plays the game event sounds from <see cref="GameSounds"/> (2D, ignores time scale):
 /// game over on player death, scythe slash on every slot-0 shot, chalice attack on every
 /// Blood Chalice volley, boss slain on every Archfiend
-/// kill, new wave on every wave start. Lives on the Player prefab; the spawner and boss director
+/// kill, new wave on every wave start. Also loops the soundtrack from game start and sweeps a
+/// low-pass filter onto it while the level-up reward screen is open (unscaled time: that screen
+/// pauses the game). Lives on the Player prefab; the spawner and boss director
 /// are scene objects and are looked up once at start if not assigned.
 /// </summary>
 public class GameAudio : MonoBehaviour
@@ -16,17 +18,30 @@ public class GameAudio : MonoBehaviour
     [SerializeField] private EnemySpawner spawner;
     [Tooltip("Optional. Found in the scene at start when empty.")]
     [SerializeField] private BossDirector bossDirector;
+    [Tooltip("Optional. Found in the scene at start when empty. Open = music low-passed.")]
+    [SerializeField] private LevelUpController levelUp;
 
     private AudioSource oneShots;   // game over, boss, wave
     private AudioSource slashSource; // own source: random pitch per slash
     private AudioSource weaponSource; // chalice attacks (own pitch)
     private bool subscribed;
 
+    private const float OpenCutoff = 22000f; // Hz: filter fully open = no audible change
+    private AudioSource musicSource;
+    private AudioLowPassFilter musicLowPass;
+    private float cutoff = OpenCutoff;
+
     private void Awake()
     {
         oneShots = CreateSource("Sfx");
         slashSource = CreateSource("SlashSfx");
         weaponSource = CreateSource("WeaponSfx");
+        musicSource = CreateSource("Music");
+        musicSource.loop = true;
+        musicSource.priority = 0; // never culled by many SFX
+        musicLowPass = musicSource.gameObject.AddComponent<AudioLowPassFilter>();
+        musicLowPass.cutoffFrequency = OpenCutoff;
+        musicLowPass.enabled = false;
     }
 
     private AudioSource CreateSource(string sourceName)
@@ -46,7 +61,48 @@ public class GameAudio : MonoBehaviour
             spawner = FindAnyObjectByType<EnemySpawner>();
         if (bossDirector == null)
             bossDirector = FindAnyObjectByType<BossDirector>();
+        if (levelUp == null)
+            levelUp = FindAnyObjectByType<LevelUpController>(FindObjectsInactive.Include);
         Subscribe(true);
+        StartMusic();
+    }
+
+    private void StartMusic()
+    {
+        if (sounds == null || sounds.soundtrack.clip == null || musicSource.isPlaying)
+            return;
+        musicSource.clip = sounds.soundtrack.clip;
+        musicSource.volume = sounds.soundtrack.volume;
+        musicSource.pitch = 1f;
+        musicSource.Play();
+    }
+
+    private void Update()
+    {
+        if (sounds == null || musicLowPass == null)
+            return;
+        float target = levelUp != null && levelUp.IsOpen
+            ? Mathf.Clamp(sounds.rewardLowPassCutoff, 10f, OpenCutoff)
+            : OpenCutoff;
+        if (cutoff == target)
+            return;
+        if (sounds.lowPassSweepTime <= 0f)
+        {
+            cutoff = target;
+        }
+        else
+        {
+            // Sweep in log space (octaves) so the change sounds even. Unscaled: reward screen pauses time.
+            float from = Mathf.Log(cutoff, 2f), to = Mathf.Log(target, 2f);
+            float reward = Mathf.Clamp(sounds.rewardLowPassCutoff, 10f, OpenCutoff);
+            float span = Mathf.Max(1f, Mathf.Log(OpenCutoff, 2f) - Mathf.Log(reward, 2f)); // octaves
+            float octavesPerSecond = span / sounds.lowPassSweepTime;
+            cutoff = Mathf.Pow(2f, Mathf.MoveTowards(from, to, octavesPerSecond * Time.unscaledDeltaTime));
+            if (Mathf.Abs(cutoff - target) < 1f)
+                cutoff = target;
+        }
+        musicLowPass.cutoffFrequency = cutoff;
+        musicLowPass.enabled = cutoff < OpenCutoff; // bypass when open: music sounds untouched
     }
 
     private void OnEnable()

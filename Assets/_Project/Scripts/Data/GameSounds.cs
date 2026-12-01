@@ -28,4 +28,12 @@ public class GameSounds : ScriptableObject
     public Sound chaliceAttack = new() { volume = 0.6f, pitchSpread = 0.05f };
     [Tooltip("Weapon whose volleys play chaliceAttack.")]
     public WeaponData chaliceWeapon;
+
+    [Header("Music")]
+    [Tooltip("Loops from game start (pitch spread unused).")]
+    public Sound soundtrack = new() { volume = 0.5f };
+    [Tooltip("Low-pass cutoff (Hz) on the music while the level-up reward screen is open.")]
+    public float rewardLowPassCutoff = 500f;
+    [Tooltip("Seconds the filter takes to sweep in / out (0 = instant).")]
+    public float lowPassSweepTime = 0.15f;
 }
