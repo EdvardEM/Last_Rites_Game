@@ -5,7 +5,16 @@ MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
 ## Handoff — status 2026-12-01 (end of session)
 
-**Latest (2026-12-01, reaper player):** `Player.prefab` capsule + FacingMarker replaced by `Model` = nested `Art/Characters/Reaper/ReaperModel.prefab`
+**Latest (2026-12-01, scythe swing + blood slash):** `PlayerWeapons.WeaponFired(slot, weapon)` event; slot 0 plays "Swing" on the
+additive "Attack" layer of `Reaper.controller` (`PlayerModelAnimator`, `SwingSpeed` = max(1, 0.4 / cooldown)). Slash prefab `ScytheSlash`:
+material `M_BloodSlash` (shader `Shaders/BloodSlash.shader`) + `BloodSlashTrail` (droplets per metre from random crescent points,
+`CrescentMesh.SamplePoint`). Shared emitter `Prefabs/VFX/BloodTrail.prefab` (`BloodTrailEmitter`, spawned once at load by the projectile
+pool prewarm): world-space droplets, gravity, Planes collision at y 0.02 -> splat sub-emitter. Menu Tools/Survivors/Build Blood FX.
+`ReaperModelGenerator` now updates the prefab + controller in place (delete + recreate left a stale null controller override in Player.prefab).
+MCP-tested: swing starts with the shot and returns to Empty, ~44 droplets in flight, splats on the floor. Not tested: swing at high fire
+rate, perf with many upgraded slashes (projectile count up to 12), hand-played look.
+
+**Reaper player (2026-12-01):** `Player.prefab` capsule + FacingMarker replaced by `Model` = nested `Art/Characters/Reaper/ReaperModel.prefab`
 (menu Tools/Survivors/Build Reaper, `Scripts/Editor/ReaperModelGenerator.cs` + shared `LowPolyMesh.cs`). Rig: Hips, Hips/Head, Hips/ArmL, Hips/ArmR(/Scythe),
 FootL, FootR, ~950 tris, 7 renderers (all in `PlayerHitFlash.renderers`). `Reaper.controller`: blend tree "Locomotion" on `Speed` (0 Idle 2 s, 1 Walk 0.5 s).
 `PlayerModelAnimator` sets Speed = |velocity| / PlayerData.moveSpeed (damped 0.08 s), freezes on death. MCP-tested: idle plays, forced Speed 1 ->

@@ -8,7 +8,8 @@ using UnityEngine;
 /// textures, exaggerated proportions): tattered black robe + mantle + crimson cord, big drooping hood
 /// with a pitch-black face and faint ember eyes, bony hands, oversized scythe in the right hand.
 /// Output in Assets/_Project/Art/Characters/Reaper: part meshes, textures, materials, Idle + Walk
-/// clips, an Animator Controller (1D blend on "Speed") and ReaperModel.prefab.
+/// + Swing clips, an Animator Controller (1D blend on "Speed" + additive "Attack" layer with the
+/// swing) and ReaperModel.prefab (updated in place on rebuild).
 /// Rig (paths used by the clips): Hips, Hips/Head, Hips/ArmL, Hips/ArmR, Hips/ArmR/Scythe, FootL, FootR.
 /// Menu: Tools/Survivors/Build Reaper.
 /// </summary>
@@ -54,25 +55,39 @@ public static class ReaperModelGenerator
 
         var idle = SaveClip("Reaper_Idle", 2f, IdlePose);
         var walk = SaveClip("Reaper_Walk", 0.5f, WalkPose);
-        var controller = BuildController(idle, walk);
+        var swing = SaveSwingClip();
+        var controller = BuildController(idle, walk, swing);
 
-        // Prefab.
-        var root = new GameObject("ReaperModel");
-        var animator = root.AddComponent<Animator>();
-        animator.runtimeAnimatorController = controller;
-        animator.applyRootMotion = false;
-        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        // Prefab: update in place when it exists, so objects keep their file IDs and the
+        // references from Player.prefab (animator, hit-flash renderers) stay valid.
+        bool exists = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) != null;
+        var root = exists ? PrefabUtility.LoadPrefabContents(PrefabPath) : new GameObject("ReaperModel");
+        try
+        {
+            var animator = root.GetComponent<Animator>();
+            if (animator == null)
+                animator = root.AddComponent<Animator>();
+            animator.runtimeAnimatorController = controller;
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 
-        var hips = Part("Hips", root.transform, HipsPos, HipsRot, robe, cloth, trim);
-        Part("Head", hips, HeadPos, Vector3.zero, hood, cloth, voidMat, eyes);
-        Part("ArmL", hips, ArmLPos, ArmLRot, armL, cloth, bone);
-        var armRT = Part("ArmR", hips, ArmRPos, ArmRRot, armR, cloth, bone);
-        Part("Scythe", armRT, ScythePos, ScytheRot, scythe, wood, metal, trim);
-        Part("FootL", root.transform, FootLPos, Vector3.zero, foot, cloth);
-        Part("FootR", root.transform, FootRPos, Vector3.zero, foot, cloth);
+            var hips = Part("Hips", root.transform, HipsPos, HipsRot, robe, cloth, trim);
+            Part("Head", hips, HeadPos, Vector3.zero, hood, cloth, voidMat, eyes);
+            Part("ArmL", hips, ArmLPos, ArmLRot, armL, cloth, bone);
+            var armRT = Part("ArmR", hips, ArmRPos, ArmRRot, armR, cloth, bone);
+            Part("Scythe", armRT, ScythePos, ScytheRot, scythe, wood, metal, trim);
+            Part("FootL", root.transform, FootLPos, Vector3.zero, foot, cloth);
+            Part("FootR", root.transform, FootRPos, Vector3.zero, foot, cloth);
 
-        PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
-        Object.DestroyImmediate(root);
+            PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+        }
+        finally
+        {
+            if (exists)
+                PrefabUtility.UnloadPrefabContents(root);
+            else
+                Object.DestroyImmediate(root);
+        }
         AssetDatabase.SaveAssets();
         Debug.Log("Reaper built: " + PrefabPath);
     }
@@ -304,6 +319,55 @@ public static class ReaperModelGenerator
         p.FootRPos += new Vector3(0f, 0.09f * Mathf.Max(0f, -c), -0.24f * s);
     }
 
+    /// <summary>
+    /// Scythe swing, 0.4 s: wind-up (twist right, blade back), sweep across the front, recover.
+    /// Keys are absolute; first and last key = rest pose, so the additive delta starts and ends at 0.
+    /// </summary>
+    private static AnimationClip SaveSwingClip()
+    {
+        const string name = "Reaper_Swing";
+        string path = $"{Folder}/{name}.anim";
+        var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+        if (clip == null)
+        {
+            clip = new AnimationClip { name = name };
+            AssetDatabase.CreateAsset(clip, path);
+        }
+        clip.ClearCurves();
+        clip.frameRate = 30f;
+
+        float[] t = { 0f, 0.09f, 0.19f, 0.26f, 0.4f };
+        void Rot(string bindingPath, params Vector3[] v)
+        {
+            for (int axis = 0; axis < 3; axis++)
+            {
+                var keys = new Keyframe[t.Length];
+                for (int i = 0; i < t.Length; i++)
+                    keys[i] = new Keyframe(t[i], v[i][axis]);
+                var curve = new AnimationCurve(keys);
+                for (int i = 0; i < curve.length; i++)
+                {
+                    AnimationUtility.SetKeyLeftTangentMode(curve, i, AnimationUtility.TangentMode.ClampedAuto);
+                    AnimationUtility.SetKeyRightTangentMode(curve, i, AnimationUtility.TangentMode.ClampedAuto);
+                }
+                string prop = "localEulerAnglesRaw." + "xyz"[axis];
+                AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(bindingPath, typeof(Transform), prop), curve);
+            }
+        }
+        Vector3 hr = HipsRot, al = ArmLRot, ar = ArmRRot, sc = ScytheRot;
+        Rot("Hips", hr, hr + new Vector3(0f, 28f, 0f), hr + new Vector3(4f, -38f, 0f), hr + new Vector3(3f, -32f, 0f), hr);
+        Rot("Hips/Head", Vector3.zero, new Vector3(0f, 10f, 0f), new Vector3(0f, -14f, 0f), new Vector3(0f, -12f, 0f), Vector3.zero);
+        Rot("Hips/ArmL", al, al + new Vector3(10f, 0f, -15f), al + new Vector3(-15f, 0f, 5f), al + new Vector3(-12f, 0f, 4f), al);
+        Rot("Hips/ArmR", ar, ar + new Vector3(25f, 10f, 40f), ar + new Vector3(-45f, -20f, -45f), ar + new Vector3(-40f, -15f, -40f), ar);
+        Rot("Hips/ArmR/Scythe", sc, sc + new Vector3(35f, 0f, 0f), sc + new Vector3(45f, 60f, 0f), sc + new Vector3(40f, 55f, 0f), sc);
+
+        var settings = AnimationUtility.GetAnimationClipSettings(clip);
+        settings.loopTime = false;
+        AnimationUtility.SetAnimationClipSettings(clip, settings);
+        EditorUtility.SetDirty(clip);
+        return clip;
+    }
+
     private static AnimationClip SaveClip(string name, float length, PoseFn fn)
     {
         string path = $"{Folder}/{name}.anim";
@@ -366,11 +430,23 @@ public static class ReaperModelGenerator
         return clip;
     }
 
-    private static AnimatorController BuildController(AnimationClip idle, AnimationClip walk)
+    private static AnimatorController BuildController(AnimationClip idle, AnimationClip walk, AnimationClip swing)
     {
-        if (AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath) != null)
-            AssetDatabase.DeleteAsset(ControllerPath);
-        var controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
+        // Rebuild in place (never delete + recreate): prefabs keep a live reference to the same asset.
+        var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+        if (controller == null)
+        {
+            controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
+        }
+        else
+        {
+            foreach (var sub in AssetDatabase.LoadAllAssetsAtPath(ControllerPath))
+                if (sub != null && sub != controller)
+                    Object.DestroyImmediate(sub, true);
+            controller.layers = new AnimatorControllerLayer[0];
+            controller.parameters = new AnimatorControllerParameter[0];
+            controller.AddLayer("Base Layer");
+        }
         controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
         controller.CreateBlendTreeInController("Locomotion", out BlendTree tree, 0);
         tree.blendType = BlendTreeType.Simple1D;
@@ -378,6 +454,25 @@ public static class ReaperModelGenerator
         tree.useAutomaticThresholds = false;
         tree.AddChild(idle, 0f);
         tree.AddChild(walk, 1f);
+
+        // Additive attack layer: the swing adds on top of idle / walk (no hitch in the walk bob).
+        controller.AddParameter(new AnimatorControllerParameter { name = "SwingSpeed", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+        controller.AddLayer("Attack");
+        var layers = controller.layers;
+        layers[1].blendingMode = AnimatorLayerBlendingMode.Additive;
+        layers[1].defaultWeight = 1f;
+        controller.layers = layers;
+        var sm = controller.layers[1].stateMachine;
+        var empty = sm.AddState("Empty");
+        sm.defaultState = empty;
+        var swingState = sm.AddState("Swing");
+        swingState.motion = swing;
+        swingState.speedParameter = "SwingSpeed";
+        swingState.speedParameterActive = true;
+        var back = swingState.AddTransition(empty);
+        back.hasExitTime = true;
+        back.exitTime = 1f;
+        back.duration = 0f;
         EditorUtility.SetDirty(controller);
         return controller;
     }
@@ -412,7 +507,8 @@ public static class ReaperModelGenerator
 
     private static Transform Part(string name, Transform parent, Vector3 pos, Vector3 rot, Mesh mesh, params Material[] mats)
     {
-        var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+        var existing = parent.Find(name);
+        var go = existing != null ? existing.gameObject : new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
         go.transform.SetParent(parent, false);
         go.transform.localPosition = pos;
         go.transform.localEulerAngles = rot;

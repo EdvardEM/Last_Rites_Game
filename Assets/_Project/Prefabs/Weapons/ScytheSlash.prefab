@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4053111987785498788}
   - component: {fileID: 5610315672734114642}
+  - component: {fileID: 1140890771426710022}
   m_Layer: 10
   m_Name: ScytheSlash
   m_TagString: Untagged
@@ -46,6 +47,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Projectile
   baseHitRadius: 0.6
+--- !u!114 &1140890771426710022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5768817498346763356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc4ec8770be144942acf7c5533fe36c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BloodSlashTrail
+  emitterPrefab: {fileID: 5313506066473199822, guid: c140c3f7195e9c34bb65a628d07b11ea, type: 3}
+  dropsPerMeter: 7
+  launchBurst: 10
+  sizeRange: {x: 0.03, y: 0.075}
+  lifetimeRange: {x: 0.55, y: 0.95}
+  inheritVelocity: 0.18
+  spray: 1.3
+  upSpeed: {x: 0.3, y: 2.2}
+  darkBlood: {r: 0.3, g: 0, b: 0.02, a: 1}
+  brightBlood: {r: 0.6, g: 0.02, b: 0.04, a: 1}
 --- !u!1 &7726855185081413689
 GameObject:
   m_ObjectHideFlags: 0
@@ -113,7 +136,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: f7ed6bfdcd6e4ec4586148116dfadd1b, type: 2}
+  - {fileID: 2100000, guid: caaa6f937d1e58c4bb6eef897ace6ec9, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

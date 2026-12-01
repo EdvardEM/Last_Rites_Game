@@ -2,6 +2,15 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-01 — Scythe swing + blood slash (from user)
+
+- Reaper **swings the scythe** when it fires.
+- Scythe slash: **more detailed**, look **like the health bar shader**, **crimson**, with **blood-like particles trailing** the slash.
+- [PROPOSAL, built] Swing = additive Animator layer (plays on top of walk), 0.4 s, sped up when the cooldown is shorter.
+  Slash = flowing blood crescent shader (swirl, tube shading, highlight streak, glowing cutting edge, torn trailing edge).
+  Droplets fall with gravity and leave short-lived splats on the floor (~2 s).
+- User Inspector tuning seen the same day (not committed by Claude): `PlayerData` acceleration 40 -> 500, turnSpeed 720 -> 5000.
+
 ## 2026-12-01 — Player model: the Reaper (from user)
 
 - Player = **reaper**: long black robes, **scythe in hand**, **hood** with the face **very dark, in shadow** (mysterious).

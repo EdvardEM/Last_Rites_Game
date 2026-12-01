@@ -19,6 +19,19 @@ public class CrescentMesh : MonoBehaviour
         GetComponent<MeshFilter>().sharedMesh = GetMesh();
     }
 
+    /// <summary>
+    /// Local point on the crescent. <paramref name="t"/> 0..1 = tip to tip, <paramref name="across"/>
+    /// 0 = inner (trailing) edge, 1 = outer (leading) edge. Matches the mesh UVs.
+    /// </summary>
+    public static Vector3 SamplePoint(float t, float across)
+    {
+        float centerShift = (OuterRadius + InnerRadius) * 0.5f;
+        float angle = Mathf.Deg2Rad * Mathf.Lerp(-ArcDegrees * 0.5f, ArcDegrees * 0.5f, t);
+        float inner = Mathf.Lerp(OuterRadius, InnerRadius, Mathf.Sin(t * Mathf.PI));
+        var dir = new Vector3(Mathf.Sin(angle), 0f, Mathf.Cos(angle));
+        return dir * Mathf.Lerp(inner, OuterRadius, across) - Vector3.forward * centerShift;
+    }
+
     public static Mesh GetMesh()
     {
         if (shared != null)

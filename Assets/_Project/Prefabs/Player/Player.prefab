@@ -329,8 +329,11 @@ MonoBehaviour:
   animator: {fileID: 4811414783377108037}
   movement: {fileID: 2977723129544312814}
   health: {fileID: 1103184334952673134}
+  weapons: {fileID: 2139054134757968289}
   data: {fileID: 11400000, guid: 90e5431817891074a823aac06c075be3, type: 2}
   speedDamp: 0.08
+  swingLength: 0.4
+  minSwingSpeed: 1
 --- !u!1001 &3626914945213052721
 PrefabInstance:
   m_ObjectHideFlags: 0

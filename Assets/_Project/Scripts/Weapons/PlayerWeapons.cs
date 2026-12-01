@@ -30,6 +30,8 @@ public class PlayerWeapons : MonoBehaviour
 
     /// <summary>Raised after a weapon is added, replaced or upgraded (HUD refresh).</summary>
     public event Action WeaponsChanged;
+    /// <summary>Raised when a weapon fires. Args = slot (0 = Scythe), weapon. Drives the swing animation.</summary>
+    public event Action<int, WeaponInstance> WeaponFired;
 
     private void Awake()
     {
@@ -98,13 +100,15 @@ public class PlayerWeapons : MonoBehaviour
         if (dt <= 0f)
             return;
 
-        foreach (WeaponInstance weapon in weapons)
+        for (int slot = 0; slot < weapons.Count; slot++)
         {
+            WeaponInstance weapon = weapons[slot];
             weapon.CooldownTimer -= dt;
             if (weapon.CooldownTimer > 0f)
                 continue;
             weapon.CooldownTimer += weapon.Stats.cooldown;
             Fire(weapon);
+            WeaponFired?.Invoke(slot, weapon);
         }
     }
 
