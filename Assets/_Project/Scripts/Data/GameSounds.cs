@@ -24,10 +24,18 @@ public class GameSounds : ScriptableObject
     public Sound bossSlain = new() { volume = 1f };
     [Tooltip("Every new wave.")]
     public Sound newWave = new() { volume = 0.9f };
-    [Tooltip("Every Blood Chalice attack (each volley of chaliceWeapon).")]
-    public Sound chaliceAttack = new() { volume = 0.6f, pitchSpread = 0.05f };
-    [Tooltip("Weapon whose volleys play chaliceAttack.")]
-    public WeaponData chaliceWeapon;
+    [Serializable]
+    public struct WeaponSound
+    {
+        public WeaponData weapon;
+        public Sound sound;
+        [Tooltip("Volleys closer together than this (s) play no extra sound (0 = every volley).")]
+        public float minInterval;
+    }
+
+    [Header("Weapon attacks")]
+    [Tooltip("Played on every volley of the matching weapon (scythe uses scytheSlash).")]
+    public WeaponSound[] weaponSounds = Array.Empty<WeaponSound>();
 
     [Header("XP pickup")]
     [Tooltip("Every XP gem picked up.")]

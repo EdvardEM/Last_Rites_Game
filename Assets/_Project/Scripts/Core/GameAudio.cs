@@ -2,8 +2,8 @@ using UnityEngine;
 
 /// <summary>
 /// Plays the game event sounds from <see cref="GameSounds"/> (2D, ignores time scale):
-/// game over on player death, scythe slash on every slot-0 shot, chalice attack on every
-/// Blood Chalice volley, boss slain on every Archfiend
+/// game over on player death, scythe slash on every slot-0 shot, GameSounds.weaponSounds on every
+/// volley of the listed weapons (Blood Chalice, Crossbow, Candle Wisps), boss slain on every Archfiend
 /// kill, new wave on every wave start, XP pickup on every gem (pitch rises during a quick streak,
 /// like Vampire Survivors; rate-limited for magnet floods). Also loops the soundtrack from game start and sweeps a
 /// low-pass filter onto it while the level-up reward screen is open (unscaled time: that screen
@@ -26,7 +26,8 @@ public class GameAudio : MonoBehaviour
 
     private AudioSource oneShots;   // game over, boss, wave
     private AudioSource slashSource; // own source: random pitch per slash
-    private AudioSource weaponSource; // chalice attacks (own pitch)
+    private AudioSource[] weaponSources = new AudioSource[0]; // one per weaponSounds entry (own pitch)
+    private float[] lastWeaponSound = new float[0];
     private bool subscribed;
 
     private const int XpVoices = 6;            // round-robin sources: no pitch bend on ringing gems
@@ -45,7 +46,6 @@ public class GameAudio : MonoBehaviour
     {
         oneShots = CreateSource("Sfx");
         slashSource = CreateSource("SlashSfx");
-        weaponSource = CreateSource("WeaponSfx");
         for (int i = 0; i < XpVoices; i++)
             xpSources[i] = CreateSource("XpSfx" + i);
         if (experience == null)
@@ -160,9 +160,21 @@ public class GameAudio : MonoBehaviour
             if (sounds != null)
                 Play(slashSource, sounds.scytheSlash);
         }
-        else if (sounds != null && weapon != null && sounds.chaliceWeapon != null && weapon.Data == sounds.chaliceWeapon)
+        else if (sounds != null && weapon != null && weapon.Data != null)
         {
-            Play(weaponSource, sounds.chaliceAttack);
+            GameSounds.WeaponSound[] list = sounds.weaponSounds;
+            for (int i = 0; i < list.Length; i++)
+            {
+                if (list[i].weapon != weapon.Data)
+                    continue;
+                EnsureWeaponSources(list.Length);
+                float now = Time.unscaledTime;
+                if (now - lastWeaponSound[i] < list[i].minInterval)
+                    return;
+                lastWeaponSound[i] = now;
+                Play(weaponSources[i], list[i].sound);
+                return;
+            }
         }
     }
 
@@ -186,6 +198,21 @@ public class GameAudio : MonoBehaviour
         source.volume = sounds.xpPickup.volume;
         source.pitch = Mathf.Pow(2f, semis / 12f) * (1f + Random.Range(-sounds.xpPickup.pitchSpread, sounds.xpPickup.pitchSpread));
         source.Play();
+    }
+
+    /// <summary>Grow the per-weapon sources when the list grows (allocates only then).</summary>
+    private void EnsureWeaponSources(int count)
+    {
+        if (weaponSources.Length >= count)
+            return;
+        int old = weaponSources.Length;
+        System.Array.Resize(ref weaponSources, count);
+        System.Array.Resize(ref lastWeaponSound, count);
+        for (int i = old; i < count; i++)
+        {
+            weaponSources[i] = CreateSource("WeaponSfx" + i);
+            lastWeaponSound[i] = -10f;
+        }
     }
 
     private void OnBossDefeated(int appearance)

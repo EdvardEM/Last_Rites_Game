@@ -2,6 +2,12 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-01 — Crossbow + Candle Wisps attack sounds (from user)
+
+- [DECIDED] User's `Audio/Crossbow.wav` and `Audio/CandleWisps.wav` play on every volley of those weapons.
+- [PROPOSAL] `GameSounds.weaponSounds` list (weapon + sound + optional min interval) replaces the single chalice
+  entry; chalice moved in with the user's volume 0.2. New entries start at volume 0.4.
+
 ## 2026-12-01 — XP pickup sound (from user: inspired by Vampire Survivors + Megabonk)
 
 - [DECIDED] Every XP gem pickup plays a sound.
