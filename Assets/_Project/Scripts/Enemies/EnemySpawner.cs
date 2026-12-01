@@ -6,7 +6,8 @@ using UnityEngine.Pool;
 
 /// <summary>
 /// Spawns on a ring around the player: steady trickle + periodic waves, both growing with run
-/// time (DifficultySettings). Types are picked by EnemyData.SpawnWeightAt. Spawned HP / damage
+/// time (DifficultySettings). Types are picked by EnemyData.SpawnWeightAt (boss-gated types only after
+/// UnlockBossGatedTypes). Spawned HP / damage
 /// scale with run time. One pool per enemy type, alive cap, far enemies jump back to the ring.
 /// </summary>
 public class EnemySpawner : MonoBehaviour
@@ -44,6 +45,15 @@ public class EnemySpawner : MonoBehaviour
     /// <summary>Run time in minutes (difficulty input).</summary>
     public float Minutes => (game != null ? game.ElapsedTime : Time.timeSinceLevelLoad) / 60f;
     public float SecondsToNextWave => waveTimer;
+    /// <summary>Run minute of the first boss kill. Negative = none yet (boss-gated types stay off).</summary>
+    public float BossKillMinute { get; private set; } = -1f;
+
+    /// <summary>Called by BossDirector on the first boss kill: boss-gated types (Hellknight) join the mix.</summary>
+    public void UnlockBossGatedTypes()
+    {
+        if (BossKillMinute < 0f)
+            BossKillMinute = Minutes;
+    }
 
     internal void NotifyKilled(Enemy enemy) => EnemyKilled?.Invoke(enemy);
 
@@ -244,7 +254,7 @@ public class EnemySpawner : MonoBehaviour
         float total = 0f;
         foreach (var type in enemyTypes)
             if (type != null)
-                total += type.SpawnWeightAt(minutes);
+                total += type.SpawnWeightAt(minutes, BossKillMinute);
         if (total <= 0f)
             return enemyTypes[0];
 
@@ -253,7 +263,7 @@ public class EnemySpawner : MonoBehaviour
         {
             if (type == null)
                 continue;
-            float w = type.SpawnWeightAt(minutes);
+            float w = type.SpawnWeightAt(minutes, BossKillMinute);
             if (w <= 0f)
                 continue;
             roll -= w;

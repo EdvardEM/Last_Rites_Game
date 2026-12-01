@@ -98,7 +98,7 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
 - HP: base x difficulty HP mult x `1.5^(n-1)`.
 - Damage: base x difficulty dmg mult x `1.25^(n-1)`.
 - Attack cooldowns: -10% per appearance (floor 50% of base).
-- New tricks: n=2 summons Bloaters instead of Imps. n=3+ Nova fires 2 rings. n=4+ summons Hellknights (not built yet: Bloaters until Hellknight exists).
+- New tricks: n=2 summons Bloaters instead of Imps. n=3+ Nova fires 2 rings. n=4+ summons Hellknights (built: 3 Hellknights, `summonLate` on `ArchfiendEnemy`) [PROPOSAL: count 3].
 
 **Drops**
 - **First boss (n=1)** [DECIDED]: guaranteed **Legendary weapon**.
@@ -117,6 +117,20 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
 - Charge ends with fire stomp: small explosion radius 2 m.
 - Joins normal waves once first boss is dead. Share of spawns rises over time.
 - First boss never killed -> Hellknights never spawn.
+- Built (M5): `HellknightEnemy : Enemy`, prefab `Prefabs/Enemies/Hellknight.prefab` (dark iron capsule, pauldrons, glowing visor slits),
+  stats `ScriptableObjects/Enemies/Hellknight.asset` (HP 120, speed 4, contact 18, XP 10, knockback resist 0.8, prewarm 120).
+  Charge: 1 s grace after spawn, then player <= 7 m and cooldown done -> stop + pulsing HDR red glow 0.6 s.
+  Aim follows the player for the first 70% of the telegraph, then locks (dodge window).
+  Dash 12 m/s via `agent.Move` (walls + pillars stop it -> stomp at once). Dash hit = 25 x run damage mult, once per charge
+  (`ContactDamage` returns dash damage while dashing, so contact sensor + i-frames never swallow it).
+- [PROPOSAL, built] Dash length = distance to player's spot at aim lock + 1 m overshoot (max 12 m = 12 m/s x 1 s).
+  Full 12 m dash overshot a standing player, so the stomp never landed. Now stomp lands where player stood: side-step to dodge both.
+- [PROPOSAL, built] Fire stomp 15 x run damage mult in 2 m (player only, no enemy damage), pooled explosion VFX.
+  Then 0.5 s recover, charge cooldown 3 s. Tuning on `HellknightEnemy` component of the prefab.
+- MCP-tested: 0 of 200 spawns before boss kill. After kill: 15.6% / 24.5% / 41.3% of spawns at +0 / +5 / +20 min.
+  Standing player: telegraph 0.6 s, dash 12 m/s, hit 25, stops 1 m past player, stomp blocked by i-frames, then contact 18.
+  Side-step 1.6 m at dash start: dash misses, stomp hits 15 at 1.89 m. Archfiend IV at 50% HP summons 3 Hellknights.
+  Not tested: dash into pillar, 100 knights perf, hand-played feel.
 
 ## 5. Open questions  [OPEN]
 

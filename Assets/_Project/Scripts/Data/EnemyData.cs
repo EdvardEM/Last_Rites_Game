@@ -30,12 +30,27 @@ public class EnemyData : ScriptableObject
     [Tooltip("Relative spawn share over run minutes (x = minutes, y = weight). Blended against other types.")]
     public AnimationCurve spawnWeight = AnimationCurve.Constant(0f, 1f, 1f);
 
+    [Tooltip("Spawns only after the first boss dies (Hellknight). Then spawnWeight x and firstAppearMinute " +
+             "count minutes since that kill, not run minutes.")]
+    public bool requiresBossKill = false;
+
     [Tooltip("Pooled instances created at load. 0 = full alive cap (main swarm type).")]
     [Min(0)] public int prewarmCount = 0;
 
     /// <summary>Weight at this run time. 0 before firstAppearMinute.</summary>
     public float SpawnWeightAt(float minutes) =>
         minutes < firstAppearMinute || spawnWeight == null ? 0f : Mathf.Max(0f, spawnWeight.Evaluate(minutes));
+
+    /// <summary>
+    /// Weight with the boss gate applied. <paramref name="bossKillMinute"/> = run minute of the first
+    /// boss kill, negative = no kill yet. Gated types read the curve at minutes since that kill.
+    /// </summary>
+    public float SpawnWeightAt(float minutes, float bossKillMinute)
+    {
+        if (!requiresBossKill)
+            return SpawnWeightAt(minutes);
+        return bossKillMinute < 0f ? 0f : SpawnWeightAt(minutes - bossKillMinute);
+    }
 
     [Header("AI")]
     [Tooltip("Seconds between path updates. Staggered per enemy.")]

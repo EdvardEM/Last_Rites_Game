@@ -36,7 +36,8 @@ public class Enemy : MonoBehaviour
     public float Health => health;
     /// <summary>HP at spawn (base x multipliers). HP bars use Health / MaxHealth.</summary>
     public float MaxHealth { get; private set; } = 1f;
-    public float ContactDamage => data != null ? data.contactDamage * damageMultiplier : 0f;
+    /// <summary>Read by PlayerContactSensor each overlap. Subclasses may raise it during an attack (Hellknight dash).</summary>
+    public virtual float ContactDamage => data != null ? data.contactDamage * damageMultiplier : 0f;
 
     protected virtual void Awake()
     {

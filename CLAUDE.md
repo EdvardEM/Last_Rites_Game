@@ -5,7 +5,7 @@ Working title: TBD. Solo/team size + deadline: TBD.
 
 ## Status (2026-12-01)
 
-M0-M4 done. M5 steps 1-4 (waves + scaling, Bloater, Caster, Archfiend + drops) + pickups + 4 weapon slots done. Next = M5 Hellknight, then debug keys.
+M0-M4 done. M5 steps 1-5 (waves + scaling, Bloater, Caster, Archfiend + drops, Hellknight) + pickups + 4 weapon slots done. Next = debug keys -> MVP done.
 User tuned many SO values by hand (DecisionLog 2026-12-01). Two [OPEN] conflicts: Legendary weight 5 on level-ups, enemy damagePerMinute 0. Ask user. Read "Handoff" at top of `Planning/Roadmap.md` first: what exists, what is untested, how to test via MCP.
 Git repo: branch `main`, Git LFS for binaries (`.gitattributes`), no remote. Unity Version Control disconnected; git only.
 
@@ -75,7 +75,7 @@ Mapping to game features: `Planning/RequirementsMapping.md`. Keep coverage when 
 - XP: `EnemySpawner.EnemyKilled` event -> `XpGemDropper` (pooled gems) -> `PlayerPickupMagnet` -> `PlayerExperience` -> `LevelUpController` (pauses, 3 cards, `UpgradeSettings` SO).
 - Editor gotchas: Enter Play Mode Options = domain reload OFF (statics survive play sessions; reset them). MCP `Unity_RunCommand` exits play mode BEFORE running any command containing `isPlaying = false` -> never mix state reads + exit in one command.
 - UI: legacy uGUI `Text` (no TMP yet). `GameManager` owns run timer + game over (timeScale 0) + restart. `RunHud` = timer, kills, wave banner.
-- Enemy subtypes: subclass `Enemy` (virtual Awake/Update/Die/`GetDestination`, `OnSpawned`). `BloaterEnemy` = fuse + blast + chain. `CasterEnemy` = walk in to 10 m then hold (never retreats), LOS, telegraph, fireball. Explosion visuals: `ExplosionPool.Instance.Play` (48 pooled, skips when busy). Enemy fireballs: `EnemyProjectilePool.Instance.Fire` (64 pooled, no collider, flat distance hit).
+- Enemy subtypes: subclass `Enemy` (virtual Awake/Update/Die/`GetDestination`/`ContactDamage`, `OnSpawned`). `HellknightEnemy` = telegraph, `agent.Move` dash, fire stomp. Boss-gated types: `EnemyData.requiresBossKill`, unlocked by `EnemySpawner.UnlockBossGatedTypes()` (BossDirector, first kill); curve x = minutes since kill. `BloaterEnemy` = fuse + blast + chain. `CasterEnemy` = walk in to 10 m then hold (never retreats), LOS, telegraph, fireball. Explosion visuals: `ExplosionPool.Instance.Play` (48 pooled, skips when busy). Enemy fireballs: `EnemyProjectilePool.Instance.Fire` (64 pooled, no collider, flat distance hit).
 - Post-processing ON (main camera). Scene `PostVolume` = Bloom only, threshold 1: only HDR colours glow. Fireball = particles with procedural flipbook `VFX/Textures/T_FireFlipbook.png`.
 - Boss: `BossDirector` (scene) schedules `ArchfiendEnemy` via `EnemySpawner.SpawnSpecial` (`specialTypes` = pooled, never random). Events `BossWarning/BossSpawned/BossDefeated`, `FirstBossKilled`. Rewards: `LevelUpController.ShowBossReward(n)`. HUD: `BossHealthBar`, `RunHud.ShowBanner`.
 - MCP test hooks: `GameManager.DebugSetElapsed(s)`, `EnemySpawner.DebugStartWave()`, `BossDirector.DebugSpawnNow()`. `System.Reflection` is blocked in `Unity_RunCommand`.

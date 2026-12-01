@@ -5,6 +5,12 @@ MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
 ## Handoff — status 2026-12-01 (end of session)
 
+**Latest (2026-12-01, Hellknight session):** M5 step 5 Hellknight done + MCP-tested (see `Enemies.md` 4.5).
+`EnemyData.requiresBossKill`, `EnemySpawner.UnlockBossGatedTypes()` / `BossKillMinute`, `Enemy.ContactDamage` now virtual,
+`ArchfiendEnemy.summonLate`. Dash length + stomp numbers = [PROPOSAL]. Next = debug keys -> MVP done.
+MCP test tip: player has no god mode and dies while idle between commands. Call `EnemySpawner.StopSpawning()` right after
+a restart, and run timed checks with a small probe MonoBehaviour that writes to `PlayerPrefs` (Debug.Log from it does not reach the MCP console reader).
+
 **Read first (2026-12-01 close):**
 - All work committed except `ProjectSettings/VersionControlSettings.asset` (switched to Unity VC mode, likely accidental; ask user).
 - User's Inspector tuning committed (DecisionLog 2026-12-01). Two values conflict with decisions and are [OPEN]:
@@ -16,7 +22,7 @@ MVP = M0-M5. M6-M7 = make it pretty + course extras.
 - Not hand-played yet: M4 cards/HUD look, all M5 enemies, boss fight, pickups. Only MCP-tested.
 
 **Done:** M0-M4, M5 steps 1-4 (waves + scaling + run HUD, Brimstone Bloater, Hexfire Caster, The Archfiend + drops).
-**Next:** M5 step 5 = Hellknight (`BossDirector.FirstBossKilled` gates it). Then debug keys (skip to 4:50, spawn boss N) -> MVP done.
+**Next:** debug keys (skip to 4:50, spawn boss N) -> MVP done. (Hellknight done.)
 
 Extra (2026-12-01, user): magnet + heart pickups (`PickupDropper`, `Pickup`, `PickupSettings`, `XpGemDropper.AttractAll`, `PlayerHealth.Heal`) and 4 weapon slots (`PlayerWeapons.MaxSlots = 4`, 4th HUD slot, 4th card + centred card layout in `LevelUpController`). MCP-tested: 406 kills -> 4 magnets / 8 hearts, magnet pulled 200 gems (level 1 -> 10), heart +30 and cap at 100, 5th weapon refused, full slots -> upgrades only, boss swap shows 3 swaps + decline in 4 cards.
 
@@ -80,7 +86,7 @@ Git repo on `main` (see CLAUDE.md "GIT"). No remote.
 - [x] Hexfire Caster (keeps distance, fireballs, enemy projectile pool). (2026-11-30)
 - [x] The Archfiend boss every 5 min: warning, HP bar, nova/slam/summon, per-appearance scaling, queue rule. (2026-11-30)
 - [x] Boss drops: 1st = Legendary weapon + replace-slot UI (or decline -> Legendary upgrade). Later = pick 1 of 3 big upgrades. (2026-11-30)
-- Hellknight unlock after first boss kill (charge + fire stomp).
+- [x] Hellknight unlock after first boss kill (charge + fire stomp). Archfiend n>=4 summons Hellknights. (2026-12-01)
 - Debug keys (incl. skip to 4:50, spawn boss N). Hooks exist, keys not bound.
 
 ## M6 — Cathedral + lighting

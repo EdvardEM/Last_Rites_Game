@@ -77,4 +77,8 @@ Share of each spawn (wave + trickle). Linear blend between columns.
 
 - Hellknight weight keeps rising slowly after that, max 40%.
 - First boss never killed -> Hellknight weight stays 0.
+- Built: `EnemyData.requiresBossKill`. `BossDirector` calls `EnemySpawner.UnlockBossGatedTypes()` on the first kill and
+  stores `BossKillMinute`. Gated curve x = minutes since that kill. Hellknight curve (0, 0.32) (5, 0.60) (15, 1.21), linear, clamped
+  (vs Imp 1 + Bloater 0.45 + Caster 0.36 = 1.81 -> 15% / 25% / 40%). Other curves untouched, so post-boss Imp/Bloater/Caster
+  shares come out 47/21/17% at +0 instead of 45/20/20% [PROPOSAL: close enough].
 - While any boss alive: all regular spawns at 50%.

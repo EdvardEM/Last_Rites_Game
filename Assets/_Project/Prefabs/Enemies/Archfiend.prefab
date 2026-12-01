@@ -357,6 +357,9 @@ MonoBehaviour:
   summonFirst: {fileID: 11400000, guid: 07e6fc137367e5c40a60e177a23bd4e4, type: 2}
   summonLater: {fileID: 11400000, guid: 68001e692d13a8940963dabc2b6c69e3, type: 2}
   summonCount: 6
+  summonLate: {fileID: 11400000, guid: b50c4f928b0fe1d4787283e8aa25bb8b, type: 2}
+  summonLateCount: 3
+  summonLateFromAppearance: 4
   summonRadius: 3
   cooldownScalePerAppearance: 0.9
   minCooldownScale: 0.5

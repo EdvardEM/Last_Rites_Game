@@ -108,6 +108,8 @@ public class BossDirector : MonoBehaviour
         int n = CurrentBoss.Appearance;
         Defeated++;
         ClearBoss();
+        if (Defeated == 1)
+            spawner.UnlockBossGatedTypes(); // Hellknights join the waves
 
         // Queue rule: the mark passed while this boss lived -> next one 30 s after the kill.
         float t = game.ElapsedTime;

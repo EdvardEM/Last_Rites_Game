@@ -4,7 +4,7 @@ using UnityEngine;
 /// The Archfiend boss (Enemies.md 4.4). Walks at the player and runs one attack at a time:
 /// - Hellfire Nova: short wind-up (eyes glow), then a ring of fireballs (2 rings from appearance 3).
 /// - Ground Slam (player close): red circle on the player's spot fills over the telegraph, then blasts.
-/// - Summon: once, at half HP: Imps (appearance 1) or Bloaters (appearance 2+).
+/// - Summon: once, at half HP: Imps (appearance 1), Bloaters (2-3), Hellknights (4+).
 /// Cooldowns shrink 10% per appearance down to half. HP / damage scaling comes from the spawner
 /// (BossDirector passes the per-appearance multipliers).
 /// </summary>
@@ -40,6 +40,10 @@ public class ArchfiendEnemy : Enemy
     [SerializeField] private EnemyData summonFirst;
     [SerializeField] private EnemyData summonLater;
     [SerializeField] private int summonCount = 6;
+    [Tooltip("Appearance 4+: summons this type instead (Hellknight). Empty = keep summonLater.")]
+    [SerializeField] private EnemyData summonLate;
+    [SerializeField] private int summonLateCount = 3;
+    [SerializeField] private int summonLateFromAppearance = 4;
     [SerializeField] private float summonRadius = 3f;
 
     [Header("Scaling per appearance")]
@@ -235,11 +239,17 @@ public class ArchfiendEnemy : Enemy
     private void Summon()
     {
         EnemyData type = Appearance >= 2 && summonLater != null ? summonLater : summonFirst;
-        if (type == null || owner == null)
-            return;
-        for (int i = 0; i < summonCount; i++)
+        int count = summonCount;
+        if (Appearance >= summonLateFromAppearance && summonLate != null)
         {
-            Vector3 dir = Quaternion.Euler(0f, i * 360f / summonCount, 0f) * Vector3.forward;
+            type = summonLate;
+            count = summonLateCount;
+        }
+        if (type == null || owner == null || count <= 0)
+            return;
+        for (int i = 0; i < count; i++)
+        {
+            Vector3 dir = Quaternion.Euler(0f, i * 360f / count, 0f) * Vector3.forward;
             owner.SpawnSpecial(type, transform.position + dir * summonRadius);
         }
     }
