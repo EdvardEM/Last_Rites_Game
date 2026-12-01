@@ -5,6 +5,10 @@ MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
 ## Handoff — status 2026-12-01 (end of session)
 
+**Level-up screen restyle (2026-12-01, later):** Diablo stone frame + rarity fluid columns (see DecisionLog). MCP-tested:
+level 2 offer shows Common = silver, Rare = blue, forced Epic = purple / Legendary = gold, fill-up + selected glow, pick closes
+panel + timeScale 1. Not tested: 4-card boss swap layout look, gamepad navigation feel, hand-played.
+
 **START HERE (session close 2026-12-01, evening):** everything committed except `ProjectSettings/VersionControlSettings.asset`
 (switched to "Unity Version Control" mode, likely accidental, CLAUDE.md says git only: ask user) and `.mcp.json` (user's local
 Blender MCP config, machine path; not game content). User's own editor work committed at close: 6 extra pillars in the scene

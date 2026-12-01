@@ -19,6 +19,10 @@ public class LevelUpController : MonoBehaviour
         public Button button;
         public Text title;
         public Text description;
+        [Tooltip("Small rarity line above the title (optional: else the rarity goes into the description).")]
+        public Text rarity;
+        [Tooltip("Fluid column visuals (optional: else the button image is tinted).")]
+        public UpgradeColumn column;
     }
 
     private enum OfferKind { Upgrade, NewWeapon, ReplaceWeapon, Decline }
@@ -94,6 +98,17 @@ public class LevelUpController : MonoBehaviour
 
     private bool RunOver => game != null && game.IsGameOver;
 
+    private static readonly int UiTimeId = Shader.PropertyToID("_SurvivorsUiTime");
+    [Tooltip("Seconds between columns filling up when the cards appear.")]
+    [SerializeField] private float fillStagger = 0.08f;
+
+    private void Update()
+    {
+        // UI shaders animate on unscaled time: the card screen runs at timeScale 0.
+        if (IsOpen)
+            Shader.SetGlobalFloat(UiTimeId, Time.unscaledTime);
+    }
+
     private void OnLeveledUp(int level)
     {
         if (RunOver)
@@ -159,8 +174,11 @@ public class LevelUpController : MonoBehaviour
             if (!used)
                 continue;
             FillCard(i, shown[i]);
+            if (cards[i].column != null)
+                cards[i].column.PlayFill(i * fillStagger);
         }
 
+        Shader.SetGlobalFloat(UiTimeId, Time.unscaledTime);
         panel.SetActive(true);
         if (EventSystem.current != null)
             EventSystem.current.SetSelectedGameObject(cards[0].button.gameObject);
@@ -168,35 +186,52 @@ public class LevelUpController : MonoBehaviour
 
     private void FillCard(int index, in Offer offer)
     {
+        Card card = cards[index];
         Color rarityColor = upgradeSettings.RarityColor(offer.rarity);
-        string rarityTag = $"<color=#{ColorUtility.ToHtmlStringRGB(rarityColor)}><b>{RarityName(offer.rarity)}</b></color>";
+        string rarityName = RarityName(offer.rarity);
+        // With a rarity label the description stays plain; without one the tag goes into the text.
+        string tag = card.rarity != null
+            ? ""
+            : $"<color=#{ColorUtility.ToHtmlStringRGB(rarityColor)}><b>{rarityName}</b></color>\n";
+        float mult = upgradeSettings.Tier(offer.rarity).weaponDamageMultiplier;
+        string label;
 
         if (offer.kind == OfferKind.NewWeapon)
         {
-            float mult = upgradeSettings.Tier(offer.rarity).weaponDamageMultiplier;
             string bonus = mult > 1.001f ? $"\nDamage x{mult:0.##}" : "";
-            cards[index].title.text = offer.newWeapon.displayName;
-            cards[index].description.text = $"NEW  ·  {rarityTag}\n{offer.newWeapon.description}{bonus}";
+            label = $"NEW  ·  {rarityName}";
+            card.title.text = offer.newWeapon.displayName;
+            card.description.text = $"{tag}{offer.newWeapon.description}{bonus}";
         }
         else if (offer.kind == OfferKind.ReplaceWeapon)
         {
-            float mult = upgradeSettings.Tier(offer.rarity).weaponDamageMultiplier;
-            cards[index].title.text = $"Swap {WeaponSlotsHud.Describe(weapons.Weapons[offer.slot])}";
-            cards[index].description.text = $"for {offer.newWeapon.displayName}\n{rarityTag}  ·  Damage x{mult:0.##}";
+            label = $"SWAP  ·  {rarityName}";
+            card.title.text = $"Swap {WeaponSlotsHud.Describe(weapons.Weapons[offer.slot])}";
+            card.description.text = $"{tag}for {offer.newWeapon.displayName}\nDamage x{mult:0.##}";
         }
         else if (offer.kind == OfferKind.Decline)
         {
-            cards[index].title.text = "Decline";
-            cards[index].description.text = $"Keep weapons.\nGet {rarityTag} upgrade.";
+            label = rarityName;
+            card.title.text = "Decline";
+            card.description.text = $"{tag}Keep weapons.\nGet {rarityName.ToLowerInvariant()} upgrade.";
         }
         else
         {
-            cards[index].title.text = offer.weapon.Data.displayName;
-            cards[index].description.text = $"{rarityTag}\n{WeaponInstance.Describe(offer.stat, offer.amount)}";
+            label = rarityName;
+            card.title.text = offer.weapon.Data.displayName;
+            card.description.text = $"{tag}{WeaponInstance.Describe(offer.stat, offer.amount)}";
         }
 
-        if (cards[index].button.image != null)
-            cards[index].button.image.color = Color.Lerp(cardBaseColors[index], rarityColor, rarityTint);
+        if (card.rarity != null)
+        {
+            card.rarity.text = label;
+            card.rarity.color = Color.Lerp(rarityColor, Color.white, 0.35f);
+        }
+
+        if (card.column != null)
+            card.column.SetRarityColor(rarityColor);
+        else if (card.button.image != null)
+            card.button.image.color = Color.Lerp(cardBaseColors[index], rarityColor, rarityTint);
     }
 
     /// <summary>Centre the used cards in one row; narrower cards when 4 are shown.</summary>

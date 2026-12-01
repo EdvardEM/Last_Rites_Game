@@ -2,6 +2,15 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-01 — Level-up screen: Diablo stone frame + rarity fluid columns (from user)
+
+- [DECIDED] Level-up card screen = grey, rugged, cracked stone frame (Diablo look), shaped like the user's
+  reference (crest with header on top, recessed floor, corner bosses).
+- [DECIDED] Each offer = own column inside the frame. Column fluid colour = rarity colour (grey / blue / purple /
+  gold). Wet, shiny, glittery fluid, same family as the blood health bar.
+- [PROPOSAL] Column = gothic lancet window (pointed arch, keystone). Fluid fills up when cards appear; selected
+  card (mouse hover or keys) glows, rises, grows 4%. Rarity line above the title. Font still Arial.
+
 ## 2026-12-01 — Session close: user editor work committed (from user: "save any progress")
 
 - Committed as the user's current state: 6 extra pillars `TestPillar_4 (1)..(6)` placed around the platform,
