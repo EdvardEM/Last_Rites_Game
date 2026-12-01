@@ -58,10 +58,10 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
 
 - [PROPOSAL] Enemies drop XP gems (soul shards). Player collects by touching (pickup radius pulls them in).
 - [DECIDED 2026-12-01] Rare pickups, rolled per enemy death (`ScriptableObjects/Pickups/PickupSettings.asset`):
-  - **Magnet** (decided 1%, user-tuned to 0.8%): pulls every XP gem on the map to the player.
-  - **Heart** (decided 2%, user-tuned to 0.8%): heals 30 HP, capped at max.
+  - **Magnet** (decided 1%, user-tuned to 0.8%): pulls every XP gem and every heart on the map to the player.
+  - **Heart** (decided 2%, user-tuned to 0.8%): heals 30 HP, capped at max. Cannot be picked up at full health
+    (stays on the floor; magnet-pulled hearts stop mid-way once health is full).
   Built: `PickupDropper` (scene, pooled per kind, user-tuned to max 3 on floor) + `Pickup` (spin, bob, pulse, flies in from 2 m).
-  Known quirk: a heart picked up at full HP is used up for nothing.
 - [PROPOSAL] XP needed per level: `xpToNext = 5 + 10 * (level - 1)` (tune later).
 - On level up: game pauses, panel shows 3 random offers. Rules in `Weapons.md`.
 

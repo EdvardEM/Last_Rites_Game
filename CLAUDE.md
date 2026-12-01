@@ -28,7 +28,7 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 - All weapons ranged, projectiles with varying damage + speed.
 - New weapons offered at random on level-up, in **rarity tiers**. Max **4 weapons** held (was 3, changed 2026-12-01).
 - All 4 slots full -> level-up offers **only stat upgrades** for held weapons.
-- Pickups: **magnet** (pulls all XP on map) + **heart** (heals 30) per enemy death. Decided 1% / 2%; user tuned asset to 0.8% / 0.8%, max 3 each on floor.
+- Pickups: **magnet** (pulls all XP + all hearts on map) + **heart** (heals 30, not pickable at full health) per enemy death. Decided 1% / 2%; user tuned asset to 0.8% / 0.8%, max 3 each on floor.
 - Enemies spawn in **waves**, endless. Enemies **chase** player. **Contact damage** to player.
 - Longer survival -> enemies spawn more often + deal more damage.
 - Enemies: **demons**. **3 regular types** (one shoots projectiles, explosions in roster) + **1 boss**.
@@ -86,8 +86,8 @@ Mapping to game features: `Planning/RequirementsMapping.md`. Keep coverage when 
 - Boss: `BossDirector` (scene) schedules `ArchfiendEnemy` via `EnemySpawner.SpawnSpecial` (`specialTypes` = pooled, never random). Events `BossWarning/BossSpawned/BossDefeated`, `FirstBossKilled`. Rewards: `LevelUpController.ShowBossReward(n)`. HUD: `BossHealthBar`, `RunHud.ShowBanner`.
 - MCP test hooks: `GameManager.DebugSetElapsed(s)`, `EnemySpawner.DebugStartWave()`, `BossDirector.DebugSpawnNow()`. `System.Reflection` is blocked in `Unity_RunCommand`.
 - Debug keys: F1 stats overlay, F2 camera projection, F3 +50 enemies.
-- Audio: `GameAudio` (on Player.prefab) plays `GameSounds` SO clips (`Assets/_Project/Audio`, 2D): game over, scythe slash (slot 0 fire), boss slain, new wave. Volumes in the SO.
-- Pickups: `PickupDropper` (scene) rolls `PickupSettings` on `EnemyKilled`, pools `Pickup` prefabs (12 per kind, skip when full). Magnet -> `XpGemDropper.AttractAll`, heart -> `PlayerHealth.Heal`. `LevelUpController` has 4 cards (normal offers use 3; layout centres used cards).
+- Audio: `GameAudio` (on Player.prefab) plays `GameSounds` SO clips (`Assets/_Project/Audio`, 2D): game over, scythe slash (slot 0 fire), boss slain, new wave. Volumes in the SO. Other weapons: `WeaponData.fireSound` per volley (Blood Chalice = `Blood_chalice.wav`).
+- Pickups: `PickupDropper` (scene) rolls `PickupSettings` on `EnemyKilled`, pools `Pickup` prefabs (12 per kind, skip when full). Magnet -> `XpGemDropper.AttractAll` + `PickupDropper.AttractAllHearts`, heart -> `PlayerHealth.Heal`. `PickupDropper.CanCollect` gates pickup (heart needs HP < max). `LevelUpController` has 4 cards (normal offers use 3; layout centres used cards).
 - Pools: prewarm at load via `PoolUtil.Prewarm` (never Instantiate mid-play). XP gem cap 200 (`XpGemDropper.maxGems`), overflow XP merges into one big gem.
 - Physics: Simulation Mode = Script, no `Physics.Simulate` anywhere. Physics = queries only. `PhysicsQuerySync` (GameManager object) syncs transforms once per frame. Never add dynamic Rigidbodies / OnTrigger / OnCollision without revisiting this.
 - Perf test: `Builds/PerfTest*/Cathedral.exe -perftest [-perfseconds N] [-perfout file] [-perfidle] [-perfvsync N] [-perffps N]`. Dev builds also log per-marker spike breakdown. In editor: add `PerfTestMode` in play mode. `-screen-width/-height` args persist in the registry.

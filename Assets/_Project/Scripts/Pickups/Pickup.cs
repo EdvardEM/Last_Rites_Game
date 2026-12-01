@@ -10,6 +10,8 @@ public enum PickupKind
 /// <summary>
 /// Pooled special pickup (magnet, heart). Spins and bobs; once the player is inside the pickup
 /// radius it flies to them like an XP gem, and PickupDropper applies the effect on arrival.
+/// Pickups the player cannot use yet (heart at full health, see PickupDropper.CanCollect) stay
+/// on the floor, or stop flying, until they can. A magnet pulls every heart (Attract).
 /// Distance checks only (a handful exist at once), no collider.
 /// </summary>
 public class Pickup : MonoBehaviour
@@ -72,15 +74,18 @@ public class Pickup : MonoBehaviour
         Vector3 to = target - transform.position;
         float distSqr = to.sqrMagnitude;
 
+        bool usable = owner == null || owner.CanCollect(kind);
         if (!attracted)
         {
             Vector3 flat = to;
             flat.y = 0f;
-            if (flat.sqrMagnitude <= attractRadiusSqr)
-            {
-                attracted = true;
-                flySpeed = startFlySpeed;
-            }
+            if (usable && flat.sqrMagnitude <= attractRadiusSqr)
+                Attract();
+            return;
+        }
+        if (!usable)
+        {
+            attracted = false; // e.g. healed to full on the way: wait here
             return;
         }
 
@@ -93,6 +98,15 @@ public class Pickup : MonoBehaviour
         }
         flySpeed += flyAcceleration * Time.deltaTime;
         transform.position += to / dist * Mathf.Min(flySpeed * Time.deltaTime, dist);
+    }
+
+    /// <summary>Fly to the player now, from anywhere on the map (magnet).</summary>
+    public void Attract()
+    {
+        if (attracted)
+            return;
+        attracted = true;
+        flySpeed = startFlySpeed;
     }
 
     private void Release()

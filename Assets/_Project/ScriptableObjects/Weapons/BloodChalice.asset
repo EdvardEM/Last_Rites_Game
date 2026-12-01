@@ -25,4 +25,8 @@ MonoBehaviour:
     range: 12
     size: 2
     knockback: 2
+  fireSound:
+    clip: {fileID: 8300000, guid: 4272e0a4575e4cb42aff054745d3f17f, type: 3}
+    volume: 0.6
+    pitchSpread: 0.05
   upgradableStats: 0000000001000000020000000300000005000000i

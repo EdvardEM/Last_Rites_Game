@@ -3,7 +3,8 @@ using UnityEngine.Pool;
 
 /// <summary>
 /// Rolls the rare drops on every enemy death (PickupSettings) and applies them on pickup:
-/// magnet = every XP gem on the map flies to the player, heart = heal.
+/// magnet = every XP gem and every heart on the map flies to the player, heart = heal.
+/// Hearts cannot be picked up at full health (they stay on the floor).
 /// One pool per kind, prewarmed at load; drops past the pool size are skipped.
 /// </summary>
 public class PickupDropper : MonoBehaviour
@@ -91,6 +92,27 @@ public class PickupDropper : MonoBehaviour
         return true;
     }
 
+    /// <summary>False while the player cannot use this kind (heart at full health, or dead).</summary>
+    internal bool CanCollect(PickupKind kind)
+    {
+        if (playerHealth == null || playerHealth.IsDead)
+            return false;
+        return kind != PickupKind.Heart || playerHealth.Current < playerHealth.Max;
+    }
+
+    /// <summary>Pull every heart on the floor to the player (magnet). Full health: they stay put.</summary>
+    public void AttractAllHearts()
+    {
+        if (poolRoot == null)
+            return;
+        for (int i = 0; i < poolRoot.childCount; i++)
+        {
+            Transform child = poolRoot.GetChild(i);
+            if (child.gameObject.activeSelf && child.TryGetComponent(out Pickup p) && p.Kind == PickupKind.Heart)
+                p.Attract();
+        }
+    }
+
     internal void Collect(Pickup pickup)
     {
         if (playerHealth != null && playerHealth.IsDead)
@@ -100,6 +122,7 @@ public class PickupDropper : MonoBehaviour
             case PickupKind.Magnet:
                 if (gems != null && playerExperience != null)
                     gems.AttractAll(playerExperience);
+                AttractAllHearts();
                 break;
             case PickupKind.Heart:
                 if (playerHealth != null)
