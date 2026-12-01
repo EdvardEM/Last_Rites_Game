@@ -21,7 +21,7 @@ MonoBehaviour:
   minWaveInterval: 8
   waveSpawnsPerFrame: 8
   healthPerMinute: 0.2
-  damagePerMinute: 0.15
+  damagePerMinute: 0
   spawnRadiusMin: 18
   spawnRadiusMax: 22
   maxAliveEnemies: 250

@@ -16,7 +16,7 @@ MonoBehaviour:
   description: Lob at cursor. Burst + incense cloud.
   projectilePrefab: {fileID: 1535814981116618137, guid: 813e0ef99c8d0ed409760ac452e4f93e, type: 3}
   baseStats:
-    damage: 16
+    damage: 20
     projectileSpeed: 10
     cooldown: 2.4
     projectileCount: 1

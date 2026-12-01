@@ -23,7 +23,7 @@ Status: v0.2 — 2026-11-30 (waves + scaling built, M5 step 1)
 
 | Value | Formula | Example t=0 / 5 / 10 / 20 |
 |---|---|---|
-| Enemy damage mult | `1 + 0.15 * t` | 1.0 / 1.75 / 2.5 / 4.0 |
+| Enemy damage mult | `1 + 0.15 * t` ([OPEN] asset set to 0 by user 2026-12-01: no damage growth) | 1.0 / 1.75 / 2.5 / 4.0 |
 | Enemy HP mult | `1 + 0.20 * t` | 1.0 / 2.0 / 3.0 / 5.0 |
 | Wave size | `5 + 2 * t` | 5 / 15 / 25 / 45 |
 | Trickle spawns per sec | `1 * 1.12^t` [DECIDED: base 1/s] | 1.0 / 1.76 / 3.1 / 9.6 |

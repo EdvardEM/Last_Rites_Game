@@ -16,10 +16,10 @@ MonoBehaviour:
   description: Wisps seek nearest foe.
   projectilePrefab: {fileID: 5641556464784940170, guid: a4de08c8aa8643448aeaccabbbdb77f7, type: 3}
   baseStats:
-    damage: 7
-    projectileSpeed: 9
+    damage: 10
+    projectileSpeed: 14
     cooldown: 1.5
-    projectileCount: 2
+    projectileCount: 4
     spreadAngle: 30
     pierce: 0
     range: 14

@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Imp
   prefab: {fileID: 2025498503968338758, guid: 43d8487f8b633bf499d37e12ce08a925, type: 3}
   maxHealth: 20
-  moveSpeed: 3.5
-  contactDamage: 5
+  moveSpeed: 4
+  contactDamage: 15
   xpValue: 1
   repathInterval: 0.25

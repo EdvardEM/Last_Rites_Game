@@ -17,12 +17,12 @@ MonoBehaviour:
   projectilePrefab: {fileID: 8652591018352478013, guid: 784881aa05ecc36478e19224261886cf, type: 3}
   baseStats:
     damage: 30
-    projectileSpeed: 4
-    cooldown: 3
+    projectileSpeed: 6
+    cooldown: 2
     projectileCount: 1
     spreadAngle: 25
     pierce: 999
     range: 12
-    size: 1.6
+    size: 2
     knockback: 2
   upgradableStats: 0000000001000000020000000300000005000000i

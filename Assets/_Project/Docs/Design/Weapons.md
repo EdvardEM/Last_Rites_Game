@@ -42,7 +42,7 @@ Same weapon can roll at different rarity. Higher rarity = stat multiplier + colo
 | Legendary | Gold | 2 | x2.00 + bonus effect |
 
 - [DECIDED] Multiplier hits new weapon's base `damage` only.
-- [DECIDED] Level-up cards roll Common / Rare / Epic only (Legendary weight 0). Legendary = first boss drop (M5). [DECIDED] No bonus effect: x2 damage only.
+- [DECIDED] Level-up cards roll Common / Rare / Epic only (Legendary weight 0). [OPEN] User set Legendary weight 5 in the asset on 2026-12-01: confirm. Legendary = first boss drop (M5). [DECIDED] No bonus effect: x2 damage only.
 - Data: `UpgradeSettings.rarityTiers` (colour, weight, damage multiplier).
 - [PROPOSAL] Rare+ weights rise slowly with player level -> late game feels stronger. Not built.
 
@@ -96,16 +96,16 @@ All original, gothic themed, all ranged:
 | ~~Bell of Vespers~~ | Cut (user, M4). | — | — |
 | Blood Chalice | Big slow orb toward cursor, pierces everything. | Very slow | Very high |
 
-Built base stats [PROPOSAL, tune in play-test] (`ScriptableObjects/Weapons/*.asset`):
+Built base stats (`ScriptableObjects/Weapons/*.asset`), **user-tuned 2026-12-01** (see DecisionLog):
 
 | Weapon | Dmg | Speed | Cooldown | Count | Spread | Pierce | Range | Size | Knock | No upgrade |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Scythe | 10 | 12 | 1.0 | 1 | 15 | 2 | 8 | 1 | 3 | — |
-| Crossbow | 14 | 30 | 0.9 | 1 | 6 | 0 | 16 | 1 | 2 | — |
-| Shards | 5 | 18 | 1.3 | 5 | 9 | 0 | 9 | 1 | 1 | — |
-| Wisps | 7 | 9 | 1.5 | 2 | 30 | 0 | 14 | 1 | 0.5 | — |
-| Censer | 16 burst + 25%/0.5 s cloud (1.5 s) | 10 | 2.4 | 1 | 20 | — | 9 | 1 (2 m blast) | 4 | Pierce |
-| Chalice | 30 | 4 | 3.0 | 1 | 25 | 999 | 12 | 1.6 | 2 | Pierce |
+| Scythe | 15 | 15 | 1.0 | 1 | 15 | 4 | 10 | 1.5 | 3 | — |
+| Crossbow | 14 | 30 | 0.3 | 1 | 6 | 0 | 16 | 1 | 2 | — |
+| Shards | 8 | 18 | 1.0 | 5 | 9 | 0 | 9 | 1 | 1 | — |
+| Wisps | 10 | 14 | 1.5 | 4 | 30 | 0 | 14 | 1 | 0.5 | — |
+| Censer | 20 burst + 25%/0.5 s cloud (1.5 s) | 10 | 2.4 | 1 | 20 | — | 9 | 1 (2 m blast) | 4 | Pierce |
+| Chalice | 30 | 6 | 2.0 | 1 | 25 | 999 | 12 | 2 | 2 | Pierce |
 
 Spread of speed/damage = clear trade-offs (fast + weak vs slow + strong).
 

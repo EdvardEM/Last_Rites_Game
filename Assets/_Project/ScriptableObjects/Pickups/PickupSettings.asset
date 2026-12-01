@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fdcd07d5cd73a646af573e961be4729, type: 3}
   m_Name: PickupSettings
   m_EditorClassIdentifier: Assembly-CSharp::PickupSettings
-  magnetChance: 0.01
-  heartChance: 0.02
+  magnetChance: 0.008
+  heartChance: 0.008
   heartHeal: 30
-  maxPerKind: 12
+  maxPerKind: 3

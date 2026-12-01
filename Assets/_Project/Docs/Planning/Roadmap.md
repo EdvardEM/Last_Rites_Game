@@ -3,7 +3,17 @@
 Build order. Each milestone = playable. Deadline: [OPEN] — ask user.
 MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
-## Handoff — status 2026-11-30 (end of session)
+## Handoff — status 2026-12-01 (end of session)
+
+**Read first (2026-12-01 close):**
+- All work committed except `ProjectSettings/VersionControlSettings.asset` (switched to Unity VC mode, likely accidental; ask user).
+- User's Inspector tuning committed (DecisionLog 2026-12-01). Two values conflict with decisions and are [OPEN]:
+  Legendary weight 5 on level-up cards, and enemy `damagePerMinute` 0. Ask before "fixing" them.
+- Open balance notes: Archfiend II contact damage (was 82 with damage scaling on; with damagePerMinute 0 it is 25 x 1.25),
+  Bloater chains still clear most of a dense pack, heart wasted at full HP.
+- Next: M5 step 5 Hellknight (gate = `BossDirector.FirstBossKilled`, spawn weights in Spawning_Scaling.md 6, charge + fire stomp in Enemies.md 4.5),
+  then debug keys (skip to 4:50, spawn boss N; hooks exist) -> MVP done.
+- Not hand-played yet: M4 cards/HUD look, all M5 enemies, boss fight, pickups. Only MCP-tested.
 
 **Done:** M0-M4, M5 steps 1-4 (waves + scaling + run HUD, Brimstone Bloater, Hexfire Caster, The Archfiend + drops).
 **Next:** M5 step 5 = Hellknight (`BossDirector.FirstBossKilled` gates it). Then debug keys (skip to 4:50, spawn boss N) -> MVP done.

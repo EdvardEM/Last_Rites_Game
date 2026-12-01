@@ -2,6 +2,20 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-01 — User Inspector tuning (committed at session close, user: "save any progress")
+
+User changed these SO values by hand in the editor. Committed as-is. Treat as the user's current tuning.
+- Player `moveSpeed` 5 -> **6**. Imp speed **4**, contact **15** (logged earlier).
+- Scythe: damage 10 -> **15**, speed 12 -> **15**, pierce 2 -> **4**, range 8 -> **10**, size 1 -> **1.5** (Imp HP 20 still = 2 hits).
+- Crossbow cooldown 0.9 -> **0.3**. Shards damage 5 -> **8**, cooldown 1.3 -> **1.0**. Wisps damage 7 -> **10**, speed 9 -> **14**, count 2 -> **4**.
+  Censer damage 16 -> **20**. Chalice speed 4 -> **6**, cooldown 3 -> **2**, size 1.6 -> **2**.
+- Pickups: magnet 1% -> **0.8%**, heart 2% -> **0.8%**, max on floor per kind 12 -> **3**.
+- [OPEN] `UpgradeSettings` Legendary weight 0 -> **5**: Legendary can now roll on level-up cards (~5%).
+  Conflicts with decision "Legendary = boss drop only". Ask user: keep or revert?
+- [OPEN] `DifficultySettings.damagePerMinute` 0.15 -> **0**: enemy damage no longer grows with time.
+  Conflicts with brief "longer survival -> enemies deal more damage". Ask user: keep (e.g. testing) or revert?
+- Not committed: `ProjectSettings/VersionControlSettings.asset` changed to "Unity Version Control" mode (CLAUDE.md says git only). Likely accidental. Ask user before committing or reverting.
+
 ## 2026-12-01 — Pickups + 4 weapon slots (from user)
 
 - **Magnet** pickup: 1% drop chance per enemy death. Picking it up pulls **all** XP gems on the map to the player.

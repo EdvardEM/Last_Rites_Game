@@ -16,13 +16,13 @@ MonoBehaviour:
   description: Spectral crescent flies at cursor. Cuts through foes.
   projectilePrefab: {fileID: 5610315672734114642, guid: 4b20c6d84902b8b48914c29ba6e0c4af, type: 3}
   baseStats:
-    damage: 10
-    projectileSpeed: 12
+    damage: 15
+    projectileSpeed: 15
     cooldown: 1
     projectileCount: 1
     spreadAngle: 15
-    pierce: 2
-    range: 8
-    size: 1
+    pierce: 4
+    range: 10
+    size: 1.5
     knockback: 3
   upgradableStats: 000000000100000002000000030000000400000005000000i

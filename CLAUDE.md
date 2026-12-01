@@ -3,9 +3,10 @@
 Uni mini-project. Small 3D survivors-like in Unity. Gothic cathedral setting. Isometric camera.
 Working title: TBD. Solo/team size + deadline: TBD.
 
-## Status (2026-11-30)
+## Status (2026-12-01)
 
-M0-M4 done. M5 steps 1-4 (waves + scaling, Bloater, Caster, Archfiend + drops) done. Next = M5 Hellknight, then debug keys. Read "Handoff" at top of `Planning/Roadmap.md` first: what exists, what is untested, how to test via MCP.
+M0-M4 done. M5 steps 1-4 (waves + scaling, Bloater, Caster, Archfiend + drops) + pickups + 4 weapon slots done. Next = M5 Hellknight, then debug keys.
+User tuned many SO values by hand (DecisionLog 2026-12-01). Two [OPEN] conflicts: Legendary weight 5 on level-ups, enemy damagePerMinute 0. Ask user. Read "Handoff" at top of `Planning/Roadmap.md` first: what exists, what is untested, how to test via MCP.
 Git repo: branch `main`, Git LFS for binaries (`.gitattributes`), no remote. Unity Version Control disconnected; git only.
 
 ## Full docs
@@ -22,12 +23,12 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 - 3D world, isometric top-down camera, **orthographic**. Vampire Survivors-inspired.
 - One playable character. Moves in all directions.
 - **Player aims with mouse. Weapons fire automatically.** Player only aims. Faint ground ring + arrow under player shows aim direction.
-- Imp dies in **two scythe hits** (Imp HP 20, scythe damage 10). Imp speed 4, contact damage 15.
+- Imp dies in **two scythe hits** (Imp HP 20, scythe damage 15 after user tuning). Imp speed 4, contact damage 15.
 - Starts with unique weapon: **scythe that shoots projectiles**. Scythe can **never be replaced** (slot 1).
 - All weapons ranged, projectiles with varying damage + speed.
 - New weapons offered at random on level-up, in **rarity tiers**. Max **4 weapons** held (was 3, changed 2026-12-01).
 - All 4 slots full -> level-up offers **only stat upgrades** for held weapons.
-- Pickups: **magnet** 1% per enemy death (pulls all XP on map), **heart** 2% per death (heals 30).
+- Pickups: **magnet** (pulls all XP on map) + **heart** (heals 30) per enemy death. Decided 1% / 2%; user tuned asset to 0.8% / 0.8%, max 3 each on floor.
 - Enemies spawn in **waves**, endless. Enemies **chase** player. **Contact damage** to player.
 - Longer survival -> enemies spawn more often + deal more damage.
 - Enemies: **demons**. **3 regular types** (one shoots projectiles, explosions in roster) + **1 boss**.

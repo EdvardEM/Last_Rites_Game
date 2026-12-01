@@ -50,7 +50,7 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
 
 - [DECIDED] One playable character for now. Starts with unique weapon: **Scythe** (shoots projectiles). Scythe never replaced. See `Weapons.md`.
 - [DECIDED] Takes damage on contact with enemy.
-- [PROPOSAL] Stats: Max HP 100, Move speed 5 m/s, Pickup radius 2 m, Armor 0.
+- [PROPOSAL] Stats: Max HP 100, Move speed 6 m/s (user-tuned, was 5), Pickup radius 2 m, Armor 0.
 - [PROPOSAL] Contact damage uses short invulnerability window (i-frames ~0.5 s) + red flash. Stops instant death when swarmed.
 - [PROPOSAL] Character theme: hooded reaper / grave-keeper. Name TBD.
 
@@ -58,9 +58,10 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
 
 - [PROPOSAL] Enemies drop XP gems (soul shards). Player collects by touching (pickup radius pulls them in).
 - [DECIDED 2026-12-01] Rare pickups, rolled per enemy death (`ScriptableObjects/Pickups/PickupSettings.asset`):
-  - **Magnet** (1%): pulls every XP gem on the map to the player.
-  - **Heart** (2%): heals 30 HP, capped at max.
-  Built: `PickupDropper` (scene, pooled 12 per kind) + `Pickup` (spin, bob, pulse, flies in from 2 m).
+  - **Magnet** (decided 1%, user-tuned to 0.8%): pulls every XP gem on the map to the player.
+  - **Heart** (decided 2%, user-tuned to 0.8%): heals 30 HP, capped at max.
+  Built: `PickupDropper` (scene, pooled per kind, user-tuned to max 3 on floor) + `Pickup` (spin, bob, pulse, flies in from 2 m).
+  Known quirk: a heart picked up at full HP is used up for nothing.
 - [PROPOSAL] XP needed per level: `xpToNext = 5 + 10 * (level - 1)` (tune later).
 - On level up: game pauses, panel shows 3 random offers. Rules in `Weapons.md`.
 

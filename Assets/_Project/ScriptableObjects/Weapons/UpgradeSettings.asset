@@ -34,7 +34,7 @@ MonoBehaviour:
     weaponDamageMultiplier: 1.5
   - rarity: 3
     color: {r: 1, g: 0.78, b: 0.2, a: 1}
-    weight: 0
+    weight: 5
     weaponDamageMultiplier: 2
   upgrades:
   - stat: 0
