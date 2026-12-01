@@ -1,0 +1,27 @@
+using System;
+using UnityEngine;
+
+/// <summary>
+/// Clips + mix for game event sounds (played by GameAudio). Tune volumes and pitch spread here.
+/// </summary>
+[CreateAssetMenu(fileName = "GameSounds", menuName = "Survivors/Game Sounds")]
+public class GameSounds : ScriptableObject
+{
+    [Serializable]
+    public struct Sound
+    {
+        public AudioClip clip;
+        [Range(0f, 1f)] public float volume;
+        [Tooltip("Random pitch +- this much per play (0 = always the same).")]
+        [Range(0f, 0.5f)] public float pitchSpread;
+    }
+
+    [Tooltip("Player dies.")]
+    public Sound gameOver = new() { volume = 1f };
+    [Tooltip("Every scythe attack (slot 0 fires).")]
+    public Sound scytheSlash = new() { volume = 0.6f, pitchSpread = 0.08f };
+    [Tooltip("Every Archfiend kill.")]
+    public Sound bossSlain = new() { volume = 1f };
+    [Tooltip("Every new wave.")]
+    public Sound newWave = new() { volume = 0.9f };
+}

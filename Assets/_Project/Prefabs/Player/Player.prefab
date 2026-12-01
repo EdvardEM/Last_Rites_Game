@@ -132,6 +132,7 @@ GameObject:
   - component: {fileID: 4337510284001933273}
   - component: {fileID: 2437442480097531359}
   - component: {fileID: 3659453273885010007}
+  - component: {fileID: 6319640169222678278}
   m_Layer: 8
   m_Name: Player
   m_TagString: Untagged
@@ -334,6 +335,23 @@ MonoBehaviour:
   speedDamp: 0.08
   swingLength: 0.4
   minSwingSpeed: 1
+--- !u!114 &6319640169222678278
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7411210007468165367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64b53f10835892641aecd2d7e98ffaaf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameAudio
+  sounds: {fileID: 11400000, guid: 320b70f74d1334c45956d41bb843a26a, type: 2}
+  health: {fileID: 1103184334952673134}
+  weapons: {fileID: 2139054134757968289}
+  spawner: {fileID: 0}
+  bossDirector: {fileID: 0}
 --- !u!1001 &3626914945213052721
 PrefabInstance:
   m_ObjectHideFlags: 0

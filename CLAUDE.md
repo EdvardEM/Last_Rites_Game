@@ -86,6 +86,7 @@ Mapping to game features: `Planning/RequirementsMapping.md`. Keep coverage when 
 - Boss: `BossDirector` (scene) schedules `ArchfiendEnemy` via `EnemySpawner.SpawnSpecial` (`specialTypes` = pooled, never random). Events `BossWarning/BossSpawned/BossDefeated`, `FirstBossKilled`. Rewards: `LevelUpController.ShowBossReward(n)`. HUD: `BossHealthBar`, `RunHud.ShowBanner`.
 - MCP test hooks: `GameManager.DebugSetElapsed(s)`, `EnemySpawner.DebugStartWave()`, `BossDirector.DebugSpawnNow()`. `System.Reflection` is blocked in `Unity_RunCommand`.
 - Debug keys: F1 stats overlay, F2 camera projection, F3 +50 enemies.
+- Audio: `GameAudio` (on Player.prefab) plays `GameSounds` SO clips (`Assets/_Project/Audio`, 2D): game over, scythe slash (slot 0 fire), boss slain, new wave. Volumes in the SO.
 - Pickups: `PickupDropper` (scene) rolls `PickupSettings` on `EnemyKilled`, pools `Pickup` prefabs (12 per kind, skip when full). Magnet -> `XpGemDropper.AttractAll`, heart -> `PlayerHealth.Heal`. `LevelUpController` has 4 cards (normal offers use 3; layout centres used cards).
 - Pools: prewarm at load via `PoolUtil.Prewarm` (never Instantiate mid-play). XP gem cap 200 (`XpGemDropper.maxGems`), overflow XP merges into one big gem.
 - Physics: Simulation Mode = Script, no `Physics.Simulate` anywhere. Physics = queries only. `PhysicsQuerySync` (GameManager object) syncs transforms once per frame. Never add dynamic Rigidbodies / OnTrigger / OnCollision without revisiting this.

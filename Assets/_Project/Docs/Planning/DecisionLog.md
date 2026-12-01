@@ -2,6 +2,13 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-01 — Game sounds (from user)
+
+- User made 4 clips (`Assets/_Project/Audio`): **Game_over** on player death, **Scythe_slash** on every scythe attack,
+  **Boss_slain** on every Archfiend kill, **New_wave** on every new wave.
+- [PROPOSAL, built] Mix in `ScriptableObjects/Audio/GameSounds.asset`: volumes 1 / 0.6 / 1 / 0.9, slash pitch +-8%. 2D sounds.
+  Clips set to preload (no hitch on first play).
+
 ## 2026-12-01 — Scythe swing + blood slash (from user)
 
 - Reaper **swings the scythe** when it fires.

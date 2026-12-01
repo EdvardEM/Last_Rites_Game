@@ -5,7 +5,12 @@ MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
 ## Handoff — status 2026-12-01 (end of session)
 
-**Latest (2026-12-01, scythe swing + blood slash):** `PlayerWeapons.WeaponFired(slot, weapon)` event; slot 0 plays "Swing" on the
+**Latest (2026-12-01, game sounds):** `GameAudio` on Player.prefab (2 child AudioSources, 2D) + `GameSounds` SO. Hooks: `PlayerHealth.Died`,
+`PlayerWeapons.WeaponFired` slot 0, `BossDirector.BossDefeated`, `EnemySpawner.WaveStarted` (spawner + director found in the scene at Start).
+Lives on the player prefab so the scene (user's uncommitted pillar edits) stays untouched. MCP-tested by output level (GetOutputData):
+slash 0.18, wave 0.30, boss 0.32, game over 0.34 (plays while time scale is 0). Not tested: mix by ear.
+
+**Scythe swing + blood slash (2026-12-01):** `PlayerWeapons.WeaponFired(slot, weapon)` event; slot 0 plays "Swing" on the
 additive "Attack" layer of `Reaper.controller` (`PlayerModelAnimator`, `SwingSpeed` = max(1, 0.4 / cooldown)). Slash prefab `ScytheSlash`:
 material `M_BloodSlash` (shader `Shaders/BloodSlash.shader`) + `BloodSlashTrail` (droplets per metre from random crescent points,
 `CrescentMesh.SamplePoint`). Shared emitter `Prefabs/VFX/BloodTrail.prefab` (`BloodTrailEmitter`, spawned once at load by the projectile

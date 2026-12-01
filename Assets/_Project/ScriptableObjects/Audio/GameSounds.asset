@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65dbf27207aa0ac4586b4804eae88f54, type: 3}
+  m_Name: GameSounds
+  m_EditorClassIdentifier: Assembly-CSharp::GameSounds
+  gameOver:
+    clip: {fileID: 8300000, guid: 21a98850d330773438ed405cfe951ece, type: 3}
+    volume: 1
+    pitchSpread: 0
+  scytheSlash:
+    clip: {fileID: 8300000, guid: 51fe2520f57fc804abc1591974fd207a, type: 3}
+    volume: 0.6
+    pitchSpread: 0.08
+  bossSlain:
+    clip: {fileID: 8300000, guid: 54adfadb2b63fb94f96fd23af36d7d13, type: 3}
+    volume: 1
+    pitchSpread: 0
+  newWave:
+    clip: {fileID: 8300000, guid: 99e2a4c95c263094790155532177e11b, type: 3}
+    volume: 0.9
+    pitchSpread: 0
