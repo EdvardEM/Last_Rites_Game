@@ -11,6 +11,17 @@ public enum WeaponStat
     ProjectileCount,
 }
 
+/// <summary>How PlayerWeapons spawns a volley.</summary>
+public enum WeaponFirePattern
+{
+    /// <summary>Fan of projectiles toward the aim (spreadAngle between them).</summary>
+    Aimed,
+    /// <summary>Projectiles evenly around the player (orbiting books). Count = projectileCount.</summary>
+    Orbit,
+    /// <summary>One area around the player per volley (pentagram). Projectile count is ignored.</summary>
+    Aura,
+}
+
 [Serializable]
 public struct WeaponStats
 {
@@ -32,6 +43,8 @@ public struct WeaponStats
     public float size;
     [Tooltip("Push applied to enemies on hit (m/s added to agent velocity).")]
     public float knockback;
+    [Tooltip("Seconds the attack stays out before the cooldown starts (orbiting books). 0 = instant.")]
+    public float duration;
 }
 
 /// <summary>
@@ -44,6 +57,8 @@ public class WeaponData : ScriptableObject
     [TextArea] public string description;
     [Tooltip("Flight behaviour lives on the prefab: Projectile (straight), HomingProjectile, LobProjectile.")]
     public Projectile projectilePrefab;
+    [Tooltip("Aimed = fan toward the cursor. Orbit = evenly around the player. Aura = one area under the player.")]
+    public WeaponFirePattern firePattern = WeaponFirePattern.Aimed;
 
     public WeaponStats baseStats = new()
     {

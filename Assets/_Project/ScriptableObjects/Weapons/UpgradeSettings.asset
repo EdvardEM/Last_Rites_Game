@@ -18,6 +18,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6a49f6e9b247d4f4f85f165c065c4fe7, type: 2}
   - {fileID: 11400000, guid: 3362e90148729fc42aaaa740951b5b4b, type: 2}
   - {fileID: 11400000, guid: 6ece56540c55e6f40aea80d6a16b74f2, type: 2}
+  - {fileID: 11400000, guid: fb45ac25aa777684e84dd213138b6ef4, type: 2}
+  - {fileID: 11400000, guid: 8108b0a7c817abf46a7b9744e04526f5, type: 2}
   newWeaponCards: 2
   rarityTiers:
   - rarity: 0

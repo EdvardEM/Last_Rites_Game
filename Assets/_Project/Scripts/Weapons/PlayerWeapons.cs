@@ -138,7 +138,8 @@ public class PlayerWeapons : MonoBehaviour
             weapon.CooldownTimer -= dt;
             if (weapon.CooldownTimer > 0f)
                 continue;
-            weapon.CooldownTimer += weapon.Stats.cooldown;
+            // Orbiting books: the cooldown starts once they are gone (duration), upgrades only shorten the rest.
+            weapon.CooldownTimer += weapon.Stats.cooldown + Mathf.Max(0f, weapon.Stats.duration);
             Fire(weapon);
             WeaponFired?.Invoke(slot, weapon);
             if (weapon.Multicasts > 0)
@@ -166,14 +167,29 @@ public class PlayerWeapons : MonoBehaviour
 
         WeaponStats stats = weapon.Stats;
         stats.damage *= DamageMultiplier;
+
+        if (weapon.Data.firePattern == WeaponFirePattern.Aura)
+        {
+            Launch(pool, transform.position, forward, aimPoint, stats); // one area, count ignored
+            return;
+        }
+
         int count = Mathf.Max(1, stats.projectileCount + ExtraProjectiles);
-        float spread = stats.spreadAngle;
+        bool orbit = weapon.Data.firePattern == WeaponFirePattern.Orbit;
+        float spread = orbit ? 360f / count : stats.spreadAngle;
         for (int i = 0; i < count; i++)
         {
-            float angle = (i - (count - 1) * 0.5f) * spread;
-            Vector3 dir = Quaternion.AngleAxis(angle, Vector3.up) * forward;
-            pool.Get().Launch(origin, dir, aimPoint, stats, enemyMask, wallMask, pool);
+            float angle = orbit ? i * spread : (i - (count - 1) * 0.5f) * spread;
+            Vector3 dir = Quaternion.AngleAxis(angle, Vector3.up) * (orbit ? Vector3.forward : forward);
+            Launch(pool, origin, dir, aimPoint, stats);
         }
+    }
+
+    private void Launch(ObjectPool<Projectile> pool, Vector3 origin, Vector3 dir, Vector3 aimPoint, in WeaponStats stats)
+    {
+        Projectile p = pool.Get();
+        p.Owner = transform;
+        p.Launch(origin, dir, aimPoint, stats, enemyMask, wallMask, pool);
     }
 
     private ObjectPool<Projectile> GetPool(Projectile prefab)

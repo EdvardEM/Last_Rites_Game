@@ -29,6 +29,9 @@ public class Projectile : MonoBehaviour
     protected LayerMask enemyMask;
     protected LayerMask wallMask;
 
+    /// <summary>Who fired it (set by PlayerWeapons before Launch). Orbit / aura weapons follow it.</summary>
+    public Transform Owner { get; set; }
+
     protected virtual void Awake()
     {
         trails = GetComponentsInChildren<TrailRenderer>(true);

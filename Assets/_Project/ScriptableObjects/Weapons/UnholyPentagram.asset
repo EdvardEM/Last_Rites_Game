@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b78c4ae938d4eb4b9601f036d88b3a4, type: 3}
+  m_Name: UnholyPentagram
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  displayName: Unholy Pentagram
+  description: 'Sigil under you.
+
+    Burns foes inside.'
+  projectilePrefab: {fileID: 5494036737670088750, guid: 9c6fb6f5babb3ad4c9787e7516acf89c, type: 3}
+  firePattern: 2
+  baseStats:
+    damage: 8
+    projectileSpeed: 0
+    cooldown: 1
+    projectileCount: 1
+    spreadAngle: 0
+    pierce: 0
+    range: 0
+    size: 1
+    knockback: 0.5
+    duration: 0
+  upgradableStats: 000000000100000003000000i

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b78c4ae938d4eb4b9601f036d88b3a4, type: 3}
+  m_Name: CursedGrimoire
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  displayName: Cursed Grimoire
+  description: 'Two books circle you
+
+    for 3 s. Hit all they touch.'
+  projectilePrefab: {fileID: 3033100059939398126, guid: 4d36b3a70489aaf40b9d0d6251e86191, type: 3}
+  firePattern: 1
+  baseStats:
+    damage: 12
+    projectileSpeed: 7
+    cooldown: 3
+    projectileCount: 2
+    spreadAngle: 0
+    pierce: 0
+    range: 0
+    size: 1
+    knockback: 3
+    duration: 3
+  upgradableStats: 0000000001000000020000000300000005000000i

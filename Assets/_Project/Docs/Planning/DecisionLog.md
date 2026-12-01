@@ -2,6 +2,17 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Unholy Pentagram + Cursed Grimoire weapons (from user)
+
+- [DECIDED] **Unholy Pentagram** (Garlic-like): circle sigil under the player, follows them; enemies inside take tick
+  damage every second. Upgrades can shorten the tick.
+- [DECIDED] **Cursed Grimoire** (King Bible-like): two books orbit the player for 3 s, then 3 s cooldown. Upgrades can
+  shorten the cooldown.
+- [PROPOSAL] Pentagram: 8 dmg per tick, radius 2.4 m, upgrades Damage / Fire rate (= tick) / Size. Projectile count
+  does nothing (one sigil). Grimoire: 12 dmg per hit, each enemy hit at most every 0.5 s per book, orbit 3 m (outside
+  the sigil), 7 m/s, upgrades Damage / Fire rate (= rest only, orbit stays 3 s) / Speed / Size / Projectiles (books,
+  spaced evenly). Enhanced Weaponry adds books, not sigils. Both added to the level-up weapon pool.
+
 ## 2026-12-02 — Five more relics (from user)
 
 - [DECIDED] Added to the relic pool: **Unlimited Potential** (+10% EXP), **Enhanced Weaponry** (+2 projectiles for all
