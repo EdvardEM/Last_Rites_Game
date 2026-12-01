@@ -10,7 +10,7 @@ public enum RelicKind
 
 /// <summary>
 /// One relic (passive item). Dropped by elite enemies in a chest; the chest screen spins a reel
-/// and lands on one. The player may hold any number of relics. Effects live in RelicInventory
+/// and lands on one. Any number of relics, but each relic only once per run. Effects live in RelicInventory
 /// (and PlayerWeapons for multicast); tuning numbers live here.
 /// </summary>
 [CreateAssetMenu(fileName = "Relic", menuName = "Survivors/Relic")]
@@ -21,8 +21,6 @@ public class RelicData : ScriptableObject
     public RelicKind kind;
     [Tooltip("Colour of the reel fluid + text (UpgradeSettings rarity colours).")]
     public Rarity rarity = Rarity.Epic;
-    [Tooltip("Can be found once per run.")]
-    public bool unique;
 
     [Header("Multicast Madness")]
     [Min(1)] public int extraCasts = 1;

@@ -18,7 +18,6 @@ MonoBehaviour:
     Max +25%.'
   kind: 1
   rarity: 2
-  unique: 1
   extraCasts: 1
   recastDelay: 0.15
   killsPerStep: 100

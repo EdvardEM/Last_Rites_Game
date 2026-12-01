@@ -46,7 +46,7 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 - Bloater: every blast hurts player in range (fused or killed). Killed/chained blasts also hurt enemies; Imp needs two blasts.
 - Legendary = x2 damage, no bonus effect. Explosions = OverlapSphere + agent knockback (no AddExplosionForce).
 - Game ends only on player death.
-- **Relics** (passive, unlimited) drop from **elite enemies** in a chest; chest = slot-machine reel lands on one relic. Relics: Multicast Madness (pick weapon, casts twice), Grimoire of Forbidden Knowledge (+5% damage / 100 kills after pickup, max +25%).
+- **Relics** (passive, unlimited count, **one of each per run**) drop from **elite enemies** in a chest; chest = slot-machine reel lands on one relic. Relics: Multicast Madness (pick weapon, casts twice), Grimoire of Forbidden Knowledge (+5% damage / 100 kills after pickup, max +25%).
 - Art: gothic, inside a cathedral.
 
 Roster (names approved, stats = proposal): Imp (swarmer), Brimstone Bloater (exploder),

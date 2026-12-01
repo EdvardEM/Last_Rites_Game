@@ -2,6 +2,11 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-01 — One of each relic per run (from user)
+
+- [DECIDED] Each relic can be found only once per run (no second Multicast Madness). Replaces the earlier proposal
+  "Multicast can be found again for another weapon". All relics held -> chest gives a Legendary upgrade pick.
+
 ## 2026-12-01 — Relics + elite enemies + chest reel (from user)
 
 - [DECIDED] Relics = passive items picked up during a run. No limit on how many.

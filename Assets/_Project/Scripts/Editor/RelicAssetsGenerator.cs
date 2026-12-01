@@ -28,7 +28,6 @@ public static class RelicAssetsGenerator
             r.description = "Pick a weapon.\nIt casts its attack twice.";
             r.kind = RelicKind.MulticastMadness;
             r.rarity = Rarity.Legendary;
-            r.unique = false; // can be found again for another weapon
         });
         RelicData grimoire = EnsureRelic("GrimoireOfForbiddenKnowledge", r =>
         {
@@ -36,7 +35,6 @@ public static class RelicAssetsGenerator
             r.description = "+5% damage per 100 kills.\nMax +25%.";
             r.kind = RelicKind.GrimoireOfForbiddenKnowledge;
             r.rarity = Rarity.Epic;
-            r.unique = true;
         });
 
         string settingsPath = RelicFolder + "/RelicSettings.asset";

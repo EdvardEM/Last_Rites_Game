@@ -163,7 +163,9 @@ public class LevelUpController : MonoBehaviour
                 RelicData forced = pendingChestRelics.Count > 0 ? pendingChestRelics[0] : null;
                 if (pendingChestRelics.Count > 0)
                     pendingChestRelics.RemoveAt(0);
-                RelicData relic = forced != null ? forced : relics != null ? relics.Roll() : null;
+                // Rolled when the reel starts (after earlier chests granted theirs): never a relic already held.
+                RelicData relic = relics == null ? null
+                    : forced != null && relics.CanOffer(forced) ? forced : relics.Roll();
                 if (relic != null && relicScreen != null)
                 {
                     BeginRelicReel(relic);

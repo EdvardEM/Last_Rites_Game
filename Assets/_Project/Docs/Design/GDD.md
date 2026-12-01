@@ -70,8 +70,9 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
 - Passive items, no limit per run. Dropped by **elite enemies** in a relic chest (see `Enemies.md` 4.6).
 - Chest pickup pauses the game: one fluid column spins a reel of relic names, slows down, lands on one. Click skips /
   claims. Fluid colour = relic rarity.
-- **Multicast Madness** (Legendary): pick a weapon (cards), it casts its attack twice. Again later = another weapon.
-- **Grimoire of Forbidden Knowledge** (Epic, unique): +5% total weapon damage per 100 kills after pickup, max +25%.
+- **One of each relic per run** [DECIDED]: a chest never lands on a relic you hold.
+- **Multicast Madness** (Legendary): pick a weapon (cards), it casts its attack twice.
+- **Grimoire of Forbidden Knowledge** (Epic): +5% total weapon damage per 100 kills after pickup, max +25%.
 - No relic left to find: chest gives a Legendary upgrade pick instead. HUD lists held relics under the weapon slots.
 - Data: `RelicData` assets + `RelicSettings` (pool, elites, reel) in `ScriptableObjects/Relics`.
 

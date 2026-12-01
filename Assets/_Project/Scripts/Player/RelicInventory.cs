@@ -39,10 +39,10 @@ public class RelicInventory : MonoBehaviour
 
     public bool Has(RelicData relic) => owned.Contains(relic);
 
-    /// <summary>Can a chest land on this relic now?</summary>
+    /// <summary>Can a chest land on this relic now? Never one already held (one of each per run).</summary>
     public bool CanOffer(RelicData relic)
     {
-        if (relic == null || (relic.unique && Has(relic)))
+        if (relic == null || Has(relic))
             return false;
         if (relic.kind == RelicKind.MulticastMadness)
             return FirstWeaponWithoutMulticast() >= 0;

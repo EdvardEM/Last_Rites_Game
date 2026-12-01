@@ -18,7 +18,6 @@ MonoBehaviour:
     It casts its attack twice.'
   kind: 0
   rarity: 3
-  unique: 0
   extraCasts: 1
   recastDelay: 0.15
   killsPerStep: 100
