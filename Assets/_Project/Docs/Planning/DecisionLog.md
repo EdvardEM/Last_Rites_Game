@@ -2,6 +2,25 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Hellknight model: evil silver knight (from user)
+
+- [DECIDED] Knight in **full silver armour**, looks very evil. Closed knight helmet covers the face; a small gap
+  (eye slit) shows **one bright red glowing eye** that leaves a small particle trail rising upward. Holds a **long,
+  pointed blood lance**.
+- [DECIDED] Charge-up animation: holds the lance in **both hands**, **hunches forward slightly**, then dashes. At the
+  start of the charge-up the eye **flashes even brighter for a split second**.
+- [PROPOSAL] Beaked great helm, black steel horns + crest blades, spiked pauldrons / collar / couters / knees, tattered
+  crimson cape + tabard, inverted black spike on the chest. Lance: leather grip, black spiked vamplate, twisted fluted
+  blood-red point with blood running down. Lance upright at rest, leaning out to his right (leaning it forward lined it
+  up with the steep camera and it vanished).
+- [PROPOSAL] Charge = wide stance, lance lowered at the player, left fist slides onto the shaft, torso hunched + turned;
+  pose held through the dash, back to walking after the stomp. Eye flash x5 for 0.15 s + 8-spark burst.
+- [PROPOSAL] Low poly, 16 px textures, Simple Lit (reaper style), hit flash 4. Two-segment arms + legs posed by
+  two-bone IK in the generator (both fists stay on the lance, feet planted). Menu Tools/Survivors/Build Hellknight.
+- [OPEN] Old telegraph red body glow (placeholder era) still runs and tints the whole knight red while charging,
+  which hides the silver and competes with the eye flash. Keep, tone down, or drop? Asked user 2026-12-02.
+- Old placeholder (capsule, sphere eyes, box pauldrons) removed; `M_Hellknight` now unused.
+
 ## 2026-12-02 — Caster model: Wax Abbess (from user: "go with the wax abbess")
 
 - [DECIDED] Hexfire Caster look = **Wax Abbess**: demonic nun made of melted candle wax.

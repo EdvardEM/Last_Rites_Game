@@ -29,6 +29,11 @@ Then: Caster = "Wax Abbess" model (menu Tools/Survivors/Build Caster): wax nun, 
 on the telegraph (hands rise, flame grows, candles flare). MCP-checked: renders, Cast state entered in play mode, flame
 grows + flares, fireball from the hands, elite variant, console clean. Not hand-played: cast feel, read at game zoom.
 
+Then: Hellknight = evil silver knight model (menu Tools/Survivors/Build Hellknight): beaked helm, one glowing eye
+with rising spark trail, blood lance; IK-posed Charge clip (both hands on the lance, hunch) held through the dash, eye
+flash at charge start. MCP-checked: renders, three charges in a row (Charge state, eye flash x5 then cleared, sparks),
+elite variant charges, console clean. Not hand-played. [OPEN] keep / tone down / drop the old red body glow.
+
 ## Handoff — status 2026-12-02 (late session close)
 
 **START HERE (late session close 2026-12-02):** everything committed except `ProjectSettings/VersionControlSettings.asset`

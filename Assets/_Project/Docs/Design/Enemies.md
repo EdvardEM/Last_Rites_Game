@@ -124,8 +124,13 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
 - Charge ends with fire stomp: small explosion radius 2 m.
 - Joins normal waves once first boss is dead. Share of spawns rises over time.
 - First boss never killed -> Hellknights never spawn.
+- Look [DECIDED 2026-12-02]: evil knight in full silver armour, closed beaked helm, one bright red glowing eye in the
+  visor slit with a small rising spark trail, long pointed blood lance. Black horns + spikes, crimson cape. Charge-up:
+  lance in both hands, hunches forward, eye flashes brighter for a split second (x5, 0.15 s) at the start. Model:
+  `HellknightModelGenerator` (menu Tools/Survivors/Build Hellknight), assets in `Art/Characters/Hellknight`.
+  [OPEN] old red body glow during the charge still on (see DecisionLog).
 - Sound [DECIDED 2026-12-02]: `Hellknight_charge.wav` plays at every charge-up (telegraph start), cut if it dies mid-charge.
-- Built (M5): `HellknightEnemy : Enemy`, prefab `Prefabs/Enemies/Hellknight.prefab` (dark iron capsule, pauldrons, glowing visor slits),
+- Built (M5): `HellknightEnemy : Enemy`, prefab `Prefabs/Enemies/Hellknight.prefab` (model: see Look above),
   stats `ScriptableObjects/Enemies/Hellknight.asset` (HP 120, speed 4, contact 18, XP 10, knockback resist 0.8, prewarm 120).
   Charge: 1 s grace after spawn, then player <= 7 m and cooldown done -> stop + pulsing HDR red glow 0.6 s.
   Aim follows the player for the first 70% of the telegraph, then locks (dodge window).
