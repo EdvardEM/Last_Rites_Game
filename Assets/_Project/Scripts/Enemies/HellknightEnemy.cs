@@ -14,6 +14,11 @@ public class HellknightEnemy : Enemy
 
     private enum State { Chase, Telegraph, Dash, Recover }
 
+    /// <summary>Telegraph started (stops, glows, charges up). GameAudio plays the charge-up sound.</summary>
+    public static event System.Action<HellknightEnemy> ChargeStarted;
+    /// <summary>Died while still charging up: GameAudio cuts its charge-up sound.</summary>
+    public static event System.Action<HellknightEnemy> ChargeCancelled;
+
     [Header("Charge")]
     [SerializeField] private float chargeTriggerRange = 7f;
     [SerializeField] private float chargeCooldown = 3f;
@@ -148,6 +153,7 @@ public class HellknightEnemy : Enemy
     {
         state = State.Telegraph;
         stateTimer = telegraphTime;
+        ChargeStarted?.Invoke(this);
         dashDir = transform.forward;
         AimAtTarget();
         if (agent.isOnNavMesh)
@@ -226,6 +232,8 @@ public class HellknightEnemy : Enemy
 
     protected override void Die()
     {
+        if (state == State.Telegraph)
+            ChargeCancelled?.Invoke(this);
         state = State.Chase;
         SetGlow(false);
         base.Die();

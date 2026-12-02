@@ -36,6 +36,8 @@ public class GameSounds : ScriptableObject
     public Sound bloaterExplosion = new() { volume = 0.8f, pitchSpread = 0.08f };
     [Tooltip("Blasts closer together than this (s) play no extra sound (chain reactions).")]
     public float bloaterExplosionMinInterval = 0.06f;
+    [Tooltip("Hellknight charges up its dash (telegraph start). Cut short if it dies while charging.")]
+    public Sound hellknightCharge = new() { volume = 0.8f, pitchSpread = 0.05f };
     public enum WeaponSoundTrigger
     {
         /// <summary>Every volley (books spawning, a shot fired).</summary>

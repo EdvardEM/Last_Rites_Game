@@ -45,6 +45,11 @@ public class GameAudio : MonoBehaviour
     private int nextBlastSource;
     private float lastBlastSound = -10f;
 
+    private const int ChargeVoices = 3;        // one voice per charging Hellknight, stopped if it dies mid-charge
+    private readonly AudioSource[] chargeSources = new AudioSource[ChargeVoices];
+    private readonly HellknightEnemy[] chargeOwners = new HellknightEnemy[ChargeVoices];
+    private int nextChargeSource;
+
     private const float OpenCutoff = 22000f; // Hz: filter fully open = no audible change
     private AudioSource musicSource;
     private AudioLowPassFilter musicLowPass;
@@ -59,6 +64,8 @@ public class GameAudio : MonoBehaviour
             xpSources[i] = CreateSource("XpSfx" + i);
         for (int i = 0; i < BlastVoices; i++)
             blastSources[i] = CreateSource("BlastSfx" + i);
+        for (int i = 0; i < ChargeVoices; i++)
+            chargeSources[i] = CreateSource("ChargeSfx" + i);
         if (experience == null)
             experience = GetComponentInParent<PlayerExperience>();
         musicSource = CreateSource("Music");
@@ -155,6 +162,8 @@ public class GameAudio : MonoBehaviour
             if (bossDirector != null) bossDirector.BossDefeated += OnBossDefeated;
             if (relicScreen != null) { relicScreen.Ticked += OnRelicTick; relicScreen.Landed += OnRelicLanded; }
             BloaterEnemy.Exploded += OnBloaterExploded;
+            HellknightEnemy.ChargeStarted += OnHellknightCharge;
+            HellknightEnemy.ChargeCancelled += OnHellknightChargeCancelled;
         }
         else
         {
@@ -165,6 +174,8 @@ public class GameAudio : MonoBehaviour
             if (bossDirector != null) bossDirector.BossDefeated -= OnBossDefeated;
             if (relicScreen != null) { relicScreen.Ticked -= OnRelicTick; relicScreen.Landed -= OnRelicLanded; }
             BloaterEnemy.Exploded -= OnBloaterExploded;
+            HellknightEnemy.ChargeStarted -= OnHellknightCharge;
+            HellknightEnemy.ChargeCancelled -= OnHellknightChargeCancelled;
         }
     }
 
@@ -282,6 +293,42 @@ public class GameAudio : MonoBehaviour
         AudioSource source = blastSources[nextBlastSource];
         nextBlastSource = (nextBlastSource + 1) % BlastVoices;
         Play(source, sounds.bloaterExplosion);
+    }
+
+    /// <summary>Hellknight charge-up: a free voice (else the oldest), remembered so a death mid-charge can cut it.</summary>
+    private void OnHellknightCharge(HellknightEnemy knight)
+    {
+        if (sounds == null || sounds.hellknightCharge.clip == null)
+            return;
+        int voice = -1;
+        for (int i = 0; i < ChargeVoices; i++)
+            if (!chargeSources[i].isPlaying)
+            {
+                voice = i;
+                break;
+            }
+        if (voice < 0)
+        {
+            voice = nextChargeSource;
+            nextChargeSource = (nextChargeSource + 1) % ChargeVoices;
+        }
+        AudioSource source = chargeSources[voice];
+        source.clip = sounds.hellknightCharge.clip;
+        source.volume = sounds.hellknightCharge.volume;
+        source.pitch = 1f + Random.Range(-sounds.hellknightCharge.pitchSpread, sounds.hellknightCharge.pitchSpread);
+        source.Play();
+        chargeOwners[voice] = knight;
+    }
+
+    private void OnHellknightChargeCancelled(HellknightEnemy knight)
+    {
+        for (int i = 0; i < ChargeVoices; i++)
+            if (chargeOwners[i] == knight)
+            {
+                chargeOwners[i] = null;
+                if (chargeSources[i].isPlaying)
+                    chargeSources[i].Stop();
+            }
     }
 
     private void OnWaveStarted(int wave)

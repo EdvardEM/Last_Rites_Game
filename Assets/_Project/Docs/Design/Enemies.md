@@ -119,6 +119,7 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
 - Charge ends with fire stomp: small explosion radius 2 m.
 - Joins normal waves once first boss is dead. Share of spawns rises over time.
 - First boss never killed -> Hellknights never spawn.
+- Sound [DECIDED 2026-12-02]: `Hellknight_charge.wav` plays at every charge-up (telegraph start), cut if it dies mid-charge.
 - Built (M5): `HellknightEnemy : Enemy`, prefab `Prefabs/Enemies/Hellknight.prefab` (dark iron capsule, pauldrons, glowing visor slits),
   stats `ScriptableObjects/Enemies/Hellknight.asset` (HP 120, speed 4, contact 18, XP 10, knockback resist 0.8, prewarm 120).
   Charge: 1 s grace after spawn, then player <= 7 m and cooldown done -> stop + pulsing HDR red glow 0.6 s.

@@ -41,6 +41,10 @@ MonoBehaviour:
     volume: 0.7
     pitchSpread: 0.08
   bloaterExplosionMinInterval: 0.06
+  hellknightCharge:
+    clip: {fileID: 8300000, guid: dfe2688af095ddc4fad954cc41fd020b, type: 3}
+    volume: 0.8
+    pitchSpread: 0.05
   weaponSounds:
   - weapon: {fileID: 11400000, guid: 6ece56540c55e6f40aea80d6a16b74f2, type: 2}
     sound:

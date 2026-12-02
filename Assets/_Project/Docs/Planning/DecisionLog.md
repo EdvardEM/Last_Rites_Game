@@ -2,6 +2,13 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Hellknight charge sound (from user)
+
+- [DECIDED] User clip `Audio/Hellknight_charge.wav` plays **whenever the Hellknight charges up its attack**
+  (telegraph start: it stops, glows red, aims).
+- [PROPOSAL] Clip (1.09 s) runs on past the 0.6 s telegraph into the dash; it is cut if the Hellknight dies while
+  still charging. 3 voices (one per charging Hellknight), volume 0.8, pitch +-5%. `GameSounds.hellknightCharge`.
+
 ## 2026-12-02 — Bloater model: Hellfire Friar (from user: "implement your first concept")
 
 - [DECIDED] Brimstone Bloater look = concept 1 **Hellfire Friar**: demon monk swollen like a barrel, charred robe,
