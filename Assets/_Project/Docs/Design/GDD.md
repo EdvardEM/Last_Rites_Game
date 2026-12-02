@@ -57,6 +57,8 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
 ## 7. XP + leveling
 
 - [PROPOSAL] Enemies drop XP gems (soul shards). Player collects by touching (pickup radius pulls them in).
+- [DECIDED 2026-12-02] XP gems look like **souls**: transparent blue ghost flames (glowing rim + core, wispy swaying
+  tip), same size as the old shard. Shader `Survivors/SoulWisp`.
 - [DECIDED 2026-12-01] Rare pickups, rolled per enemy death (`ScriptableObjects/Pickups/PickupSettings.asset`):
   - **Magnet** (decided 1%, user-tuned to 0.8%): pulls every XP gem and every heart on the map to the player.
   - **Heart** (decided 2%, user-tuned to 0.8%): heals 30 HP, capped at max. Cannot be picked up at full health

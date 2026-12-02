@@ -16,6 +16,9 @@ Then: Imp uses the user's model (`Imp_model/imp.fbx`), skinned + Animator, gener
 blended with the model's idle (menu Tools/Survivors/Build Imp). MCP-checked: 243 imps crawling, animation ~0.5-0.9 ms
 in editor, hit flash visible, console clean. Not hand-played; no build perf test yet.
 
+Then: XP gems = transparent blue souls (`Survivors/SoulWisp` ghost-flame, menu Tools/Survivors/Build Soul Wisp). Post
+profile hue-vs-sat got a blue..violet band (0.45-0.76) so blue survives the grade. MCP-checked in play mode.
+
 ## Handoff — status 2026-12-02 (late session close)
 
 **START HERE (late session close 2026-12-02):** everything committed except `ProjectSettings/VersionControlSettings.asset`

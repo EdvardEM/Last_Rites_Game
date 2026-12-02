@@ -2,6 +2,18 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — XP gems become souls (from user)
+
+- [DECIDED] XP drops look **transparent and blue**, like the **souls slain enemies leave behind**. **Same size** as the
+  old crystal shard (~0.34 x 0.38 m).
+- [PROPOSAL] Ghost flame: teardrop mesh (round bulb, tapering curled tip), shader `Survivors/SoulWisp`: see-through
+  body, bright fresnel rim, glowing core in the bulb, tip sways + breaks into rising wisps (object-space noise).
+  Azure HDR (bloom). Spin + bob unchanged (`XpGem`). Menu Tools/Survivors/Build Soul Wisp.
+- [PROPOSAL] Post grade change (user-tuned profile, additive only): hue-vs-sat had every non-red hue at 0.12 (blue
+  rendered white-grey), and red split-toning pushes bright blue toward violet. Added 4 flat keys: band 0.45-0.76
+  (blue..violet) at 0.6. User keys (0 / 0.05 / 0.12 / 0.88 / 0.95) unchanged. Only blue/violet objects affected (only
+  the souls today). Revert = delete those 4 keys.
+
 ## 2026-12-02 — Imp crawls (from user: "Imp need animation ... Make imp crawl")
 
 - [DECIDED] Imp is **animated through its bones** and **crawls** on all fours. Replaces the static baked pose +
