@@ -11,6 +11,8 @@ public class BloaterEnemy : Enemy
 {
     private static readonly Collider[] BlastHits = new Collider[128];
     private static readonly int BaseColorProp = Shader.PropertyToID("_BaseColor");
+    private static readonly int EmissionColorProp = Shader.PropertyToID("_EmissionColor");
+    private static readonly int FuseParam = Animator.StringToHash("Fuse");
 
     /// <summary>Every Bloater blast (killed, chained or fuse ran out), at the blast centre. GameAudio plays the boom.</summary>
     public static event System.Action<Vector3> Exploded;
@@ -23,6 +25,12 @@ public class BloaterEnemy : Enemy
     [SerializeField] private Color glowColor = new(1f, 0.2f, 0.05f);
     [Tooltip("Glow pulses per second, rising during the fuse.")]
     [SerializeField] private float pulseRate = 10f;
+    [Tooltip("How far the body colour is tinted toward glowColor at full glow (1 = all the way).")]
+    [Range(0f, 1f)] [SerializeField] private float fuseTint = 1f;
+    [Tooltip("Emission colour of the glowing parts (cracks, mouth, eyes). Black = emission left alone.")]
+    [ColorUsage(false, true)] [SerializeField] private Color emberColor = Color.black;
+    [Tooltip("Emission multiplier at full glow: the cracks flare up as the fuse runs out.")]
+    [SerializeField] private float emberBoost = 4f;
 
     [Header("Blast")]
     [SerializeField] private float blastRadius = 3f;
@@ -44,6 +52,7 @@ public class BloaterEnemy : Enemy
     private bool chained;
     private float chainTimer;
     private bool glowing;
+    private Animator animator;
 
     public bool IsFusing => fusing;
 
@@ -52,6 +61,7 @@ public class BloaterEnemy : Enemy
         base.Awake();
         baseScale = transform.localScale;
         glowBlock = new MaterialPropertyBlock();
+        animator = GetComponentInChildren<Animator>();
         if (renderers.Length > 0 && renderers[0].sharedMaterial != null && renderers[0].sharedMaterial.HasProperty(BaseColorProp))
             bodyColor = renderers[0].sharedMaterial.GetColor(BaseColorProp);
     }
@@ -62,6 +72,7 @@ public class BloaterEnemy : Enemy
         chained = false;
         transform.localScale = baseScale;
         SetGlow(false);
+        SetFuseAnim(false);
         if (playerHealth == null || playerHealth.transform != target)
             playerHealth = target != null ? target.GetComponent<PlayerHealth>() : null;
     }
@@ -103,7 +114,10 @@ public class BloaterEnemy : Enemy
             return;
         float t = chained ? 1f : Mathf.Clamp01(fuseTimer / fuseTime);
         float pulse = 0.5f + 0.5f * Mathf.Sin(fuseTimer * pulseRate * (1f + 2f * t) * Mathf.PI * 2f);
-        glowBlock.SetColor(BaseColorProp, Color.Lerp(bodyColor, glowColor, Mathf.Lerp(0.3f, 1f, Mathf.Max(t, pulse))));
+        float heat = Mathf.Max(t, pulse);
+        glowBlock.SetColor(BaseColorProp, Color.Lerp(bodyColor, glowColor, Mathf.Lerp(0.3f, 1f, heat) * fuseTint));
+        if (emberColor.maxColorComponent > 0f)
+            glowBlock.SetColor(EmissionColorProp, emberColor * Mathf.Lerp(1f, emberBoost, heat));
         SetGlow(true);
     }
 
@@ -111,6 +125,7 @@ public class BloaterEnemy : Enemy
     {
         fusing = true;
         fuseTimer = 0f;
+        SetFuseAnim(true);
         if (agent.isOnNavMesh)
         {
             agent.isStopped = true;
@@ -125,6 +140,7 @@ public class BloaterEnemy : Enemy
             return;
         chained = true;
         chainTimer = chainDelay;
+        SetFuseAnim(true);
         if (agent.isOnNavMesh)
             agent.isStopped = true;
     }
@@ -181,6 +197,13 @@ public class BloaterEnemy : Enemy
             Vector3 kick = away.sqrMagnitude > 0.0001f ? away.normalized * enemyKnockback : Vector3.zero;
             enemy.TakeDamage(enemyDamage * healthMultiplier, kick);
         }
+    }
+
+    /// <summary>Model trembles with arms up while the fuse burns (Animator bool "Fuse", optional).</summary>
+    private void SetFuseAnim(bool on)
+    {
+        if (animator != null && animator.isActiveAndEnabled && animator.runtimeAnimatorController != null)
+            animator.SetBool(FuseParam, on);
     }
 
     private void SetGlow(bool on)

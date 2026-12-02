@@ -58,6 +58,11 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
   Fuse = stop, swell to 1.45x, pulsing red glow (property block only while fusing).
   Tuning on `BloaterEnemy` component of `Prefabs/Enemies/Bloater.prefab`.
 - Balance note: two-blast rule tested at 5:00 with 200 packed enemies (~30% Bloaters): 172 of 200 still died (dense packs take 2+ blasts each). Was 206 of 210 with one-blast rule. Blast to player = 35 dmg at 5:00.
+- Look [DECIDED 2026-12-02]: **Hellfire Friar** — barrel-shaped demon monk, charred robe, three iron bands (rivets,
+  spikes), ember tears + hot seams under the bands, small hood with ember eyes and a stitched-shut glowing mouth that
+  leaks smoke, stubby horns, arms, hoof feet, small censer on a chain. Waddles; during the fuse leans back, trembles,
+  throws arms up while cracks and mouth flare (emission x4). Model: `BloaterModelGenerator` (menu Tools/Survivors/Build
+  Bloater), assets in `Art/Characters/Bloater`.
 - Tech [DECIDED]: `Physics.OverlapSphere` + knockback through agent velocity (no `AddExplosionForce`: no physics step) + particle burst + short point-light flash.
 
 ### 4.3 Hexfire Caster — ranged  [DECIDED: one type shoots]

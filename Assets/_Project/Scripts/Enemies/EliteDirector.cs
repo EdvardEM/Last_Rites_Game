@@ -152,9 +152,11 @@ public class EliteDirector : MonoBehaviour
         }
         if (variant.HasProperty(EmissionColorId))
         {
+            // Keep the source's own glow (eyes, cracks, horn rims) and add the elite glow on top.
+            Color own = variant.IsKeywordEnabled("_EMISSION") ? variant.GetColor(EmissionColorId) : Color.black;
             variant.EnableKeyword("_EMISSION");
             variant.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
-            variant.SetColor(EmissionColorId, glow * (settings != null ? settings.eliteEmission : 0.12f));
+            variant.SetColor(EmissionColorId, own + glow * (settings != null ? settings.eliteEmission : 0.12f));
         }
         eliteVariants[source] = variant;
         return variant;

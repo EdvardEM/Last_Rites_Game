@@ -19,6 +19,10 @@ in editor, hit flash visible, console clean. Not hand-played; no build perf test
 Then: XP gems = transparent blue souls (`Survivors/SoulWisp` ghost-flame, menu Tools/Survivors/Build Soul Wisp). Post
 profile hue-vs-sat got a blue..violet band (0.45-0.76) so blue survives the grade. MCP-checked in play mode.
 
+Then: Bloater = "Hellfire Friar" model (menu Tools/Survivors/Build Bloater): iron-banded barrel monk, ember cracks,
+stitched glowing mouth, waddle / fuse clips, fuse flares the emission. MCP-checked: renders, waddle + fuse poses, Fuse
+state entered in play mode, elite variant, console clean. Not hand-played: fuse feel, blast timing vs. the new pose.
+
 ## Handoff — status 2026-12-02 (late session close)
 
 **START HERE (late session close 2026-12-02):** everything committed except `ProjectSettings/VersionControlSettings.asset`

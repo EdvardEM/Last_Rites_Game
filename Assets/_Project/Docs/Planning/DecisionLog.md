@@ -2,6 +2,23 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Bloater model: Hellfire Friar (from user: "implement your first concept")
+
+- [DECIDED] Brimstone Bloater look = concept 1 **Hellfire Friar**: demon monk swollen like a barrel, charred robe,
+  belly bound with **iron bands** like a giant censer, small hood, **stitched-shut glowing mouth** leaking smoke,
+  stubby arms + feet, waddles. Same size as the old capsule (~1.1 m wide, ~1.55 m tall incl. horns).
+- [PROPOSAL] Low poly, 16 px pixel textures, URP Simple Lit (same style as the reaper). Glow = one HDR emission
+  material `M_Bloater_Ember` (tears in the robe, hot seam under the two upper bands, eyes, mouth, censer slits).
+  Small censer on a chain swings from the middle band; spikes + rivets on the bands; two stubby horns through the hood.
+- [PROPOSAL] Animator: Idle (breathing belly), Walk (waddle: barrel rocks onto the planted foot), Fuse (leans back,
+  swells, trembles, arms thrown up). Fuse = bool "Fuse" set by `BloaterEnemy` (fuse + chain).
+- [PROPOSAL] Fuse glow: emission flares to x4 (`emberBoost`) instead of only a flat tint; body tint toward
+  `glowColor` halved (`fuseTint` 0.55) so the robe stays readable. Hit flash 4 (textured).
+- [PROPOSAL] Elites keep their own glow: `EliteDirector.EliteMaterial` adds the elite glow to a material's existing
+  emission instead of replacing it (imp eyes + Bloater cracks stay lit on elites).
+- Menu Tools/Survivors/Build Bloater (`BloaterModelGenerator`). Old capsule + sphere eyes removed; `M_ImpEyes` and the
+  old Bloater body material now unused.
+
 ## 2026-12-02 — Hurt + boss death sounds (from user)
 
 - [DECIDED] User clip `Audio/Taking_damage.wav` plays **every time the player takes damage** (hits that land; i-frames
