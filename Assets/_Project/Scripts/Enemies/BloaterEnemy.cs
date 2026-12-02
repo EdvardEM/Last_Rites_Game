@@ -12,6 +12,9 @@ public class BloaterEnemy : Enemy
     private static readonly Collider[] BlastHits = new Collider[128];
     private static readonly int BaseColorProp = Shader.PropertyToID("_BaseColor");
 
+    /// <summary>Every Bloater blast (killed, chained or fuse ran out), at the blast centre. GameAudio plays the boom.</summary>
+    public static event System.Action<Vector3> Exploded;
+
     [Header("Fuse")]
     [SerializeField] private float fuseRange = 2f;
     [SerializeField] private float fuseTime = 0.8f;
@@ -149,6 +152,7 @@ public class BloaterEnemy : Enemy
     {
         if (ExplosionPool.Instance != null)
             ExplosionPool.Instance.Play(center + Vector3.up * 0.6f, blastRadius);
+        Exploded?.Invoke(center);
 
         if (playerHealth != null)
         {

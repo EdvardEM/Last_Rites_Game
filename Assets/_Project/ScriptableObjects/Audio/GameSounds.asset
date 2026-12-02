@@ -28,6 +28,11 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 99e2a4c95c263094790155532177e11b, type: 3}
     volume: 0.3
     pitchSpread: 0
+  bloaterExplosion:
+    clip: {fileID: 8300000, guid: 20e5ad75c85c432408b046d48eba6129, type: 3}
+    volume: 0.8
+    pitchSpread: 0.08
+  bloaterExplosionMinInterval: 0.06
   weaponSounds:
   - weapon: {fileID: 11400000, guid: 6ece56540c55e6f40aea80d6a16b74f2, type: 2}
     sound:

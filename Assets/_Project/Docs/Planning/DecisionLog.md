@@ -2,6 +2,13 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Bloater explosion sound (from user)
+
+- [DECIDED] User-made clip `Audio/Bloater_explosion.wav` plays on **every Brimstone Bloater blast**: killed (by the
+  player or a chain) or fuse ran out.
+- [PROPOSAL] 4 round-robin voices, pitch +-8%, volume 0.8, at most one boom per 0.06 s (chain reactions do not stack
+  into one huge blast). Tune in `GameSounds` (Enemies header).
+
 ## 2026-12-02 — Reaper holds scythe with both hands (from user)
 
 - [DECIDED] Reaper holds the scythe with **both hands**. Scythe must **never hide his face**.

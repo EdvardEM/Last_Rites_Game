@@ -4,7 +4,7 @@ using UnityEngine;
 /// Plays the game event sounds from <see cref="GameSounds"/> (2D, ignores time scale):
 /// game over on player death, scythe slash on every slot-0 shot, GameSounds.weaponSounds on every
 /// volley of the listed weapons (Blood Chalice, Crossbow, Candle Wisps), boss slain on every Archfiend
-/// kill, new wave on every wave start, XP pickup on every gem (pitch rises during a quick streak,
+/// kill, new wave on every wave start, Bloater explosion on every Bloater blast, XP pickup on every gem (pitch rises during a quick streak,
 /// like Vampire Survivors; rate-limited for magnet floods). Also loops the soundtrack from game start and sweeps a
 /// low-pass filter onto it while the level-up reward screen is open (unscaled time: that screen
 /// pauses the game). Lives on the Player prefab; the spawner and boss director
@@ -39,6 +39,11 @@ public class GameAudio : MonoBehaviour
     private float lastXpPickup = -10f;
     private float lastXpSound = -10f;
 
+    private const int BlastVoices = 4;         // round-robin: overlapping booms keep their own pitch
+    private readonly AudioSource[] blastSources = new AudioSource[BlastVoices];
+    private int nextBlastSource;
+    private float lastBlastSound = -10f;
+
     private const float OpenCutoff = 22000f; // Hz: filter fully open = no audible change
     private AudioSource musicSource;
     private AudioLowPassFilter musicLowPass;
@@ -50,6 +55,8 @@ public class GameAudio : MonoBehaviour
         slashSource = CreateSource("SlashSfx");
         for (int i = 0; i < XpVoices; i++)
             xpSources[i] = CreateSource("XpSfx" + i);
+        for (int i = 0; i < BlastVoices; i++)
+            blastSources[i] = CreateSource("BlastSfx" + i);
         if (experience == null)
             experience = GetComponentInParent<PlayerExperience>();
         musicSource = CreateSource("Music");
@@ -145,6 +152,7 @@ public class GameAudio : MonoBehaviour
             if (spawner != null) spawner.WaveStarted += OnWaveStarted;
             if (bossDirector != null) bossDirector.BossDefeated += OnBossDefeated;
             if (relicScreen != null) { relicScreen.Ticked += OnRelicTick; relicScreen.Landed += OnRelicLanded; }
+            BloaterEnemy.Exploded += OnBloaterExploded;
         }
         else
         {
@@ -154,6 +162,7 @@ public class GameAudio : MonoBehaviour
             if (spawner != null) spawner.WaveStarted -= OnWaveStarted;
             if (bossDirector != null) bossDirector.BossDefeated -= OnBossDefeated;
             if (relicScreen != null) { relicScreen.Ticked -= OnRelicTick; relicScreen.Landed -= OnRelicLanded; }
+            BloaterEnemy.Exploded -= OnBloaterExploded;
         }
     }
 
@@ -248,6 +257,20 @@ public class GameAudio : MonoBehaviour
     {
         if (sounds != null)
             Play(oneShots, sounds.bossSlain);
+    }
+
+    /// <summary>Bloater blast: round-robin voices, rate-limited so a chain reaction is not one huge stack.</summary>
+    private void OnBloaterExploded(Vector3 position)
+    {
+        if (sounds == null || sounds.bloaterExplosion.clip == null)
+            return;
+        float now = Time.unscaledTime;
+        if (now - lastBlastSound < sounds.bloaterExplosionMinInterval)
+            return;
+        lastBlastSound = now;
+        AudioSource source = blastSources[nextBlastSource];
+        nextBlastSource = (nextBlastSource + 1) % BlastVoices;
+        Play(source, sounds.bloaterExplosion);
     }
 
     private void OnWaveStarted(int wave)

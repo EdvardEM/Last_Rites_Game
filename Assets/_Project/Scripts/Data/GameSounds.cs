@@ -24,6 +24,12 @@ public class GameSounds : ScriptableObject
     public Sound bossSlain = new() { volume = 1f };
     [Tooltip("Every new wave.")]
     public Sound newWave = new() { volume = 0.9f };
+
+    [Header("Enemies")]
+    [Tooltip("Every Brimstone Bloater blast: killed, chained, or its fuse ran out.")]
+    public Sound bloaterExplosion = new() { volume = 0.8f, pitchSpread = 0.08f };
+    [Tooltip("Blasts closer together than this (s) play no extra sound (chain reactions).")]
+    public float bloaterExplosionMinInterval = 0.06f;
     public enum WeaponSoundTrigger
     {
         /// <summary>Every volley (books spawning, a shot fired).</summary>
