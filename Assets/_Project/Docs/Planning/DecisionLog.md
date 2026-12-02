@@ -2,6 +2,14 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Hurt + boss death sounds (from user)
+
+- [DECIDED] User clip `Audio/Taking_damage.wav` plays **every time the player takes damage** (hits that land; i-frames
+  already space them out). `Audio/Boss_death.wav` plays **every time the boss dies**.
+- [PROPOSAL] Boss death plays together with the existing `Boss_slain` stinger (both on boss kill); clear
+  `GameSounds.bossSlain` clip to keep only the new one. Hurt: volume 0.7, pitch +-6%, own source. Boss death: 0.8.
+- User volume tweaks in `GameSounds` (scythe 0.2, Bloater 0.7, two weapon sounds) committed with it.
+
 ## 2026-12-02 — XP gems become souls (from user)
 
 - [DECIDED] XP drops look **transparent and blue**, like the **souls slain enemies leave behind**. **Same size** as the

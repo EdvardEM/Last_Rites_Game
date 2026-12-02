@@ -18,26 +18,34 @@ MonoBehaviour:
     pitchSpread: 0
   scytheSlash:
     clip: {fileID: 8300000, guid: 51fe2520f57fc804abc1591974fd207a, type: 3}
-    volume: 0.3
+    volume: 0.2
     pitchSpread: 0.08
   bossSlain:
     clip: {fileID: 8300000, guid: 54adfadb2b63fb94f96fd23af36d7d13, type: 3}
     volume: 0.4
     pitchSpread: 0
+  bossDeath:
+    clip: {fileID: 8300000, guid: 1dfe8d222f70f044b8b0e7f19dafc1ca, type: 3}
+    volume: 0.8
+    pitchSpread: 0
   newWave:
     clip: {fileID: 8300000, guid: 99e2a4c95c263094790155532177e11b, type: 3}
     volume: 0.3
     pitchSpread: 0
+  playerHurt:
+    clip: {fileID: 8300000, guid: b22ed30ef1dece940baf904e5b3f7fba, type: 3}
+    volume: 0.7
+    pitchSpread: 0.06
   bloaterExplosion:
     clip: {fileID: 8300000, guid: 20e5ad75c85c432408b046d48eba6129, type: 3}
-    volume: 0.8
+    volume: 0.7
     pitchSpread: 0.08
   bloaterExplosionMinInterval: 0.06
   weaponSounds:
   - weapon: {fileID: 11400000, guid: 6ece56540c55e6f40aea80d6a16b74f2, type: 2}
     sound:
       clip: {fileID: 8300000, guid: 4272e0a4575e4cb42aff054745d3f17f, type: 3}
-      volume: 0.3
+      volume: 0.2
       pitchSpread: 0.05
     trigger: 0
     minInterval: 0
@@ -65,7 +73,7 @@ MonoBehaviour:
   - weapon: {fileID: 11400000, guid: 8108b0a7c817abf46a7b9744e04526f5, type: 2}
     sound:
       clip: {fileID: 8300000, guid: 6db2339f1a18985489cc8b8b93c7dd96, type: 3}
-      volume: 0.6
+      volume: 0.65
       pitchSpread: 0.05
     trigger: 0
     minInterval: 0

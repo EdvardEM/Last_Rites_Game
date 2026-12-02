@@ -2,9 +2,9 @@ using UnityEngine;
 
 /// <summary>
 /// Plays the game event sounds from <see cref="GameSounds"/> (2D, ignores time scale):
-/// game over on player death, scythe slash on every slot-0 shot, GameSounds.weaponSounds on every
-/// volley of the listed weapons (Blood Chalice, Crossbow, Candle Wisps), boss slain on every Archfiend
-/// kill, new wave on every wave start, Bloater explosion on every Bloater blast, XP pickup on every gem (pitch rises during a quick streak,
+/// game over on player death, hurt on every hit that lands on the player, scythe slash on every slot-0 shot, GameSounds.weaponSounds on every
+/// volley of the listed weapons (Blood Chalice, Crossbow, Candle Wisps), boss slain + boss death on every
+/// Archfiend kill, new wave on every wave start, Bloater explosion on every Bloater blast, XP pickup on every gem (pitch rises during a quick streak,
 /// like Vampire Survivors; rate-limited for magnet floods). Also loops the soundtrack from game start and sweeps a
 /// low-pass filter onto it while the level-up reward screen is open (unscaled time: that screen
 /// pauses the game). Lives on the Player prefab; the spawner and boss director
@@ -28,6 +28,7 @@ public class GameAudio : MonoBehaviour
 
     private AudioSource oneShots;   // game over, boss, wave
     private AudioSource slashSource; // own source: random pitch per slash
+    private AudioSource hurtSource;  // own source: random pitch per hit
     private AudioSource[] weaponSources = new AudioSource[0]; // one per weaponSounds entry (own pitch)
     private float[] lastWeaponSound = new float[0];
     private bool subscribed;
@@ -53,6 +54,7 @@ public class GameAudio : MonoBehaviour
     {
         oneShots = CreateSource("Sfx");
         slashSource = CreateSource("SlashSfx");
+        hurtSource = CreateSource("HurtSfx");
         for (int i = 0; i < XpVoices; i++)
             xpSources[i] = CreateSource("XpSfx" + i);
         for (int i = 0; i < BlastVoices; i++)
@@ -146,7 +148,7 @@ public class GameAudio : MonoBehaviour
         subscribed = on;
         if (on)
         {
-            if (health != null) health.Died += OnDied;
+            if (health != null) { health.Died += OnDied; health.Damaged += OnDamaged; }
             if (weapons != null) { weapons.WeaponFired += OnWeaponFired; weapons.DamageTick += OnDamageTick; }
             if (experience != null) experience.XpCollected += OnXpCollected;
             if (spawner != null) spawner.WaveStarted += OnWaveStarted;
@@ -156,7 +158,7 @@ public class GameAudio : MonoBehaviour
         }
         else
         {
-            if (health != null) health.Died -= OnDied;
+            if (health != null) { health.Died -= OnDied; health.Damaged -= OnDamaged; }
             if (weapons != null) { weapons.WeaponFired -= OnWeaponFired; weapons.DamageTick -= OnDamageTick; }
             if (experience != null) experience.XpCollected -= OnXpCollected;
             if (spawner != null) spawner.WaveStarted -= OnWaveStarted;
@@ -167,6 +169,12 @@ public class GameAudio : MonoBehaviour
     }
 
     private void OnDied() => Play(oneShots, sounds != null ? sounds.gameOver : default);
+
+    private void OnDamaged(float amount)
+    {
+        if (sounds != null)
+            Play(hurtSource, sounds.playerHurt);
+    }
 
     private void OnWeaponFired(int slot, WeaponInstance weapon)
     {
@@ -256,7 +264,10 @@ public class GameAudio : MonoBehaviour
     private void OnBossDefeated(int appearance)
     {
         if (sounds != null)
+        {
             Play(oneShots, sounds.bossSlain);
+            Play(oneShots, sounds.bossDeath);
+        }
     }
 
     /// <summary>Bloater blast: round-robin voices, rate-limited so a chain reaction is not one huge stack.</summary>

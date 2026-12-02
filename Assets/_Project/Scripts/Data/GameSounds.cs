@@ -20,10 +20,16 @@ public class GameSounds : ScriptableObject
     public Sound gameOver = new() { volume = 1f };
     [Tooltip("Every scythe attack (slot 0 fires).")]
     public Sound scytheSlash = new() { volume = 0.6f, pitchSpread = 0.08f };
-    [Tooltip("Every Archfiend kill.")]
+    [Tooltip("Every Archfiend kill (stinger).")]
     public Sound bossSlain = new() { volume = 1f };
+    [Tooltip("Every Archfiend kill, played together with bossSlain (empty clip = off).")]
+    public Sound bossDeath = new() { volume = 0.8f };
     [Tooltip("Every new wave.")]
     public Sound newWave = new() { volume = 0.9f };
+
+    [Header("Player")]
+    [Tooltip("Every hit that lands on the player (i-frames already space them out).")]
+    public Sound playerHurt = new() { volume = 0.7f, pitchSpread = 0.06f };
 
     [Header("Enemies")]
     [Tooltip("Every Brimstone Bloater blast: killed, chained, or its fuse ran out.")]
