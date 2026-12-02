@@ -3,6 +3,16 @@
 Build order. Each milestone = playable. Deadline: [OPEN] — ask user.
 MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
+## Update 2026-12-02 (night): bigger map + cathedral walls
+
+Floor 147 x 147 m (6x area), walls on all 4 sides with lancet + rose windows and 24 pixel-art religious portraits,
+18 extra pillars, NavMesh rebaked (DecisionLog "Bigger map + cathedral walls"). Menu Tools/Survivors/Build Cathedral
+Walls (`CathedralWallGenerator`: wall + portrait meshes, glass atlas, scene objects, PlatformSides; materials made
+once) and Tools/Survivors/Bake Portraits (`PixelPortraitGenerator`). Rebake NavMesh after a wall rebuild.
+MCP-checked in play mode: near-wall fade hole, wave spawned near the west wall stays inside, wall collider blocks the
+player, console clean. Not hand-played: fade radius feel (7 m, `CathedralWallFade.radius`), long runs on the big map,
+build perf.
+
 ## Update 2026-12-02 (after late close): low-poly reaper
 
 Player reaper restyled: low poly, floating, no legs, black + crimson (DecisionLog "Low-poly floating reaper").

@@ -123,6 +123,9 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
   legs (ragged robe hem). Black robe + crimson accents, gold buckle, black void face with glowing red eyes, tattered
   cape, glowing claw tips with pixel sparks. Holds the scythe with both hands, diagonal across the front, blade
   out to his right: scythe never hides the face. Toon version kept as backup (`Art/Characters/Reaper_ToonBackup`).
+- Map [DECIDED 2026-12-02]: 147 x 147 m stone floor (6x the first 60 x 60 m area), walled on all 4 sides. Walls 13 m
+  high: rose window per side, lancet pairs + oculi, 24 big pixel-art religious portraits (6 designs). Near walls
+  (south, west) fade around the player. 31 gothic pillars as obstacles. Menu Tools/Survivors/Build Cathedral Walls.
 - Level built with ProBuilder (course requirement). Pews + pillars = obstacles for NavMesh.
 - Asset sources: ProBuilder blockout, free Asset Store packs, or Unity AI asset generation (package installed). Decide in M6.
 

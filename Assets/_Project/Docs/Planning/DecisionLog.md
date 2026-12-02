@@ -2,6 +2,28 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Bigger map + cathedral walls (from user)
+
+- [DECIDED] Map **6x the area**: floor 60 x 60 m -> **147 x 147 m** (each side x2.45). User picked area, not side.
+- [DECIDED] **Walls on all 4 sides** with **lancet + rose windows** and **big portraits of religious pixel art**.
+- [DECIDED] Near walls (south + west, between camera and player) stay full height and **fade**: a dithered
+  see-through hole around the player (shader `Survivors/CathedralWall`, global `_SurvivorsWallFade` from
+  `CathedralWallFade`, radius 7 m).
+- [DECIDED] Portraits **drawn in code** (no AI generation): 6 paintings, 48 x 64 px, gilded pointed-arch altarpiece
+  style: Madonna and Child, Archangel and Demon, Holy Rood, Saint with Candle, Lamb of God, Trumpet of Judgement.
+- [DECIDED] **Scatter a few more pillars** over the new area (18 added, `Pillar_00..17`, 13 m spacing, none in the
+  old 56 x 56 m centre). User pillars untouched.
+- [PROPOSAL] Wall = 13 m high, 1.2 m thick, 15 bays of 9.8 m per side: rose window (7 m) in the middle bay, lancet
+  pairs + small oculus, portrait bays (4.3 x 5.6 m painting + short lancet above). 6 portraits per wall, 24 total.
+  Pilasters, plinth, string course, stepped cornice inside; buttresses outside. Stained glass = pixel-art atlas,
+  HDR emission 1.6 (bloom).
+- [PROPOSAL] Walls **cast no shadows**: sun sits south-east, so the south wall dropped a ~12 m dark band along the
+  near edge, where the wall already hides floor. Toggle = Cast Shadows on the 4 wall renderers.
+- Floor tiling kept at 8 m per stone tile (`M_StoneFloor` 7.5 -> 18.375). `PlatformSides` rebuilt at 76.5 m with a
+  floor rim under the walls (NavMesh ignores it). NavMesh rebaked (also covers the 6 user pillar copies).
+- Spawn ring / recycle distance unchanged (18-22 m / 30 m). MCP-checked: wave near the west wall, 0 enemies
+  outside the walls, player blocked by the wall collider.
+
 ## 2026-12-02 — Session close (2): user tuning committed
 
 User Inspector edits found uncommitted at close, committed as-is (never revert, memory "User Inspector tuning"):
