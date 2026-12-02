@@ -99,6 +99,8 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
 - Palette: cold grey/blue stone, warm candle orange, deep red accents, coloured stained-glass light.
 - Lighting: dim ambient, moonlight beams (directional/spot) through windows, candle point lights, baked GI for static stone.
 - Readability: enemies + projectiles must pop vs dark floor -> rim light / emissive edges / outline shader.
+- Player character [DECIDED 2026-12-02]: toon / anime shading, Wuthering Waves inspired (`Survivors/ToonCharacter`):
+  hard cel shadows with crimson tint, red terminator line, crisp light-side rim, thin dark outline, glowing ember eyes.
 - Level built with ProBuilder (course requirement). Pews + pillars = obstacles for NavMesh.
 - Asset sources: ProBuilder blockout, free Asset Store packs, or Unity AI asset generation (package installed). Decide in M6.
 

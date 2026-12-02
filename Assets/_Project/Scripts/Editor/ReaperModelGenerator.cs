@@ -4,14 +4,17 @@ using UnityEditor.Animations;
 using UnityEngine;
 
 /// <summary>
-/// Builds the player reaper (Megabonk-like: chunky low-poly, flat facets, tiny point-filtered pixel
-/// textures, exaggerated proportions): tattered black robe + mantle + crimson cord, big drooping hood
+/// Builds the player reaper (Megabonk-like: chunky low-poly, tiny point-filtered pixel textures,
+/// exaggerated proportions): tattered black robe + mantle + crimson cord, big drooping hood
 /// with a pitch-black face and faint ember eyes, bony hands, oversized scythe in the right hand.
 /// Output in Assets/_Project/Art/Characters/Reaper: part meshes, textures, materials, Idle + Walk
 /// + Swing clips, an Animator Controller (1D blend on "Speed" + additive "Attack" layer with the
 /// swing) and ReaperModel.prefab (updated in place on rebuild).
+/// Look: toon materials on shader Survivors/ToonCharacter (cel shading, tinted shadows, rim, outline);
+/// meshes get auto-smoothed shading normals + outline normals in UV3 (ToonNormals).
 /// Rig (paths used by the clips): Hips, Hips/Head, Hips/ArmL, Hips/ArmR, Hips/ArmR/Scythe, FootL, FootR.
-/// Menu: Tools/Survivors/Build Reaper.
+/// Menu: Tools/Survivors/Build Reaper (all), Build Reaper Look (materials + meshes only),
+/// Reset Reaper Toon Materials (presets back on).
 /// </summary>
 public static class ReaperModelGenerator
 {
@@ -34,24 +37,22 @@ public static class ReaperModelGenerator
 
     private const float HoodFaceCos = 0.9397f; // cos(20 deg): 9-sided hood, a flat face looks forward
 
+    // Toon look (Survivors/ToonCharacter). Faces meeting under this angle share a shading normal
+    // (lathes 6-10 sides read smooth, boxes and the blade keep hard edges). 0 = faceted again.
+    public const string ToonShaderName = "Survivors/ToonCharacter";
+    private const float ShadingSmoothAngle = 65f;
+
+    private sealed class Look
+    {
+        public Material Cloth, Bone, Wood, Metal, Trim, Void, Eyes;
+        public Mesh Robe, Hood, ArmL, ArmR, Scythe, Foot;
+    }
+
     [MenuItem("Tools/Survivors/Build Reaper")]
     public static void Build()
     {
         EnsureFolder();
-        var cloth = Mat("M_Reaper_Cloth", Tex("T_Reaper_Cloth", ClothPixel), 0.12f, 0f);
-        var bone = Mat("M_Reaper_Bone", Tex("T_Reaper_Bone", BonePixel), 0.25f, 0f);
-        var wood = Mat("M_Reaper_Wood", Tex("T_Reaper_Wood", WoodPixel), 0.2f, 0f);
-        var metal = Mat("M_Reaper_Metal", Tex("T_Reaper_Metal", MetalPixel), 0.65f, 0.85f);
-        var trim = Mat("M_Reaper_Trim", Tex("T_Reaper_Trim", TrimPixel), 0.3f, 0f);
-        var voidMat = UnlitMat("M_Reaper_Void", Color.black);
-        var eyes = UnlitMat("M_Reaper_Eyes", new Color(0.5f, 0.05f, 0.03f));
-
-        var robe = SaveMesh("Reaper_Robe", BuildRobe());
-        var hood = SaveMesh("Reaper_Hood", BuildHood());
-        var armL = SaveMesh("Reaper_ArmL", BuildArm(false));
-        var armR = SaveMesh("Reaper_ArmR", BuildArm(true));
-        var scythe = SaveMesh("Reaper_Scythe", BuildScythe());
-        var foot = SaveMesh("Reaper_Foot", BuildFoot());
+        var look = BuildLook(false);
 
         var idle = SaveClip("Reaper_Idle", 2f, IdlePose);
         var walk = SaveClip("Reaper_Walk", 0.5f, WalkPose);
@@ -71,13 +72,13 @@ public static class ReaperModelGenerator
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 
-            var hips = Part("Hips", root.transform, HipsPos, HipsRot, robe, cloth, trim);
-            Part("Head", hips, HeadPos, Vector3.zero, hood, cloth, voidMat, eyes);
-            Part("ArmL", hips, ArmLPos, ArmLRot, armL, cloth, bone);
-            var armRT = Part("ArmR", hips, ArmRPos, ArmRRot, armR, cloth, bone);
-            Part("Scythe", armRT, ScythePos, ScytheRot, scythe, wood, metal, trim);
-            Part("FootL", root.transform, FootLPos, Vector3.zero, foot, cloth);
-            Part("FootR", root.transform, FootRPos, Vector3.zero, foot, cloth);
+            var hips = Part("Hips", root.transform, HipsPos, HipsRot, look.Robe, look.Cloth, look.Trim);
+            Part("Head", hips, HeadPos, Vector3.zero, look.Hood, look.Cloth, look.Void, look.Eyes);
+            Part("ArmL", hips, ArmLPos, ArmLRot, look.ArmL, look.Cloth, look.Bone);
+            var armRT = Part("ArmR", hips, ArmRPos, ArmRRot, look.ArmR, look.Cloth, look.Bone);
+            Part("Scythe", armRT, ScythePos, ScytheRot, look.Scythe, look.Wood, look.Metal, look.Trim);
+            Part("FootL", root.transform, FootLPos, Vector3.zero, look.Foot, look.Cloth);
+            Part("FootR", root.transform, FootRPos, Vector3.zero, look.Foot, look.Cloth);
 
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
         }
@@ -90,6 +91,49 @@ public static class ReaperModelGenerator
         }
         AssetDatabase.SaveAssets();
         Debug.Log("Reaper built: " + PrefabPath);
+    }
+
+    /// <summary>
+    /// Textures, toon materials and meshes only: no clip, controller or prefab rebuild. The prefab
+    /// points at these assets, which are updated in place.
+    /// </summary>
+    [MenuItem("Tools/Survivors/Build Reaper Look")]
+    public static void BuildLookOnly()
+    {
+        EnsureFolder();
+        BuildLook(false);
+        AssetDatabase.SaveAssets();
+        Debug.Log("Reaper look built (toon materials + meshes)");
+    }
+
+    /// <summary>Puts the toon presets below back on the reaper materials (drops Inspector tuning).</summary>
+    [MenuItem("Tools/Survivors/Reset Reaper Toon Materials")]
+    public static void ResetToonMaterials()
+    {
+        EnsureFolder();
+        BuildLook(true);
+        AssetDatabase.SaveAssets();
+        Debug.Log("Reaper toon materials reset to generator presets");
+    }
+
+    private static Look BuildLook(bool resetToon)
+    {
+        return new Look
+        {
+            Cloth = ToonMat("M_Reaper_Cloth", Tex("T_Reaper_Cloth", ClothPixel), ClothToon, resetToon),
+            Bone = ToonMat("M_Reaper_Bone", Tex("T_Reaper_Bone", BonePixel), BoneToon, resetToon),
+            Wood = ToonMat("M_Reaper_Wood", Tex("T_Reaper_Wood", WoodPixel), WoodToon, resetToon),
+            Metal = ToonMat("M_Reaper_Metal", Tex("T_Reaper_Metal", MetalPixel), MetalToon, resetToon),
+            Trim = ToonMat("M_Reaper_Trim", Tex("T_Reaper_Trim", TrimPixel), TrimToon, resetToon),
+            Void = UnlitMat("M_Reaper_Void", Color.black),
+            Eyes = UnlitMat("M_Reaper_Eyes", EyeGlow),
+            Robe = SaveMesh("Reaper_Robe", BuildRobe()),
+            Hood = SaveMesh("Reaper_Hood", BuildHood()),
+            ArmL = SaveMesh("Reaper_ArmL", BuildArm(false)),
+            ArmR = SaveMesh("Reaper_ArmR", BuildArm(true)),
+            Scythe = SaveMesh("Reaper_Scythe", BuildScythe()),
+            Foot = SaveMesh("Reaper_Foot", BuildFoot()),
+        };
     }
 
     // ---------- Meshes (built in model space, then moved to the part pivot) ----------
@@ -485,6 +529,7 @@ public static class ReaperModelGenerator
     {
         var mesh = new Mesh();
         m.ToMesh(mesh);
+        ToonNormals.Apply(mesh, ShadingSmoothAngle);
         return mesh;
     }
 
@@ -498,7 +543,24 @@ public static class ReaperModelGenerator
             AssetDatabase.CreateAsset(built, path);
             return built;
         }
-        EditorUtility.CopySerialized(built, mesh);
+        // Copy through the Mesh API, not CopySerialized: CopySerialized updates the asset but leaves
+        // the GPU buffer with the old vertex layout until reload (outline UV3 + smooth normals missing).
+        mesh.Clear();
+        mesh.indexFormat = built.indexFormat;
+        mesh.SetVertices(built.vertices);
+        mesh.SetNormals(built.normals);
+        mesh.SetTangents(built.tangents);
+        var uv = new System.Collections.Generic.List<Vector2>();
+        built.GetUVs(0, uv);
+        mesh.SetUVs(0, uv);
+        var outline = new System.Collections.Generic.List<Vector3>();
+        built.GetUVs(ToonNormals.OutlineUvChannel, outline);
+        if (outline.Count > 0)
+            mesh.SetUVs(ToonNormals.OutlineUvChannel, outline);
+        mesh.subMeshCount = built.subMeshCount;
+        for (int i = 0; i < built.subMeshCount; i++)
+            mesh.SetTriangles(built.GetTriangles(i), i);
+        mesh.RecalculateBounds();
         mesh.name = name;
         Object.DestroyImmediate(built);
         EditorUtility.SetDirty(mesh);
@@ -525,19 +587,90 @@ public static class ReaperModelGenerator
             AssetDatabase.CreateFolder("Assets/_Project/Art/Characters", "Reaper");
     }
 
-    private static Material Mat(string name, Texture2D tex, float smooth, float metal)
+    // ---------- Toon presets (Wuthering Waves-inspired cel look, see Survivors/ToonCharacter) ----------
+    // Colours are sRGB. The post grade keeps only reds saturated, so the palette leans on value
+    // contrast + crimson accents: slate lit tones, crimson-black shadows, red terminator lines.
+
+    /// <summary>Starting values for one toon material. Applied when the material first switches to the
+    /// toon shader, or on Reset; later rebuilds keep Inspector tuning.</summary>
+    private sealed class ToonPreset
+    {
+        public Color Flat, Shadow, Terminator, Outline;
+        public Color Highlight = new(1f, 1f, 1f, 0f);
+        public Color Rim = new(1.1f, 0.98f, 0.95f, 1f);
+        public Color RimShadow = new(0.25f, 0.02f, 0.03f, 1f);
+        public float Detail = 0.3f, HighlightSize = 0.05f, RimThreshold = 0.78f, OutlineWidth = 1.6f;
+    }
+
+    private static readonly ToonPreset ClothToon = new()
+    {
+        Flat = new Color(0.12f, 0.11f, 0.15f), Shadow = new Color(0.5f, 0.2f, 0.3f),
+        Terminator = new Color(0.85f, 0.06f, 0.1f, 0.6f), Outline = new Color(0.06f, 0.012f, 0.025f),
+        Detail = 0.25f,
+    };
+
+    private static readonly ToonPreset TrimToon = new()
+    {
+        Flat = new Color(0.82f, 0.05f, 0.09f), Shadow = new Color(0.5f, 0.14f, 0.3f),
+        Terminator = new Color(1f, 0.35f, 0.2f, 0.5f), Outline = new Color(0.2f, 0f, 0.03f),
+        Highlight = new Color(1f, 0.85f, 0.8f, 0.5f), HighlightSize = 0.04f, Detail = 0.25f,
+    };
+
+    private static readonly ToonPreset BoneToon = new()
+    {
+        Flat = new Color(0.95f, 0.9f, 0.78f), Shadow = new Color(0.7f, 0.5f, 0.55f),
+        Terminator = new Color(0.95f, 0.3f, 0.25f, 0.45f), Outline = new Color(0.22f, 0.09f, 0.09f),
+        Highlight = new Color(1f, 1f, 1f, 0.35f), HighlightSize = 0.04f, Detail = 0.2f, OutlineWidth = 1.2f,
+    };
+
+    private static readonly ToonPreset WoodToon = new()
+    {
+        Flat = new Color(0.42f, 0.22f, 0.12f), Shadow = new Color(0.5f, 0.25f, 0.32f),
+        Terminator = new Color(0.9f, 0.2f, 0.1f, 0.35f), Outline = new Color(0.1f, 0.03f, 0.02f),
+        Highlight = new Color(1f, 0.9f, 0.8f, 0.2f), Detail = 0.4f,
+    };
+
+    private static readonly ToonPreset MetalToon = new()
+    {
+        Flat = new Color(0.6f, 0.62f, 0.68f), Shadow = new Color(0.35f, 0.3f, 0.45f),
+        Terminator = new Color(0.9f, 0.2f, 0.2f, 0.3f), Outline = new Color(0.05f, 0.04f, 0.06f),
+        Highlight = new Color(1.6f, 1.5f, 1.5f, 1f), HighlightSize = 0.08f, Detail = 0.85f,
+        Rim = new Color(1.4f, 1.3f, 1.3f, 1f),
+    };
+
+    /// <summary>HDR ember eyes: above the Bloom threshold, so they glow inside the black hood.</summary>
+    private static readonly Color EyeGlow = new(2f, 0.16f, 0.06f);
+
+    private static Material ToonMat(string name, Texture2D tex, ToonPreset p, bool reset)
     {
         string path = $"{Folder}/{name}.mat";
+        var shader = Shader.Find(ToonShaderName);
         var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-        if (m == null)
+        bool fresh = m == null;
+        if (fresh)
         {
-            m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            m = new Material(shader);
             AssetDatabase.CreateAsset(m, path);
+        }
+        if (fresh || reset || m.shader != shader)
+        {
+            m.shader = shader; // in place: Player.prefab keeps its references
+            m.shaderKeywords = new string[0];
+            m.SetColor("_FlatColor", p.Flat);
+            m.SetFloat("_TexDetail", p.Detail);
+            m.SetColor("_ShadowColor", p.Shadow);
+            m.SetColor("_TerminatorColor", p.Terminator);
+            m.SetColor("_HighlightColor", p.Highlight);
+            m.SetFloat("_HighlightSize", p.HighlightSize);
+            m.SetColor("_RimColor", p.Rim);
+            m.SetColor("_RimShadowColor", p.RimShadow);
+            m.SetFloat("_RimThreshold", p.RimThreshold);
+            m.SetColor("_OutlineColor", p.Outline);
+            m.SetFloat("_OutlineWidth", p.OutlineWidth);
+            m.SetColor("_EmissionColor", Color.black);
         }
         m.SetTexture("_BaseMap", tex);
         m.SetColor("_BaseColor", Color.white);
-        m.SetFloat("_Smoothness", smooth);
-        m.SetFloat("_Metallic", metal);
         EditorUtility.SetDirty(m);
         return m;
     }

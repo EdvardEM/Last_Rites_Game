@@ -190,6 +190,7 @@ Git repo on `main` (see CLAUDE.md "GIT"). No remote.
 ## M6 — Cathedral + lighting
 - [x] Look pass (2026-12-01): grey rugged stone platform (procedural baked textures), void edges, Kill Knight inspired post stack + vignette.
 - [x] Gothic compound piers (procedural, 3 variants) + drifting void fog around the platform (custom shader). (2026-12-01)
+- [x] Player reaper toon shading, Wuthering Waves inspired (`Survivors/ToonCharacter`, outline pass, smooth normals). (2026-12-02)
 - ProBuilder cathedral: nave, aisles, pillars, pews, altar.
 - Materials, moonlight + candles, baked GI, re-bake NavMesh.
 - Particles: candle flames, dust motes.

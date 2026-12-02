@@ -47,6 +47,7 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 - Game ends only on player death.
 - **Relics** (passive, unlimited count, **one of each per run**) drop from **elite enemies** in a chest; chest = slot-machine reel lands on one relic. Relics: Multicast Madness (pick weapon, casts twice), Grimoire of Forbidden Knowledge (+5% damage / 100 kills after pickup, max +25%), Unlimited Potential (+10% EXP), Enhanced Weaponry (+2 projectiles all weapons), Boots of Swiftness (+25% move speed), Eye of the Abyss (mark nearest enemy every 10 s, marked kill explodes), Lucky Devil (higher rarity odds).
 - Art: gothic, inside a cathedral.
+- Player character shading: toon / vivid / stylized, Wuthering Waves inspired (user 2026-12-02).
 
 Roster (names approved, stats = proposal): Imp (swarmer), Brimstone Bloater (exploder),
 Hexfire Caster (ranged), The Archfiend (boss), Hellknight (post-boss). Details: `Design/Enemies.md`.
@@ -69,6 +70,8 @@ Mapping to game features: `Planning/RequirementsMapping.md`. Keep coverage when 
 - Unity AI Assistant package installed. Unity MCP connected: use `Unity_RunCommand` for editor actions.
 - Installed (M0): `com.unity.ai.navigation` 2.0.17 (NavMesh), `com.unity.probuilder` 6.1.4, `com.unity.cinemachine` 6.6.0 (camera = Cinemachine, [DECIDED]).
 - Player model: procedural low-poly reaper (Megabonk-like, user 2026-12-01), nested prefab `Art/Characters/Reaper/ReaperModel.prefab` under `Player/Model`; rebuild via menu Tools/Survivors/Build Reaper. Animator `Reaper.controller` (Idle/Walk blend on `Speed`) driven by `PlayerModelAnimator`. Collider is still the CharacterController capsule. Scythe swing = additive "Attack" layer, triggered by `PlayerWeapons.WeaponFired` (slot 0). Generator updates prefab + controller in place: never delete/recreate them (breaks Player.prefab references).
+- Player look = toon (Wuthering Waves inspired, user 2026-12-02): shader `Survivors/ToonCharacter` on `M_Reaper_Cloth/Bone/Wood/Metal/Trim` (cel step, tinted shadow, terminator line, rim, stepped highlight, outline pass `SRPDefaultUnlit` = front-face hull pushed back in depth). Meshes: auto-smoothed normals + outline normals in UV3 (`ToonNormals`). Menu Tools/Survivors/Build Reaper Look (materials + meshes only), Reset Reaper Toon Materials (presets back; otherwise rebuilds keep Inspector tuning). `_BaseColor` = hit-flash tint. Eyes = URP Unlit HDR (bloom).
+- Editor gotcha: `EditorUtility.CopySerialized` into an existing Mesh asset leaves the GPU buffer stale until reload (new vertex channels missing in shaders). Reaper generator copies via the Mesh API.
 - Scythe slash: shader `Survivors/BloodSlash` (`M_BloodSlash`) + `BloodSlashTrail` -> shared `BloodTrailEmitter` (`Prefabs/VFX/BloodTrail.prefab`, created once at load by pool prewarm; droplets + plane-collision splats, no physics engine). Menu Tools/Survivors/Build Blood FX.
 - Input: read project-wide actions via `InputSystem.actions.FindAction("Player/Move")`. Added `Player/Zoom` (wheel, d-pad y).
 - Camera: `IsoCameraRig` on Cinemachine camera (pitch 50, yaw 45, zoom = visible half-height). Orthographic default; F2 swaps to perspective in play (debug).

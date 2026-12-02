@@ -2,6 +2,28 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Toon shading on the player reaper (from user)
+
+- [DECIDED] Player character gets a toon / vivid / stylized look, Wuthering Waves inspired. Shading only: model, rig,
+  animations and the low-poly silhouette stay.
+- Research (public sources thin: official UE interview blocked, Zhihu breakdown 403). Used traits shared by Kuro's
+  WuWa and the Genshin / Star Rail family of anime renderers: one hard cel step (ramp) with a hue-shifted shadow colour
+  per material instead of grey, a saturated line on the light/shadow edge, crisp rim light on the lit side, thin
+  coloured outlines (darkened base hue, not pure black), stepped stylized speculars, emissive accents that bloom, and
+  character lighting kept partly independent of the scene light (WuWa curves character brightness separately).
+- [PROPOSAL] Shader `Survivors/ToonCharacter` (custom HLSL, URP Forward+): half-Lambert cel step x cast shadow
+  (shadow faded near the terminator against self-shadow acne), shadow tint, terminator line, stepped Blinn-Phong
+  highlight, stepped Fresnel rim (threshold 0.78 because the 50 deg iso camera sees vertical cloth at N.V <= 0.64),
+  point lights stepped, no SSAO / GI. Outline = front-face hull pushed out 1.6 px (at 1080p) along a smoothed normal
+  in UV3 and pushed 0.1 m back in depth (a back-face hull fails on the open robe / hood shells seen from above).
+- [PROPOSAL] Palette fits the post grade (only reds keep saturation): dark slate robe, crimson-black shadows, red
+  terminator lines, white light-side rim, vivid crimson cord, ivory bone with rosy shadows, eyes HDR ember red
+  (2, 0.16, 0.06) so Bloom makes them glow. Pixel textures kept at 20-40 % detail (85 % on the blade).
+- [PROPOSAL] Meshes: auto-smoothed shading normals (65 deg) instead of flat facets, so cel shadows curve.
+  `ReaperModelGenerator.ShadingSmoothAngle = 0` brings the faceted look back.
+- Toon values live on the materials (Inspector-tunable). Rebuilds keep them; menu Tools/Survivors/Reset Reaper Toon
+  Materials puts the generator presets back.
+
 ## 2026-12-02 — Session close: user tuning committed (from user: "save any progress")
 
 - User Inspector tuning, kept as is: Blood Chalice projectileSpeed 6 -> 8; Unholy Pentagram cooldown (tick) 1 -> 0.5 s,
