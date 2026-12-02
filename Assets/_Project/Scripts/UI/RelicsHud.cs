@@ -4,8 +4,9 @@ using UnityEngine.UI;
 
 /// <summary>
 /// HUD list of held relics under the weapon slots, in rarity colours:
-/// "Grimoire of Forbidden Knowledge +10%", "Multicast Madness: Crossbow".
-/// Rebuilt only when relics, a Grimoire tier or the weapons change (no per-frame strings).
+/// "Grimoire of Forbidden Knowledge +10%", "Multicast Madness: Crossbow". Then held artifacts in the
+/// artifact colour: "Artifact of Ruin  Lv 3  Damage +9%".
+/// Rebuilt only when relics, artifacts, a Grimoire tier or the weapons change (no per-frame strings).
 /// </summary>
 public class RelicsHud : MonoBehaviour
 {
@@ -13,6 +14,7 @@ public class RelicsHud : MonoBehaviour
     [SerializeField] private PlayerWeapons weapons;
     [SerializeField] private UpgradeSettings upgradeSettings;
     [SerializeField] private Text label;
+    [SerializeField] private ArtifactInventory artifacts;
 
     private readonly StringBuilder sb = new();
 
@@ -22,6 +24,8 @@ public class RelicsHud : MonoBehaviour
             relics.Changed += Refresh;
         if (weapons != null)
             weapons.WeaponsChanged += Refresh;
+        if (artifacts != null)
+            artifacts.Changed += Refresh;
         Refresh();
     }
 
@@ -31,6 +35,8 @@ public class RelicsHud : MonoBehaviour
             relics.Changed -= Refresh;
         if (weapons != null)
             weapons.WeaponsChanged -= Refresh;
+        if (artifacts != null)
+            artifacts.Changed -= Refresh;
     }
 
     private void Refresh()
@@ -63,6 +69,18 @@ public class RelicsHud : MonoBehaviour
                         sb.Append(" x").Append(w.Multicasts + 1);
                     sb.Append('\n');
                 }
+        if (artifacts != null)
+        {
+            string hex = ColorUtility.ToHtmlStringRGB(Color.Lerp(artifacts.CardColor, Color.white, 0.25f));
+            foreach (ArtifactInventory.Held h in artifacts.Owned)
+            {
+                sb.Append("<color=#").Append(hex).Append('>').Append(h.data.displayName).Append("</color>");
+                sb.Append("  Lv ").Append(h.level);
+                if (h.level >= h.data.MaxLevel)
+                    sb.Append(" (max)");
+                sb.Append("  ").Append(h.data.statLabel).Append(' ').Append(h.data.BonusText(h.level)).Append('\n');
+            }
+        }
         label.text = sb.ToString();
     }
 

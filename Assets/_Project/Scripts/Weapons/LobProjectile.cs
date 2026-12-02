@@ -114,7 +114,7 @@ public class LobProjectile : Projectile
             Vector3 away = enemy.transform.position - center;
             away.y = 0f;
             Vector3 kick = away.sqrMagnitude > 0.0001f ? away.normalized * push : Vector3.zero;
-            enemy.TakeDamage(amount, kick);
+            enemy.TakeDamage(DamageFor(enemy, amount), kick);
         }
     }
 }

@@ -81,6 +81,21 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
 - No relic left to find: chest gives a Legendary upgrade pick instead. HUD lists held relics under the weapon slots.
 - Data: `RelicData` assets + `RelicSettings` (pool, elites, reel) in `ScriptableObjects/Relics`.
 
+## 7c. Artifacts  [DECIDED 2026-12-02]
+
+- Player stat boosts from level-up. Every level-up shows a **4th card** (rightmost) with one artifact.
+- Hold **max 4** different artifacts. Slot free -> card can be a new artifact or an upgrade of a held one.
+  All 4 slots used -> only upgrades of held artifacts.
+- First pick = level 1. Each artifact can be **upgraded 5 times** (max level 6 = +18%). Creation: 1 upgrade (max +2).
+- **No rarity.** Flat value per level. Card + HUD use one artifact colour (`ArtifactSettings.cardColor`).
+- Nothing left to offer (4 held, all max) -> no 4th card.
+- Artifacts, per level: **Ruin** +3% damage, **Knowledge** +3% EXP, **Expansion** +3% size, **Agility** +3% fire
+  rate, **Vitality** +3% max HP (extra max HP also heals), **Creation** +1 projectile on every weapon, **Slaying** +3%
+  damage vs bosses and elites, **Haste** +3% projectile flight speed.
+- Global bonuses stack with relics and weapon upgrades. They are applied at fire time and can go past upgrade caps.
+- HUD: held artifacts listed under the relics ("Artifact of Ruin  Lv 3  Damage +9%").
+- Data: `ArtifactData` assets + `ArtifactSettings` (pool, max held, colour) in `ScriptableObjects/Artifacts`.
+
 ## 8. Game over + restart
 
 - [DECIDED] Game runs until player dies. No win condition. No time limit.

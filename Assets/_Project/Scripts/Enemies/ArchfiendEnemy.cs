@@ -14,6 +14,8 @@ public class ArchfiendEnemy : Enemy
 
     private enum State { Chase, NovaWindup, SlamTelegraph }
 
+    public override bool IsBoss => true;
+
     [Header("Nova")]
     [SerializeField] private float novaCooldown = 6f;
     [SerializeField] private float novaWindup = 0.6f;

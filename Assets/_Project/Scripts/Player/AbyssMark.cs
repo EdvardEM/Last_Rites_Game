@@ -5,7 +5,7 @@ using UnityEngine;
 /// Mark of the Abyss relic. Charges every markInterval seconds (charged right at pickup). While charged,
 /// a glowing eye floats above the player; the next kill uses the charge and the killed enemy explodes:
 /// enemies in markExplosionRadius take its max HP x markExplosionHealthFraction (at least
-/// markExplosionMinDamage, x PlayerWeapons.DamageMultiplier) and get knocked back. Then the timer restarts.
+/// markExplosionMinDamage, x PlayerWeapons.TotalDamageMultiplier) and get knocked back. Then the timer restarts.
 /// Blast kills never chain (the charge is already used). The eye is made at load.
 /// </summary>
 public class AbyssMark : MonoBehaviour
@@ -140,7 +140,7 @@ public class AbyssMark : MonoBehaviour
         float radius = relic.markExplosionRadius;
         float damage = Mathf.Max(relic.markExplosionMinDamage, source.MaxHealth * relic.markExplosionHealthFraction);
         if (weapons != null)
-            damage *= weapons.DamageMultiplier;
+            damage *= weapons.TotalDamageMultiplier;
 
         if (ExplosionPool.Instance != null)
             ExplosionPool.Instance.Play(center + Vector3.up * 0.6f, radius);

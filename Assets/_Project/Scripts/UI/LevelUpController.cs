@@ -7,6 +7,8 @@ using UnityEngine.UI;
 /// On level-up: pause, show 3 cards, apply the pick, resume. Queues several level-ups in a row.
 /// Free slot -> UpgradeSettings.newWeaponCards new-weapon cards (random weapon + rarity), rest =
 /// upgrades for held weapons. Slots full -> upgrade cards only. Each card rolls its own rarity.
+/// A 4th card (rightmost) offers an artifact: new while an artifact slot is free, else an upgrade of a
+/// held one below max level (ArtifactInventory.Roll). No rarity, artifact colour. Gone when none is left.
 /// Boss rewards use the same cards and go before queued level-ups: every Archfiend kill = pick a held
 /// weapon (scythe too) to raise one rarity tier; once every held weapon is Legendary, every weapon
 /// gets a Legendary upgrade instead (cards list them, any click applies all).
@@ -28,7 +30,7 @@ public class LevelUpController : MonoBehaviour
     }
 
     /// <summary>RarityUp = boss pick (slot + next rarity). BossUpgrade = one of the "all weapons" boss upgrades.</summary>
-    private enum OfferKind { Upgrade, NewWeapon, Multicast, RarityUp, BossUpgrade }
+    private enum OfferKind { Upgrade, NewWeapon, Multicast, RarityUp, BossUpgrade, Artifact }
 
     /// <summary>Queued reward: Archfiend drop, Legendary upgrade cards (empty chest), or a relic chest.</summary>
     private enum RewardKind { BossReward, LegendaryUpgrades, RelicChest }
@@ -42,6 +44,7 @@ public class LevelUpController : MonoBehaviour
         public WeaponInstance weapon;  // Upgrade, BossUpgrade
         public WeaponStat stat;        // Upgrade, BossUpgrade
         public float amount;           // Upgrade, BossUpgrade
+        public ArtifactData artifact;  // Artifact
     }
 
     /// <summary>Card objects in the panel: one per weapon slot for boss + multicast picks.</summary>
@@ -66,6 +69,8 @@ public class LevelUpController : MonoBehaviour
     [Header("Relics")]
     [SerializeField] private RelicInventory relics;
     [SerializeField] private RelicChestScreen relicScreen;
+    [Header("Artifacts")]
+    [SerializeField] private ArtifactInventory artifacts;
 
     private readonly List<Offer> candidates = new();
     private readonly List<RewardKind> pendingRewards = new();
@@ -272,7 +277,8 @@ public class LevelUpController : MonoBehaviour
     private void FillCard(int index, in Offer offer)
     {
         Card card = cards[index];
-        Color rarityColor = upgradeSettings.RarityColor(offer.rarity);
+        bool isArtifact = offer.kind == OfferKind.Artifact;
+        Color rarityColor = isArtifact && artifacts != null ? artifacts.CardColor : upgradeSettings.RarityColor(offer.rarity);
         string rarityName = RarityName(offer.rarity);
         // With a rarity label the description stays plain; without one the tag goes into the text.
         string tag = card.rarity != null
@@ -281,7 +287,19 @@ public class LevelUpController : MonoBehaviour
         float mult = upgradeSettings.Tier(offer.rarity).weaponDamageMultiplier;
         string label;
 
-        if (offer.kind == OfferKind.NewWeapon)
+        if (isArtifact)
+        {
+            ArtifactData a = offer.artifact;
+            int level = artifacts != null ? artifacts.Level(a) : 0;
+            label = level == 0 ? "ARTIFACT  ·  NEW" : $"ARTIFACT  ·  LV {level} → {level + 1}";
+            card.title.text = a.displayName;
+            string bonus = level == 0
+                ? $"{a.statLabel} {a.BonusText(1)}"
+                : $"{a.statLabel} {a.BonusText(level)} → {a.BonusText(level + 1)}";
+            string cap = level + 1 >= a.MaxLevel ? "\nMax level." : "";
+            card.description.text = $"{bonus}{cap}";
+        }
+        else if (offer.kind == OfferKind.NewWeapon)
         {
             string bonus = mult > 1.001f ? $"\nDamage x{mult:0.##}" : "";
             label = $"NEW  ·  {rarityName}";
@@ -395,6 +413,11 @@ public class LevelUpController : MonoBehaviour
             int j = Random.Range(0, i + 1);
             (shown[i], shown[j]) = (shown[j], shown[i]);
         }
+
+        // 4th card: artifact (always rightmost).
+        ArtifactData artifact = artifacts != null ? artifacts.Roll() : null;
+        if (artifact != null && shownCount < CardCount)
+            shown[shownCount++] = new Offer { kind = OfferKind.Artifact, artifact = artifact };
     }
 
     /// <summary>
@@ -519,6 +542,10 @@ public class LevelUpController : MonoBehaviour
                 for (int i = 0; i < shownCount; i++)
                     if (shown[i].kind == OfferKind.BossUpgrade)
                         weapons.ApplyUpgrade(shown[i].weapon, shown[i].stat, shown[i].amount, upgradeSettings);
+                break;
+            case OfferKind.Artifact:
+                if (artifacts != null)
+                    artifacts.Grant(offer.artifact);
                 break;
             case OfferKind.Multicast:
                 if (multicastRelic != null)

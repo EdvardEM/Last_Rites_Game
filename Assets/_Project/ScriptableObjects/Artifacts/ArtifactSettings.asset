@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f037900076dfd848af97d48043982bc, type: 3}
+  m_Name: ArtifactSettings
+  m_EditorClassIdentifier: Assembly-CSharp::ArtifactSettings
+  artifactPool:
+  - {fileID: 11400000, guid: 61f5afcd7da3af64c8d162131ba3e610, type: 2}
+  - {fileID: 11400000, guid: 5092ba71077657b4d870f7c984f54614, type: 2}
+  - {fileID: 11400000, guid: 3cd84f8192db4334f8914ec5621e331e, type: 2}
+  - {fileID: 11400000, guid: 4749dd17d5e0fa94a8cbfe27261df680, type: 2}
+  - {fileID: 11400000, guid: 8675ea762b8adb34781e17019eb755c7, type: 2}
+  - {fileID: 11400000, guid: c0f33845ad575b24a9476b51d2d0ac9f, type: 2}
+  - {fileID: 11400000, guid: 9272645ae30ee564b8e1376119cf190c, type: 2}
+  - {fileID: 11400000, guid: 55b3dc8c2d12c244abf24767a4c99929, type: 2}
+  maxHeld: 4
+  cardColor: {r: 0.2, g: 0.75, b: 0.7, a: 1}

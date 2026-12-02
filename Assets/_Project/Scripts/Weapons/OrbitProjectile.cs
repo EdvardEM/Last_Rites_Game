@@ -91,7 +91,7 @@ public class OrbitProjectile : Projectile
             if (nextHit.TryGetValue(enemy, out float t) && now < t)
                 continue;
             nextHit[enemy] = now + rehitInterval;
-            enemy.TakeDamage(damage, direction * knockback);
+            enemy.TakeDamage(DamageFor(enemy, damage), direction * knockback);
             hit++;
         }
         // One report per frame per book (sound hook; GameSounds minInterval keeps crowds from spamming).

@@ -35,6 +35,9 @@ public class Projectile : MonoBehaviour
     public WeaponData Source { get; set; }
     public PlayerWeapons Launcher { get; set; }
 
+    /// <summary>Damage for a hit on <paramref name="enemy"/>: launcher bonus vs bosses / elites (Slaying).</summary>
+    protected float DamageFor(Enemy enemy, float amount) => Launcher != null ? amount * Launcher.DamageAgainst(enemy) : amount;
+
     protected virtual void Awake()
     {
         trails = GetComponentsInChildren<TrailRenderer>(true);
@@ -102,7 +105,7 @@ public class Projectile : MonoBehaviour
             if (!Overlaps[i].TryGetComponent(out Enemy enemy) || !enemy.IsAlive || !alreadyHit.Add(enemy))
                 continue;
 
-            enemy.TakeDamage(damage, direction * knockback);
+            enemy.TakeDamage(DamageFor(enemy, damage), direction * knockback);
 
             if (pierceLeft <= 0)
             {

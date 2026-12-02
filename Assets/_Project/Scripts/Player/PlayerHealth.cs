@@ -11,7 +11,9 @@ public class PlayerHealth : MonoBehaviour
     private float invulnerableUntil;
 
     public float Current { get; private set; }
-    public float Max => data.maxHealth;
+    public float Max => data.maxHealth * MaxHealthMultiplier;
+    /// <summary>Artifact of Vitality: max HP multiplier. Set via SetMaxHealthMultiplier.</summary>
+    public float MaxHealthMultiplier { get; private set; } = 1f;
     public bool IsDead { get; private set; }
     public bool IsInvulnerable => Time.time < invulnerableUntil;
 
@@ -28,6 +30,16 @@ public class PlayerHealth : MonoBehaviour
 
     private void Start()
     {
+        HealthChanged?.Invoke(Current, Max);
+    }
+
+    /// <summary>New max HP multiplier. Extra max HP is added to current HP too (missing HP stays the same).</summary>
+    public void SetMaxHealthMultiplier(float multiplier)
+    {
+        float oldMax = Max;
+        MaxHealthMultiplier = Mathf.Max(0.01f, multiplier);
+        if (!IsDead)
+            Current = Mathf.Clamp(Current + (Max - oldMax), 1f, Max);
         HealthChanged?.Invoke(Current, Max);
     }
 

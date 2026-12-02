@@ -2,6 +2,19 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Artifacts (from user)
+
+- [DECIDED] New level-up reward: **artifacts**, player stat boosts. Max **4** held. Each artifact upgrades **5 times**
+  max. Artifact of Creation upgrades once only (+1 -> +2 projectiles).
+- [DECIDED] Artifacts: Ruin +3% damage, Knowledge +3% EXP, Expansion +3% size, Agility +3% fire rate, Vitality +3%
+  health, Creation +1 projectile, Slaying +3% boss + elite damage, Haste +3% projectile flight speed (not fire rate).
+- [DECIDED] Offered on a **4th level-up card** (the 3 weapon cards stay as they are). **No rarity**: flat 3% per level.
+- [PROPOSAL] First pick = level 1, then 5 upgrades -> max level 6 (+18%). Matches "Creation upgrades once -> +2".
+- [PROPOSAL] 4th card picks at random among offerable artifacts (new while a slot is free + held below max).
+  Nothing offerable -> no 4th card. Card sits rightmost, teal artifact colour.
+- [PROPOSAL] Vitality raises current HP by the same amount as max HP. Ruin also boosts the Mark of the Abyss blast.
+  Slaying counts the Archfiend + elite enemies, weapon hits only.
+
 ## 2026-12-02 — Relic rebalance (from user)
 
 - [DECIDED] **Multicast Madness**: repeat cast deals 50% damage (`RelicData.recastDamage` 0.5). First cast unchanged.

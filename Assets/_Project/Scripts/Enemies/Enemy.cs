@@ -37,6 +37,8 @@ public class Enemy : MonoBehaviour
 
     /// <summary>Elite: drops a relic chest on death (EliteDirector).</summary>
     public bool IsElite { get; private set; }
+    /// <summary>Boss enemy (Archfiend). Artifact of Slaying hits it harder.</summary>
+    public virtual bool IsBoss => false;
 
     public EnemyData Data => data;
     public bool IsAlive { get; private set; }

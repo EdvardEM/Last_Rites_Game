@@ -29,8 +29,28 @@ public class PlayerWeapons : MonoBehaviour
     public bool HasFreeSlot => weapons.Count < MaxSlots;
     /// <summary>Global damage multiplier on every weapon (relics, e.g. Grimoire). Applied at fire time.</summary>
     public float DamageMultiplier { get; set; } = 1f;
-    /// <summary>Extra projectiles per volley on every weapon (Enhanced Weaponry). Beyond the upgrade cap.</summary>
+    /// <summary>Extra projectiles per volley on every weapon (Enhanced Weaponry, Artifact of Creation). Beyond the upgrade cap.</summary>
     public int ExtraProjectiles { get; set; }
+    /// <summary>Artifact of Ruin: extra weapon damage (0.03 = +3%), stacks with DamageMultiplier.</summary>
+    public float ArtifactDamageBonus { get; set; }
+    /// <summary>Artifact of Expansion: weapon size multiplier. Applied at fire time.</summary>
+    public float SizeMultiplier { get; set; } = 1f;
+    /// <summary>Artifact of Agility: fire rate multiplier (cooldowns divided by it).</summary>
+    public float FireRateMultiplier { get; set; } = 1f;
+    /// <summary>Artifact of Haste: projectile flight speed multiplier. Applied at fire time.</summary>
+    public float ProjectileSpeedMultiplier { get; set; } = 1f;
+    /// <summary>Artifact of Slaying: weapon damage multiplier against bosses and elites.</summary>
+    public float EliteDamageMultiplier { get; set; } = 1f;
+
+    /// <summary>All global damage bonuses (relics + artifacts) on top of each weapon's own damage.</summary>
+    public float TotalDamageMultiplier => DamageMultiplier * (1f + ArtifactDamageBonus);
+
+    /// <summary>Damage factor for a hit on <paramref name="enemy"/> (Slaying vs bosses and elites).</summary>
+    public float DamageAgainst(Enemy enemy) =>
+        enemy != null && (enemy.IsElite || enemy.IsBoss) ? EliteDamageMultiplier : 1f;
+
+    /// <summary>Weapon cooldown after fire-rate bonuses.</summary>
+    public float Cooldown(WeaponInstance weapon) => weapon.Stats.cooldown / Mathf.Max(0.01f, FireRateMultiplier);
 
     /// <summary>Raised after a weapon is added, replaced or upgraded (HUD refresh).</summary>
     public event Action WeaponsChanged;
@@ -147,7 +167,7 @@ public class PlayerWeapons : MonoBehaviour
             if (weapon.CooldownTimer > 0f)
                 continue;
             // Orbiting books: the cooldown starts once they are gone (duration), upgrades only shorten the rest.
-            weapon.CooldownTimer += weapon.Stats.cooldown + Mathf.Max(0f, weapon.Stats.duration);
+            weapon.CooldownTimer += Cooldown(weapon) + Mathf.Max(0f, weapon.Stats.duration);
             Fire(weapon);
             WeaponFired?.Invoke(slot, weapon);
             if (weapon.Multicasts > 0)
@@ -159,8 +179,8 @@ public class PlayerWeapons : MonoBehaviour
     }
 
     /// <summary>Repeats always fit inside one cooldown, so fast weapons never drop a recast.</summary>
-    private static float RecastDelay(WeaponInstance weapon) =>
-        Mathf.Min(weapon.RecastDelay, weapon.Stats.cooldown / (weapon.Multicasts + 1));
+    private float RecastDelay(WeaponInstance weapon) =>
+        Mathf.Min(weapon.RecastDelay, Cooldown(weapon) / (weapon.Multicasts + 1));
 
     /// <param name="damageScale">Extra damage factor (multicast repeats fire weaker).</param>
     private void Fire(WeaponInstance weapon, float damageScale = 1f)
@@ -175,7 +195,9 @@ public class PlayerWeapons : MonoBehaviour
         Vector3 aimPoint = aim != null ? aim.AimPoint : transform.position + forward * 5f;
 
         WeaponStats stats = weapon.Stats;
-        stats.damage *= DamageMultiplier * damageScale;
+        stats.damage *= TotalDamageMultiplier * damageScale;
+        stats.size *= SizeMultiplier;
+        stats.projectileSpeed *= ProjectileSpeedMultiplier;
 
         if (weapon.Data.firePattern == WeaponFirePattern.Aura)
         {
