@@ -5,7 +5,7 @@ Working title: TBD. Solo/team size + deadline: TBD.
 
 ## Status (2026-12-02)
 
-M0-M4 done. M5 steps 1-5 (waves + scaling, Bloater, Caster, Archfiend + drops, Hellknight) + pickups + 4 weapon slots done. Since then: Diablo level-up screen, relics + elites + chest reel, boss rarity-up drop, Pentagram + Grimoire weapons, lots of audio. Next = rebake NavMesh (6 user pillars), then debug keys -> MVP done.
+M0-M4 done. M5 steps 1-5 (waves + scaling, Bloater, Caster, Archfiend + drops, Hellknight) + pickups + 4 weapon slots done. Since then: Diablo level-up screen, relics + elites + chest reel, boss rarity-up drop, Pentagram + Grimoire weapons, lots of audio. Since then (12-02 late): relic rebalance, 8 artifacts (4th level-up card) + artifact HUD row, user balance pass (DecisionLog "Session close: user balance pass"). Next = rebake NavMesh (6 user pillars), then debug keys -> MVP done.
 User tuned many SO values by hand (DecisionLog 2026-12-01). Legendary 5% on level-up cards + damagePerMinute 0 confirmed by user (DecisionLog). Read "Handoff" at top of `Planning/Roadmap.md` first: what exists, what is untested, how to test via MCP.
 Git repo: branch `main`, Git LFS for binaries (`.gitattributes`), no remote. Unity Version Control disconnected; git only.
 
@@ -23,7 +23,7 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 - 3D world, isometric top-down camera, **orthographic**. Vampire Survivors-inspired.
 - One playable character. Moves in all directions.
 - **Player aims with mouse. Weapons fire automatically.** Player only aims. Faint ground ring + arrow under player shows aim direction.
-- Imp dies in **two scythe hits** (Imp HP 20, scythe damage 15 after user tuning). Imp speed 4, contact damage 15.
+- Imp dies in **two scythe hits** (Imp HP 20, scythe damage 18 after user tuning 12-02). Imp speed 4, contact damage 15.
 - Starts with unique weapon: **scythe that shoots projectiles**. Scythe can **never be replaced** (slot 1).
 - All weapons ranged, projectiles with varying damage + speed.
 - New weapons offered at random on level-up, in **rarity tiers**. Max **4 weapons** held (was 3, changed 2026-12-01).
@@ -37,7 +37,7 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 - Boss kit: Nova ring, Ground Slam, Summon at 50%. Per appearance HP x1.5, dmg x1.25, cooldowns -10%. Spawns 50% while boss lives. Next boss 30 s after kill if mark passed.
 - **4th enemy type spawns only after first boss is killed.** Stronger than the other types.
 - Weapon pool (M4): Crossbow, Stained-Glass Shards, Censer Bomb, Candle Wisps, Blood Chalice. Bell cut. + Unholy Pentagram (aura, tick damage inside a sigil under the player; user-tuned tick 0.5 s, size 1.5) and Cursed Grimoire (2 books orbit, rest 3 s; user-tuned 5 s out, speed 10), user 2026-12-02.
-- Free slot -> level-up = **2 new-weapon cards + 1 upgrade**. Cards roll Common/Rare/Epic/Legendary **57/28/10/5** (Legendary 5% per card, 2026-12-01).
+- Free slot -> level-up = **2 new-weapon cards + 1 upgrade**. Cards roll Common/Rare/Epic/Legendary **57/28/10/5** (Legendary 5% per card, 2026-12-01); user retuned asset to 81/15/3/1 (12-02).
 - Enemy damage growth over time **off for now** (`damagePerMinute` 0, user 2026-12-01). HP + spawn rate still grow.
 - New weapon rarity multiplies base damage (x1 / x1.25 / x1.5; Legendary x2).
 - Waves + scaling per `Spawning_Scaling.md` 3, trickle base 1/s. Far enemies (> 30 m) recycle to spawn ring.
@@ -45,7 +45,7 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 - Bloater: every blast hurts player in range (fused or killed). Killed/chained blasts also hurt enemies; Imp needs two blasts.
 - Legendary = x2 damage, no bonus effect. Explosions = OverlapSphere + agent knockback (no AddExplosionForce).
 - Game ends only on player death.
-- **Relics** (passive, unlimited count, **one of each per run**) drop from **elite enemies** in a chest; chest = slot-machine reel lands on one relic. Relics: Multicast Madness (pick weapon, casts twice, repeat 50% damage), Grimoire of Forbidden Knowledge (+5% damage / 100 kills after pickup, max +25%), Unlimited Potential (+10% EXP), Enhanced Weaponry (+1 projectile all weapons), Boots of Swiftness (+25% move speed), Mark of the Abyss (every 10 s, next kill explodes), Lucky Devil (higher rarity odds).
+- **Relics** (passive, unlimited count, **one of each per run**) drop from **elite enemies** in a chest; chest = slot-machine reel lands on one relic. Relics: Multicast Madness (pick weapon, casts twice, repeat 50% damage), Grimoire of Forbidden Knowledge (+5% damage / 100 kills after pickup, max +25%), Unlimited Potential (+10% EXP), Enhanced Weaponry (+1 projectile all weapons), Boots of Swiftness (+10% move speed, user 12-02), Mark of the Abyss (every 5 s user-tuned, next kill explodes), Lucky Devil (higher rarity odds, luck 0.15).
 - **Artifacts** (user 2026-12-02): player stat boosts on a **4th level-up card**. Max **4** held, each **5 upgrades** max (Creation 1). No rarity, flat per level: Ruin +3% damage, Knowledge +3% EXP, Expansion +3% size, Agility +3% fire rate, Vitality +3% max HP, Creation +1 projectile, Slaying +3% boss + elite damage, Haste +3% projectile speed.
 - Art: gothic, inside a cathedral.
 - Player character shading: toon / vivid / stylized, Wuthering Waves inspired (user 2026-12-02).

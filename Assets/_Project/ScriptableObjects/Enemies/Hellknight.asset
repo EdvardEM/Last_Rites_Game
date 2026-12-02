@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   displayName: Hellknight
   prefab: {fileID: 8713955247509046240, guid: 8198cff7b10e95846834c45025e93309, type: 3}
-  maxHealth: 120
+  maxHealth: 60
   moveSpeed: 4
-  contactDamage: 18
-  xpValue: 10
+  contactDamage: 30
+  xpValue: 12
   knockbackResist: 0.8
   firstAppearMinute: 0
   spawnWeight:

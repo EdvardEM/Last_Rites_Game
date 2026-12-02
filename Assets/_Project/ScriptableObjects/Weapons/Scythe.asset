@@ -15,8 +15,9 @@ MonoBehaviour:
   displayName: Reaper's Scythe
   description: Spectral crescent flies at cursor. Cuts through foes.
   projectilePrefab: {fileID: 5610315672734114642, guid: 4b20c6d84902b8b48914c29ba6e0c4af, type: 3}
+  firePattern: 0
   baseStats:
-    damage: 15
+    damage: 18
     projectileSpeed: 15
     cooldown: 1
     projectileCount: 1
@@ -25,4 +26,5 @@ MonoBehaviour:
     range: 10
     size: 1.5
     knockback: 3
+    duration: 0
   upgradableStats: 000000000100000002000000030000000400000005000000i

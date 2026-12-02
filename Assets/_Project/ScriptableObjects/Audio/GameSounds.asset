@@ -60,7 +60,7 @@ MonoBehaviour:
   - weapon: {fileID: 11400000, guid: 8108b0a7c817abf46a7b9744e04526f5, type: 2}
     sound:
       clip: {fileID: 8300000, guid: 6db2339f1a18985489cc8b8b93c7dd96, type: 3}
-      volume: 0.4
+      volume: 0.6
       pitchSpread: 0.05
     trigger: 0
     minInterval: 0
@@ -77,7 +77,7 @@ MonoBehaviour:
     pitchSpread: 0.04
   relicReveal:
     clip: {fileID: 8300000, guid: 1d4953eada2e40248928cb57ecbe777f, type: 3}
-    volume: 0.3
+    volume: 0.15
     pitchSpread: 0
   xpPickup:
     clip: {fileID: 8300000, guid: 61180b1f11ae2184ba1b83821d4a59cf, type: 3}
@@ -88,7 +88,7 @@ MonoBehaviour:
   xpStreakResetTime: 0.6
   xpMinInterval: 0.035
   soundtrack:
-    clip: {fileID: 8300000, guid: 7c4f8893c3ed7b646be8974417d146c3, type: 3}
+    clip: {fileID: 8300000, guid: 701a27bdcd565184bb99f0129f265453, type: 3}
     volume: 0.75
     pitchSpread: 0
   rewardLowPassCutoff: 500

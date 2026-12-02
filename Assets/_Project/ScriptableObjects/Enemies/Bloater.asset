@@ -17,7 +17,8 @@ MonoBehaviour:
   maxHealth: 20
   moveSpeed: 4.5
   contactDamage: 0
-  xpValue: 2
+  xpValue: 4
+  knockbackResist: 0
   firstAppearMinute: 1
   spawnWeight:
     serializedVersion: 2
@@ -52,5 +53,6 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  requiresBossKill: 0
   prewarmCount: 120
   repathInterval: 0.25

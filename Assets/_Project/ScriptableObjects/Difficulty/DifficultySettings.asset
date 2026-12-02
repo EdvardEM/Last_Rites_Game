@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DifficultySettings
   spawnsPerSecond: 1
   trickleGrowthPerMinute: 1.12
-  waveSizeBase: 5
+  waveSizeBase: 15
   waveSizePerMinute: 2
-  waveIntervalStart: 20
+  waveIntervalStart: 60
   waveIntervalDropPerMinute: 0.6
   minWaveInterval: 8
   waveSpawnsPerFrame: 8
-  healthPerMinute: 0.2
+  healthPerMinute: 0.3
   damagePerMinute: 0
   spawnRadiusMin: 18
   spawnRadiusMax: 22

@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 372ee1debf716d242afa167c47ec7fb7, type: 3}
   m_Name: PlayerData
   m_EditorClassIdentifier: Assembly-CSharp::PlayerData
-  moveSpeed: 6
+  moveSpeed: 5
   acceleration: 500
   turnSpeed: 5000
   maxHealth: 100
-  invulnerabilityDuration: 0.5
+  invulnerabilityDuration: 0.3
   pickupRadius: 2
   xpBase: 5
   xpPerLevel: 10

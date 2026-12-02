@@ -16,8 +16,9 @@ MonoBehaviour:
   prefab: {fileID: 733758538003914901, guid: bf50e15b6028bfb4199441e55394c683, type: 3}
   maxHealth: 15
   moveSpeed: 3
-  contactDamage: 4
-  xpValue: 2
+  contactDamage: 10
+  xpValue: 4
+  knockbackResist: 0
   firstAppearMinute: 2
   spawnWeight:
     serializedVersion: 2
@@ -43,5 +44,6 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  requiresBossKill: 0
   prewarmCount: 80
   repathInterval: 0.25

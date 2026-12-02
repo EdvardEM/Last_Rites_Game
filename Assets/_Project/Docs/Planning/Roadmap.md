@@ -3,7 +3,31 @@
 Build order. Each milestone = playable. Deadline: [OPEN] — ask user.
 MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
-## Handoff — status 2026-12-02 (end of session)
+## Handoff — status 2026-12-02 (late session close)
+
+**START HERE (late session close 2026-12-02):** everything committed except `ProjectSettings/VersionControlSettings.asset`
+(mode "Unity Version Control", git-only per CLAUDE.md, still [OPEN], ask user) and `.mcp.json` (user's local MCP config).
+User's Inspector tuning committed at close, logged in DecisionLog "Session close: user balance pass" (Mark of the Abyss 5 s,
+Boots +10%, Lucky Devil 0.15, rarity weights 81/15/3/1, waves 15 every 60 s, Scythe 18, Crossbow 9 / 0.4 s, enemy XP up,
+Archfiend HP 800, elites from 1:00 every 120 s x10 HP, player speed 5, Soundtrack2.flac as music). Docs + CLAUDE.md
+"Locked decisions" still list the older numbers in places: assets win (never revert, memory "User Inspector tuning").
+
+Built this session (all MCP-tested in play mode, details in DecisionLog):
+- Relic rebalance: Multicast repeat 50% damage, Enhanced Weaponry +1, Eye of the Abyss -> **Mark of the Abyss** (charge
+  timer, next kill explodes, eye above player while charged; `AbyssMark`).
+- **Artifacts**: 8 stat artifacts on a 4th level-up card, max 4 held, 5 upgrades (Creation 1), no rarity
+  (`ArtifactData`, `ArtifactSettings`, `ArtifactInventory`, GDD 7c).
+- **Artifact HUD row** under the weapon slots, same frame style (`ArtifactSlotsHud`). Relic list moved down.
+
+Open items, in order:
+1. **NavMesh NOT rebaked for the 6 user pillars** (still).
+2. Debug keys -> MVP done (hooks listed below).
+3. Offered, not started: square icon slots with "LVL N" for weapons + artifacts (Megabonk look, user's screenshot).
+4. Not hand-played: Mark of the Abyss blast in a real run, artifact card feel, Slaying vs elites / boss, Vitality heal.
+5. The two "[PROPOSAL]" items in DecisionLog 2026-12-02 "Artifacts" (level 1 + 5 upgrades = level 6; Vitality heals
+   the extra HP) are not confirmed by the user.
+
+## Handoff — status 2026-12-02 (earlier session close)
 
 **START HERE (session close 2026-12-02):** everything committed except `ProjectSettings/VersionControlSettings.asset`
 (mode "Unity Version Control" vs git-only, still [OPEN], ask user) and `.mcp.json` (user's local MCP config, machine path,

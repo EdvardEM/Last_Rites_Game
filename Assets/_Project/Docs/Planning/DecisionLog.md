@@ -2,6 +2,23 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Session close: user balance pass (from user: "save any progress")
+
+User Inspector tuning, kept as is (assets win over older numbers in docs):
+- Relics: Mark of the Abyss interval 10 -> **5 s** (description "Every 5 s"); Boots of Swiftness +25% -> **+10%** move
+  speed; Lucky Devil rarityLuck 0.35 -> **0.15**. RelicSettings: first elite 1.5 -> **1 min**, interval 75 -> **120 s**,
+  elite HP x6 -> **x10**.
+- UpgradeSettings: rarity weights 57/28/10/5 -> **81/15/3/1**. Pierce upgrade Rare/Epic/Legendary 1/1/2 -> **0/0/1**,
+  Projectile count Epic/Legendary 1/2 -> **0/1** (both Legendary only now).
+- Weapons: Scythe damage 15 -> **18**; Crossbow damage 14 -> **9**, cooldown 0.3 -> **0.4 s**.
+- Difficulty: wave size base 5 -> **15**, first wave interval 20 -> **60 s**, HP per minute 0.2 -> **0.3**.
+- Enemies: Imp XP 1 -> 2, Bloater XP 2 -> 4, Caster XP 2 -> 4 + contact 4 -> 10, Hellknight HP 120 -> 60 + contact
+  18 -> 30 + XP 10 -> 12, Archfiend HP 1500 -> 800 + XP 100 -> 400.
+- Player: move speed 6 -> **5**, invulnerability 0.5 -> **0.3 s**.
+- Audio: music = `Soundtrack2.flac` (new, LFS), soundtrack volume 0.3 -> 0.15, one weapon sound 0.4 -> 0.6.
+- Art: `M_Reaper_Cloth` / `M_Reaper_Trim` toon values, `Reaper_Walk.anim` edited.
+- Not committed: `VersionControlSettings` (Unity Version Control mode, [OPEN]), `.mcp.json` (local config).
+
 ## 2026-12-02 — Artifact HUD slots (from user)
 
 - [DECIDED] Artifacts get the same slot UI as weapons, in a row right under the weapon slots (Megabonk inspired).

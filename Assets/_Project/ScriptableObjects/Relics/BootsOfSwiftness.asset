@@ -13,21 +13,21 @@ MonoBehaviour:
   m_Name: BootsOfSwiftness
   m_EditorClassIdentifier: Assembly-CSharp::RelicData
   displayName: Boots of Swiftness
-  description: +25% move speed.
+  description: +10% move speed.
   kind: 4
   rarity: 1
   extraCasts: 1
   recastDelay: 0.15
+  recastDamage: 0.5
   killsPerStep: 100
   damagePerStep: 0.05
   maxDamageBonus: 0.25
   xpBonus: 0.1
-  extraProjectiles: 2
-  moveSpeedBonus: 0.25
+  extraProjectiles: 1
+  moveSpeedBonus: 0.1
   markInterval: 10
-  markRange: 18
   markExplosionRadius: 4
   markExplosionHealthFraction: 0.6
   markExplosionMinDamage: 40
   markExplosionKnockback: 6
-  rarityLuck: 0.35
+  rarityLuck: 0.15

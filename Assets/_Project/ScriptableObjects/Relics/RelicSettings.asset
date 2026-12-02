@@ -24,11 +24,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 07e6fc137367e5c40a60e177a23bd4e4, type: 2}
   - {fileID: 11400000, guid: 83b2cce81ac0ce4469a3a0589eb86943, type: 2}
   - {fileID: 11400000, guid: b50c4f928b0fe1d4787283e8aa25bb8b, type: 2}
-  firstEliteMinute: 1.5
-  eliteInterval: 75
+  firstEliteMinute: 1
+  eliteInterval: 120
   eliteIntervalJitter: 15
   maxElitesAlive: 3
-  eliteHealthMultiplier: 6
+  eliteHealthMultiplier: 10
   eliteDamageMultiplier: 1.25
   eliteScale: 1.35
   eliteGlow: {r: 1.6, g: 0.95, b: 0.25, a: 1}

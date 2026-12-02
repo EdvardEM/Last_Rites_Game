@@ -20,6 +20,7 @@ MonoBehaviour:
   rarity: 2
   extraCasts: 1
   recastDelay: 0.15
+  recastDamage: 0.5
   killsPerStep: 100
   damagePerStep: 0.05
   maxDamageBonus: 0.25
@@ -27,9 +28,8 @@ MonoBehaviour:
   extraProjectiles: 2
   moveSpeedBonus: 0.25
   markInterval: 10
-  markRange: 18
   markExplosionRadius: 4
   markExplosionHealthFraction: 0.6
   markExplosionMinDamage: 40
   markExplosionKnockback: 6
-  rarityLuck: 0.35
+  rarityLuck: 0.15

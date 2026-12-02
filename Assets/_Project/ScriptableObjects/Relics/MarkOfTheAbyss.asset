@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MarkOfTheAbyss
   m_EditorClassIdentifier: Assembly-CSharp::RelicData
   displayName: Mark of the Abyss
-  description: 'Every 10 s, next kill
+  description: 'Every 5 s, next kill
 
     explodes.'
   kind: 5
@@ -27,7 +27,7 @@ MonoBehaviour:
   xpBonus: 0.1
   extraProjectiles: 2
   moveSpeedBonus: 0.25
-  markInterval: 10
+  markInterval: 5
   markExplosionRadius: 4
   markExplosionHealthFraction: 0.6
   markExplosionMinDamage: 40

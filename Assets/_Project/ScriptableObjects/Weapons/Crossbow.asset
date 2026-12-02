@@ -15,14 +15,16 @@ MonoBehaviour:
   displayName: Reliquary Crossbow
   description: Fast bolt. Far reach.
   projectilePrefab: {fileID: 2857017487845880441, guid: aafeb75ba4448fc42915ceaf313508c4, type: 3}
+  firePattern: 0
   baseStats:
-    damage: 14
+    damage: 9
     projectileSpeed: 30
-    cooldown: 0.3
+    cooldown: 0.4
     projectileCount: 1
     spreadAngle: 6
     pierce: 0
     range: 16
     size: 1
     knockback: 2
+    duration: 0
   upgradableStats: 000000000100000002000000030000000400000005000000i
