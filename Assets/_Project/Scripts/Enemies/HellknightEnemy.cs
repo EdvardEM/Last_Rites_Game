@@ -11,6 +11,9 @@ using UnityEngine;
 public class HellknightEnemy : Enemy
 {
     private static readonly int BaseColorProp = Shader.PropertyToID("_BaseColor");
+    private static readonly int EmissionColorProp = Shader.PropertyToID("_EmissionColor");
+    private static readonly int ChargeParam = Animator.StringToHash("Charge");
+    private static readonly int ChargeRateParam = Animator.StringToHash("ChargeRate");
 
     private enum State { Chase, Telegraph, Dash, Recover }
 
@@ -48,6 +51,19 @@ public class HellknightEnemy : Enemy
     [ColorUsage(false, true)] [SerializeField] private Color telegraphGlow = new(2.5f, 0.25f, 0.08f);
     [SerializeField] private float pulseRate = 8f;
 
+    [Header("Model (HellknightModelGenerator)")]
+    [Tooltip("The red eye behind the visor slit. Flashes brighter when the charge starts. Optional.")]
+    [SerializeField] private Renderer eye;
+    [Tooltip("Rising sparks from the eye. Bursts when the charge starts. Optional.")]
+    [SerializeField] private ParticleSystem eyeTrail;
+    [Tooltip("Emission colour of the eye material (same as on the material). Black = no flash.")]
+    [ColorUsage(false, true)] [SerializeField] private Color eyeColor = Color.black;
+    [SerializeField] private float eyeFlashBoost = 5f;
+    [SerializeField] private float eyeFlashTime = 0.15f;
+    [SerializeField] private int eyeFlashBurst = 8;
+    [Tooltip("Length (s) of the model's Charge clip: the Animator plays it over telegraphTime.")]
+    [SerializeField] private float chargeClipLength = 0.6f;
+
     private MaterialPropertyBlock glowBlock;
     private Color bodyColor = Color.white;
     private PlayerHealth playerHealth;
@@ -58,6 +74,9 @@ public class HellknightEnemy : Enemy
     private float dashRemaining;
     private bool dashHit;
     private bool glowing;
+    private Animator animator;
+    private MaterialPropertyBlock eyeBlock;
+    private float eyeFlashTimer;
 
     public bool IsCharging => state == State.Telegraph || state == State.Dash;
 
@@ -69,6 +88,8 @@ public class HellknightEnemy : Enemy
     {
         base.Awake();
         glowBlock = new MaterialPropertyBlock();
+        eyeBlock = new MaterialPropertyBlock();
+        animator = GetComponentInChildren<Animator>();
         if (renderers.Length > 0 && renderers[0].sharedMaterial != null && renderers[0].sharedMaterial.HasProperty(BaseColorProp))
             bodyColor = renderers[0].sharedMaterial.GetColor(BaseColorProp);
     }
@@ -78,6 +99,8 @@ public class HellknightEnemy : Enemy
         state = State.Chase;
         chargeTimer = 1f; // short grace after spawn
         SetGlow(false);
+        SetChargeAnim(false);
+        StopEyeFlash();
         if (playerHealth == null || playerHealth.transform != target)
             playerHealth = target != null ? target.GetComponent<PlayerHealth>() : null;
     }
@@ -124,6 +147,7 @@ public class HellknightEnemy : Enemy
 
     private void LateUpdate()
     {
+        TickEyeFlash();
         // After the base hit flash, so the red glow wins while telegraphing / dashing.
         if (!IsAlive || !IsCharging)
             return;
@@ -154,6 +178,8 @@ public class HellknightEnemy : Enemy
         state = State.Telegraph;
         stateTimer = telegraphTime;
         ChargeStarted?.Invoke(this);
+        SetChargeAnim(true);
+        StartEyeFlash();
         dashDir = transform.forward;
         AimAtTarget();
         if (agent.isOnNavMesh)
@@ -216,6 +242,7 @@ public class HellknightEnemy : Enemy
         state = State.Recover;
         stateTimer = recoverTime;
         SetGlow(false);
+        SetChargeAnim(false);
     }
 
     private void EndCharge()
@@ -236,7 +263,49 @@ public class HellknightEnemy : Enemy
             ChargeCancelled?.Invoke(this);
         state = State.Chase;
         SetGlow(false);
+        SetChargeAnim(false);
+        StopEyeFlash();
         base.Die();
+    }
+
+    /// <summary>Model grips the lance with both hands and hunches (Animator bool "Charge", held through the dash).</summary>
+    private void SetChargeAnim(bool on)
+    {
+        if (animator == null || !animator.isActiveAndEnabled || animator.runtimeAnimatorController == null)
+            return;
+        animator.SetFloat(ChargeRateParam, chargeClipLength / Mathf.Max(0.05f, telegraphTime));
+        animator.SetBool(ChargeParam, on);
+    }
+
+    private void StartEyeFlash()
+    {
+        if (eyeTrail != null && eyeFlashBurst > 0)
+            eyeTrail.Emit(eyeFlashBurst);
+        if (eye != null && eyeColor.maxColorComponent > 0f && eyeFlashTime > 0f)
+            eyeFlashTimer = eyeFlashTime;
+    }
+
+    /// <summary>Eye emission jumps to x eyeFlashBoost and fades back over eyeFlashTime (per-material block, only while flashing).</summary>
+    private void TickEyeFlash()
+    {
+        if (eyeFlashTimer <= 0f)
+            return;
+        eyeFlashTimer -= Time.deltaTime;
+        if (eyeFlashTimer <= 0f || !IsAlive)
+        {
+            StopEyeFlash();
+            return;
+        }
+        float k = eyeFlashTimer / eyeFlashTime;
+        eyeBlock.SetColor(EmissionColorProp, eyeColor * Mathf.Lerp(1f, eyeFlashBoost, k * k));
+        eye.SetPropertyBlock(eyeBlock, 0);
+    }
+
+    private void StopEyeFlash()
+    {
+        eyeFlashTimer = 0f;
+        if (eye != null)
+            eye.SetPropertyBlock(null, 0);
     }
 
     private void SetGlow(bool on)
@@ -245,6 +314,7 @@ public class HellknightEnemy : Enemy
             return;
         glowing = on;
         for (int i = 0; i < renderers.Length; i++)
-            renderers[i].SetPropertyBlock(on ? glowBlock : null);
+            if (renderers[i] != eye)
+                renderers[i].SetPropertyBlock(on ? glowBlock : null);
     }
 }
