@@ -2,6 +2,14 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Session close: user tuning committed (from user: "save any progress")
+
+- User Inspector tuning, kept as is: Blood Chalice projectileSpeed 6 -> 8; Unholy Pentagram cooldown (tick) 1 -> 0.5 s,
+  size 1 -> 1.5; Cursed Grimoire projectileSpeed 7 -> 10, duration (books out) 3 -> 5 s. Supersedes the numbers in
+  "Unholy Pentagram + Cursed Grimoire weapons".
+- [OPEN] `VersionControlSettings.asset` still in "Unity Version Control" mode, uncommitted. Keep git-only?
+- [OPEN] Grimoire of Forbidden Knowledge: count kills after pickup (built) or from run start?
+
 ## 2026-12-02 — Pentagram + Grimoire sounds (from user)
 
 - [DECIDED] `Audio/Unholy_Pentagram.wav` plays whenever a pentagram tick does damage (silent when the circle is empty).

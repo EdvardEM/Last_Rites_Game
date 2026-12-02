@@ -3,7 +3,41 @@
 Build order. Each milestone = playable. Deadline: [OPEN] — ask user.
 MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
-## Handoff — status 2026-12-01 (end of session)
+## Handoff — status 2026-12-02 (end of session)
+
+**START HERE (session close 2026-12-02):** everything committed except `ProjectSettings/VersionControlSettings.asset`
+(mode "Unity Version Control" vs git-only, still [OPEN], ask user) and `.mcp.json` (user's local MCP config, machine path,
+not game content). User's Inspector tuning committed at close: Blood Chalice projectile speed 8, Unholy Pentagram tick 0.5 s
++ size 1.5, Cursed Grimoire speed 10 + books out 5 s; many `GameSounds` volumes (never revert, see memory "User Inspector tuning").
+
+Built this session (2026-12-01 evening -> 12-02), all MCP-tested in play mode, details in DecisionLog:
+- Level-up screen: Diablo stone frame + rarity fluid columns (`Survivors/UI/RarityFluid`, `LevelUpUiGenerator`).
+- Audio: chalice / crossbow / candle wisps / grimoire spawn sounds (`GameSounds.weaponSounds`, trigger OnFire),
+  pentagram tick + grimoire hit sound (trigger OnDamageTick), looping soundtrack with 500 Hz low-pass while a card / reel
+  screen is open, synthesized XP pickup tink with rising streak pitch, relic reel tick + reveal (`Tools/Audio/*.py`).
+- Pickups: hearts not pickable at full HP; magnet also pulls hearts.
+- Elites (timed from 1:30, HP x6, glow) drop relic chests -> slot-machine reel (`RelicChestScreen`) -> relic.
+  7 relics, one of each per run: Multicast Madness, Grimoire of Forbidden Knowledge, Unlimited Potential, Enhanced
+  Weaponry, Boots of Swiftness, Eye of the Abyss, Lucky Devil. All relics held -> chest = Legendary upgrade pick.
+- Archfiend drop reworked: pick a weapon, rarity +1 tier; all Legendary -> every weapon upgraded.
+- New weapons: Unholy Pentagram (aura tick) + Cursed Grimoire (orbiting books), `WeaponData.firePattern`.
+
+Open items, in order:
+1. **NavMesh NOT rebaked for the 6 user pillars** (still): enemies walk through them. See CLAUDE.md "Pillars".
+2. Debug keys (skip to 4:50, spawn boss / elite / chest) -> MVP done. Hooks exist (`DebugSetElapsed`, `BossDirector.DebugSpawnNow`,
+   `EliteDirector.SpawnElite`, `LevelUpController.ShowRelicChest`).
+3. [OPEN] Grimoire of Forbidden Knowledge counts kills after pickup (proposal) or from run start? Asked, no answer yet.
+4. Not hand-played: elites at 1:30 in a real run, Caster / Hellknight elites, chest during boss reward, Boots feel (walk
+   anim plays at the same rate -> slight foot slide), late-run feel of stacked pentagram / grimoire upgrades, sound mix.
+5. Ideas offered, not started: gothic font for UI (Arial now), dash, knock enemies into the void (ragdoll), weapon
+   evolutions, shrines, breakables (ProBuilder course item), gold + meta progression.
+
+MCP test tips (this session): play mode only advances while Unity has focus or `Application.runInBackground = true`
+(set it in play). A compile requested during play mode blocks MCP ("COMPILATION_IN_PROGRESS") until play stops: exit play
+before editing scripts. Run timed checks as coroutines started on a scene object, results via `PlayerPrefs`. God mode =
+coroutine that heals every frame. `ScreenCapture.CaptureScreenshot` captures the Game view incl. overlay UI.
+
+## Earlier handoff — status 2026-12-01
 
 **Relics + elites (2026-12-01, latest):** see DecisionLog "Relics + elite enemies + chest reel". MCP-tested: elite spawn
 (Imp HP 120, x1.35, glow + light), kill -> chest drops -> pickup -> reel spins + lands, Grimoire +250 kills = x1.10, cap

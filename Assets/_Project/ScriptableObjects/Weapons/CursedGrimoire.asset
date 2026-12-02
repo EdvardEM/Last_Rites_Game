@@ -20,7 +20,7 @@ MonoBehaviour:
   firePattern: 1
   baseStats:
     damage: 12
-    projectileSpeed: 7
+    projectileSpeed: 10
     cooldown: 3
     projectileCount: 2
     spreadAngle: 0
@@ -28,5 +28,5 @@ MonoBehaviour:
     range: 0
     size: 1
     knockback: 3
-    duration: 3
+    duration: 5
   upgradableStats: 0000000001000000020000000300000005000000i

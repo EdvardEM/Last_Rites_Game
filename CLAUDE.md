@@ -3,9 +3,9 @@
 Uni mini-project. Small 3D survivors-like in Unity. Gothic cathedral setting. Isometric camera.
 Working title: TBD. Solo/team size + deadline: TBD.
 
-## Status (2026-12-01)
+## Status (2026-12-02)
 
-M0-M4 done. M5 steps 1-5 (waves + scaling, Bloater, Caster, Archfiend + drops, Hellknight) + pickups + 4 weapon slots done. Next = rebake NavMesh (6 user pillars), then debug keys -> MVP done.
+M0-M4 done. M5 steps 1-5 (waves + scaling, Bloater, Caster, Archfiend + drops, Hellknight) + pickups + 4 weapon slots done. Since then: Diablo level-up screen, relics + elites + chest reel, boss rarity-up drop, Pentagram + Grimoire weapons, lots of audio. Next = rebake NavMesh (6 user pillars), then debug keys -> MVP done.
 User tuned many SO values by hand (DecisionLog 2026-12-01). Legendary 5% on level-up cards + damagePerMinute 0 confirmed by user (DecisionLog). Read "Handoff" at top of `Planning/Roadmap.md` first: what exists, what is untested, how to test via MCP.
 Git repo: branch `main`, Git LFS for binaries (`.gitattributes`), no remote. Unity Version Control disconnected; git only.
 
@@ -36,7 +36,7 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 - **Every boss kill** (2026-12-01): player picks one held weapon (scythe too) and **raises its rarity one tier**. All held weapons Legendary -> **every weapon gets an upgrade** instead. No boss weapon drops.
 - Boss kit: Nova ring, Ground Slam, Summon at 50%. Per appearance HP x1.5, dmg x1.25, cooldowns -10%. Spawns 50% while boss lives. Next boss 30 s after kill if mark passed.
 - **4th enemy type spawns only after first boss is killed.** Stronger than the other types.
-- Weapon pool (M4): Crossbow, Stained-Glass Shards, Censer Bomb, Candle Wisps, Blood Chalice. Bell cut. + Unholy Pentagram (aura, tick damage inside a sigil under the player) and Cursed Grimoire (2 books orbit 3 s, rest 3 s), user 2026-12-02.
+- Weapon pool (M4): Crossbow, Stained-Glass Shards, Censer Bomb, Candle Wisps, Blood Chalice. Bell cut. + Unholy Pentagram (aura, tick damage inside a sigil under the player; user-tuned tick 0.5 s, size 1.5) and Cursed Grimoire (2 books orbit, rest 3 s; user-tuned 5 s out, speed 10), user 2026-12-02.
 - Free slot -> level-up = **2 new-weapon cards + 1 upgrade**. Cards roll Common/Rare/Epic/Legendary **57/28/10/5** (Legendary 5% per card, 2026-12-01).
 - Enemy damage growth over time **off for now** (`damagePerMinute` 0, user 2026-12-01). HP + spawn rate still grow.
 - New weapon rarity multiplies base damage (x1 / x1.25 / x1.5; Legendary x2).

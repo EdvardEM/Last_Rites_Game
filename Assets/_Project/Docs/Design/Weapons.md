@@ -10,9 +10,9 @@ Status: v0.2 — 2026-11-30 (M4 built)
 - New weapons offered at random on level-up, in different **rarity tiers**.
 - **Player aims with mouse. Weapons fire automatically.** Player only aims, never presses fire.
 - All 4 slots full -> level-up offers **only stat upgrades** for held weapons.
-- **Unholy Pentagram** [DECIDED 2026-12-02]: aura sigil under the player (radius 2.4 m), ticks 8 dmg on every enemy
-  inside each second. Fire-rate upgrades = faster ticks, size = bigger circle. Prefab `Pentagram` (`AuraProjectile`).
-- **Cursed Grimoire** [DECIDED 2026-12-02]: 2 books orbit the player (3 m) for 3 s, then rest 3 s. 12 dmg per touch,
+- **Unholy Pentagram** [DECIDED 2026-12-02]: aura sigil under the player (radius 2.4 m x size; user-tuned size 1.5), ticks 8 dmg on
+  every enemy inside every 0.5 s (user-tuned, was 1 s). Fire-rate upgrades = faster ticks, size = bigger circle. Prefab `Pentagram` (`AuraProjectile`).
+- **Cursed Grimoire** [DECIDED 2026-12-02]: 2 books orbit the player (3 m) for 5 s (user-tuned, was 3), then rest 3 s; speed 10 m/s (user-tuned). 12 dmg per touch,
   0.5 s re-hit per enemy. Fire-rate upgrades shorten the rest only. Prefab `CursedBook` (`OrbitProjectile`).
 - Boss drop (every Archfiend kill) = raise one held weapon's rarity one tier (scythe too). All Legendary -> upgrade every weapon. No new weapons.
 

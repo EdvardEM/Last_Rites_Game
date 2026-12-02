@@ -21,12 +21,12 @@ MonoBehaviour:
   baseStats:
     damage: 8
     projectileSpeed: 0
-    cooldown: 1
+    cooldown: 0.5
     projectileCount: 1
     spreadAngle: 0
     pierce: 0
     range: 0
-    size: 1
+    size: 1.5
     knockback: 0.5
     duration: 0
   upgradableStats: 000000000100000003000000i

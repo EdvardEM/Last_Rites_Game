@@ -17,7 +17,7 @@ MonoBehaviour:
   projectilePrefab: {fileID: 8652591018352478013, guid: 784881aa05ecc36478e19224261886cf, type: 3}
   baseStats:
     damage: 30
-    projectileSpeed: 6
+    projectileSpeed: 8
     cooldown: 2
     projectileCount: 1
     spreadAngle: 25
