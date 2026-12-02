@@ -2,6 +2,15 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-03 — Archfiend scream sound (from user)
+
+- [DECIDED] The boss-defeated sound plays **every time the Archfiend starts his fireball attack** (Hellfire Nova):
+  it sounds like his scream. Clip = `Audio/Boss_death.wav` (the death cry; `Boss_slain.wav` is the stinger).
+  Still also plays on boss kill.
+- Built: static `ArchfiendEnemy.ScreamStarted` (nova start) -> `GameAudio` -> `GameSounds.archfiendScream` (volume
+  0.8, pitch +-4%) on its own `ScreamSfx` source; stopped when the boss dies so the death cry does not double up.
+  MCP-checked in play mode: audio starts with the scream, full clip plays. Not hand-listened.
+
 ## 2026-12-02 — Archfiend model + boss animations (from user)
 
 - [DECIDED] Archfiend look: **red**, **two black horns**, **shining red eyes with particles coming out of both**, **big**,

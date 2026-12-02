@@ -27,6 +27,9 @@ public class ArchfiendEnemy : Enemy
 
     public override bool IsBoss => true;
 
+    /// <summary>Raised when the Hellfire Nova scream starts (GameAudio plays the scream).</summary>
+    public static event System.Action<ArchfiendEnemy> ScreamStarted;
+
     [Header("Nova")]
     [SerializeField] private float novaCooldown = 6f;
     [Tooltip("Scream build-up before the ring fires. The scream pose holds about as long again after.")]
@@ -310,6 +313,7 @@ public class ArchfiendEnemy : Enemy
         StopMoving();
         SetAnimRate(ScreamRateParam, screamClipLength * screamPeakFraction / Mathf.Max(0.05f, novaWindup));
         SetAnim(ScreamParam, true);
+        ScreamStarted?.Invoke(this);
         if (eyeFire != null)
             foreach (var ps in eyeFire)
                 if (ps != null && screamEyeBurst > 0)

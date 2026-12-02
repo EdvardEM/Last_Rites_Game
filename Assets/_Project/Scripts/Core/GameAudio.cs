@@ -4,7 +4,7 @@ using UnityEngine;
 /// Plays the game event sounds from <see cref="GameSounds"/> (2D, ignores time scale):
 /// game over on player death, hurt on every hit that lands on the player, scythe slash on every slot-0 shot, GameSounds.weaponSounds on every
 /// volley of the listed weapons (Blood Chalice, Crossbow, Candle Wisps), boss slain + boss death on every
-/// Archfiend kill, new wave on every wave start, Bloater explosion on every Bloater blast, XP pickup on every gem (pitch rises during a quick streak,
+/// Archfiend kill, Archfiend scream on every Hellfire Nova, new wave on every wave start, Bloater explosion on every Bloater blast, XP pickup on every gem (pitch rises during a quick streak,
 /// like Vampire Survivors; rate-limited for magnet floods). Also loops the soundtrack from game start and sweeps a
 /// low-pass filter onto it while the level-up reward screen is open (unscaled time: that screen
 /// pauses the game). Lives on the Player prefab; the spawner and boss director
@@ -29,6 +29,7 @@ public class GameAudio : MonoBehaviour
     private AudioSource oneShots;   // game over, boss, wave
     private AudioSource slashSource; // own source: random pitch per slash
     private AudioSource hurtSource;  // own source: random pitch per hit
+    private AudioSource screamSource; // own source: Archfiend nova scream, stopped when he dies
     private AudioSource[] weaponSources = new AudioSource[0]; // one per weaponSounds entry (own pitch)
     private float[] lastWeaponSound = new float[0];
     private bool subscribed;
@@ -60,6 +61,7 @@ public class GameAudio : MonoBehaviour
         oneShots = CreateSource("Sfx");
         slashSource = CreateSource("SlashSfx");
         hurtSource = CreateSource("HurtSfx");
+        screamSource = CreateSource("ScreamSfx");
         for (int i = 0; i < XpVoices; i++)
             xpSources[i] = CreateSource("XpSfx" + i);
         for (int i = 0; i < BlastVoices; i++)
@@ -164,6 +166,7 @@ public class GameAudio : MonoBehaviour
             BloaterEnemy.Exploded += OnBloaterExploded;
             HellknightEnemy.ChargeStarted += OnHellknightCharge;
             HellknightEnemy.ChargeCancelled += OnHellknightChargeCancelled;
+            ArchfiendEnemy.ScreamStarted += OnArchfiendScream;
         }
         else
         {
@@ -176,6 +179,7 @@ public class GameAudio : MonoBehaviour
             BloaterEnemy.Exploded -= OnBloaterExploded;
             HellknightEnemy.ChargeStarted -= OnHellknightCharge;
             HellknightEnemy.ChargeCancelled -= OnHellknightChargeCancelled;
+            ArchfiendEnemy.ScreamStarted -= OnArchfiendScream;
         }
     }
 
@@ -274,6 +278,8 @@ public class GameAudio : MonoBehaviour
 
     private void OnBossDefeated(int appearance)
     {
+        if (screamSource.isPlaying)
+            screamSource.Stop(); // the death cry takes over
         if (sounds != null)
         {
             Play(oneShots, sounds.bossSlain);
@@ -329,6 +335,17 @@ public class GameAudio : MonoBehaviour
                 if (chargeSources[i].isPlaying)
                     chargeSources[i].Stop();
             }
+    }
+
+    /// <summary>Archfiend nova scream: own source (restarts on a new scream, stopped by the death cry).</summary>
+    private void OnArchfiendScream(ArchfiendEnemy boss)
+    {
+        if (sounds == null || sounds.archfiendScream.clip == null)
+            return;
+        screamSource.clip = sounds.archfiendScream.clip;
+        screamSource.volume = sounds.archfiendScream.volume;
+        screamSource.pitch = 1f + Random.Range(-sounds.archfiendScream.pitchSpread, sounds.archfiendScream.pitchSpread);
+        screamSource.Play();
     }
 
     private void OnWaveStarted(int wave)

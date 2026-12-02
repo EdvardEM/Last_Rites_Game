@@ -115,7 +115,8 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
   the red circle appears on the player's spot and fills 1.2 s, then **lava erupts** in it (cracks, fire geysers,
   lava blobs, orange flash, shake) and deals the slam damage. Attack is 0.6 s longer than before; dodge window same.
 - Hellfire Nova: arches his back, stares up at the sky, jaw wide, arms spread wide, jitters back and forth; eyes flare
-  and burst fire; the ring fires at the peak, the scream pose holds ~0.6 s after.
+  and burst fire; the ring fires at the peak, the scream pose holds ~0.6 s after. Scream sound = `Boss_death.wav`
+  (`GameSounds.archfiendScream`, user 2026-12-03).
 
 **Gets stronger each appearance** [DECIDED] (`n` = appearance number, 1, 2, 3, ...)
 - HP: base x difficulty HP mult x `1.5^(n-1)`.
