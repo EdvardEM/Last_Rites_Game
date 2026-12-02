@@ -15,8 +15,9 @@ MonoBehaviour:
   displayName: Candle Wisps
   description: Wisps seek nearest foe.
   projectilePrefab: {fileID: 5641556464784940170, guid: a4de08c8aa8643448aeaccabbbdb77f7, type: 3}
+  firePattern: 0
   baseStats:
-    damage: 10
+    damage: 20
     projectileSpeed: 14
     cooldown: 1.5
     projectileCount: 4
@@ -25,4 +26,5 @@ MonoBehaviour:
     range: 14
     size: 1
     knockback: 0.5
+    duration: 0
   upgradableStats: 000000000100000002000000030000000400000005000000i

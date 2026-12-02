@@ -2,6 +2,19 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Session close (2): user tuning committed
+
+User Inspector edits found uncommitted at close, committed as-is (never revert, memory "User Inspector tuning"):
+- Scythe damage 18 -> **20**. Candle Wisps damage 10 -> **20**.
+- [OPEN] Conflict: Imp `maxHealth` 20 + scythe 20 = Imp dies in **one** scythe hit at minute 0 (HP grows later).
+  Locked decision says two hits. Ask user: keep one-hit, or raise Imp HP / lower scythe.
+- `GameSounds` volumes: hellknightCharge 0.8 -> 1, relicReveal 0.15 -> 0.05, xpPickup 0.1 -> 0.06.
+- `M_Reaper_Cloth`: shader + outline / highlight / shadow values changed by user (shader guid `fd76735a…`).
+- Re-imported audio: `Bloater_explosion.wav`, `Hellknight_charge.wav`, `Taking_damage.wav`.
+- `Cathedral.unity`: player particle size curve mode + tiny UI float.
+- `Abbess_Walk.anim` + `Bloater_Walk.anim`: Unity re-save (21:14, right after the Abbess commit). MCP-checked: all
+  bones still keyed, loop on, length 0.9 / 0.5. Not hand-played.
+
 ## 2026-12-02 — Hellknight model: evil silver knight (from user)
 
 - [DECIDED] Knight in **full silver armour**, looks very evil. Closed knight helmet covers the face; a small gap

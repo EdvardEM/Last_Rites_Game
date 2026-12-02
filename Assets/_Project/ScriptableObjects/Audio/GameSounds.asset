@@ -43,7 +43,7 @@ MonoBehaviour:
   bloaterExplosionMinInterval: 0.06
   hellknightCharge:
     clip: {fileID: 8300000, guid: dfe2688af095ddc4fad954cc41fd020b, type: 3}
-    volume: 0.8
+    volume: 1
     pitchSpread: 0.05
   weaponSounds:
   - weapon: {fileID: 11400000, guid: 6ece56540c55e6f40aea80d6a16b74f2, type: 2}
@@ -94,11 +94,11 @@ MonoBehaviour:
     pitchSpread: 0.04
   relicReveal:
     clip: {fileID: 8300000, guid: 1d4953eada2e40248928cb57ecbe777f, type: 3}
-    volume: 0.15
+    volume: 0.05
     pitchSpread: 0
   xpPickup:
     clip: {fileID: 8300000, guid: 61180b1f11ae2184ba1b83821d4a59cf, type: 3}
-    volume: 0.1
+    volume: 0.06
     pitchSpread: 0.02
   xpStreakStep: 0.5
   xpStreakMaxSemitones: 12

@@ -5,7 +5,7 @@ Working title: TBD. Solo/team size + deadline: TBD.
 
 ## Status (2026-12-02)
 
-M0-M4 done. M5 steps 1-5 (waves + scaling, Bloater, Caster, Archfiend + drops, Hellknight) + pickups + 4 weapon slots done. Since then: Diablo level-up screen, relics + elites + chest reel, boss rarity-up drop, Pentagram + Grimoire weapons, lots of audio. Since then (12-02 late): relic rebalance, 8 artifacts (4th level-up card) + artifact HUD row, user balance pass (DecisionLog "Session close: user balance pass"), low-poly floating reaper (toon backup kept). Next = rebake NavMesh (6 user pillars), then debug keys -> MVP done.
+M0-M4 done. M5 steps 1-5 (waves + scaling, Bloater, Caster, Archfiend + drops, Hellknight) + pickups + 4 weapon slots done. Since then: Diablo level-up screen, relics + elites + chest reel, boss rarity-up drop, Pentagram + Grimoire weapons, lots of audio. Since then (12-02 late): relic rebalance, 8 artifacts (4th level-up card) + artifact HUD row, user balance pass (DecisionLog "Session close: user balance pass"), low-poly floating reaper (toon backup kept). Then: new models for Imp (user fbx), Bloater (Hellfire Friar), Caster (Wax Abbess), Hellknight (silver knight, blood lance, eye flash); XP souls; more audio. [OPEN]: Hellknight old red body glow while charging; scythe 20 one-shots Imp. Next = rebake NavMesh (6 user pillars), then debug keys -> MVP done.
 User tuned many SO values by hand (DecisionLog 2026-12-01). Legendary 5% on level-up cards + damagePerMinute 0 confirmed by user (DecisionLog). Read "Handoff" at top of `Planning/Roadmap.md` first: what exists, what is untested, how to test via MCP.
 Git repo: branch `main`, Git LFS for binaries (`.gitattributes`), no remote. Unity Version Control disconnected; git only.
 
@@ -23,7 +23,7 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 - 3D world, isometric top-down camera, **orthographic**. Vampire Survivors-inspired.
 - One playable character. Moves in all directions.
 - **Player aims with mouse. Weapons fire automatically.** Player only aims. Faint ground ring + arrow under player shows aim direction.
-- Imp dies in **two scythe hits** (Imp HP 20, scythe damage 18 after user tuning 12-02). Imp speed 4, contact damage 15.
+- Imp dies in **two scythe hits** (Imp HP 20, scythe damage 18 after user tuning 12-02; user then set scythe 20 = one hit, [OPEN] see DecisionLog "Session close (2)"). Imp speed 4, contact damage 15.
 - Starts with unique weapon: **scythe that shoots projectiles**. Scythe can **never be replaced** (slot 1).
 - All weapons ranged, projectiles with varying damage + speed.
 - New weapons offered at random on level-up, in **rarity tiers**. Max **4 weapons** held (was 3, changed 2026-12-01).

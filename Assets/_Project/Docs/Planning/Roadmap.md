@@ -34,6 +34,15 @@ with rising spark trail, blood lance; IK-posed Charge clip (both hands on the la
 flash at charge start. MCP-checked: renders, three charges in a row (Charge state, eye flash x5 then cleared, sparks),
 elite variant charges, console clean. Not hand-played. [OPEN] keep / tone down / drop the old red body glow.
 
+**START HERE (session close 2 2026-12-02):** everything committed except `ProjectSettings/VersionControlSettings.asset`
+([OPEN], ask user) and `.mcp.json` (user's local MCP config, never commit). User tuning found at close is logged in
+DecisionLog "Session close (2)" (scythe 20 now one-shots an Imp: [OPEN]). Open items: Hellknight red body glow [OPEN];
+NavMesh rebake for the 6 user pillars; debug keys -> MVP done. Unused leftovers: old Caster eye/body/hand materials,
+`M_Hellknight`, `M_ImpEyes`, `M_XpGem`.
+Play-mode test tip (MCP): run setup from an `EditorApplication.update` hook on the first play frames, and call
+`PlayerHealth.SetMaxHealthMultiplier(10000)` **plus** `Heal(1e7f)`. Without the heal, imps kill the player in ~8 s,
+game over sets timeScale 0 and the test records nothing. Log with a tag, wait with an until-grep loop on Editor.log.
+
 ## Handoff — status 2026-12-02 (late session close)
 
 **START HERE (late session close 2026-12-02):** everything committed except `ProjectSettings/VersionControlSettings.asset`
