@@ -71,12 +71,13 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
 - Chest pickup pauses the game: one fluid column spins a reel of relic names, slows down, lands on one. Click skips /
   claims. Fluid colour = relic rarity.
 - **One of each relic per run** [DECIDED]: a chest never lands on a relic you hold.
-- **Multicast Madness** (Legendary): pick a weapon (cards), it casts its attack twice.
+- **Multicast Madness** (Legendary): pick a weapon (cards), it casts its attack twice. Repeat cast = 50% damage.
 - **Grimoire of Forbidden Knowledge** (Epic): +5% total weapon damage per 100 kills after pickup, max +25%.
-- **Unlimited Potential** (Rare): +10% EXP. **Enhanced Weaponry** (Legendary): +2 projectiles on every weapon.
+- **Unlimited Potential** (Rare): +10% EXP. **Enhanced Weaponry** (Legendary): +1 projectile on every weapon.
 - **Boots of Swiftness** (Rare): +25% move speed. **Lucky Devil** (Epic): higher rarity level-up cards more often.
-- **Eye of the Abyss** (Epic): marks the nearest enemy every 10 s (glowing eye above it). Killing a marked enemy makes
-  it explode, hurting nearby enemies (60% of its max HP, min 40).
+- **Mark of the Abyss** (Epic): charges every 10 s (charged at pickup; glowing eye above the player while charged).
+  Next kill while charged makes that enemy explode, hurting nearby enemies (60% of its max HP, min 40). Blast kills
+  never chain.
 - No relic left to find: chest gives a Legendary upgrade pick instead. HUD lists held relics under the weapon slots.
 - Data: `RelicData` assets + `RelicSettings` (pool, elites, reel) in `ScriptableObjects/Relics`.
 

@@ -25,7 +25,7 @@ public static class RelicAssetsGenerator
         RelicData multicast = EnsureRelic("MulticastMadness", r =>
         {
             r.displayName = "Multicast Madness";
-            r.description = "Pick a weapon.\nIt casts its attack twice.";
+            r.description = "Pick a weapon.\nIt casts its attack twice.\nRepeat hits 50% damage.";
             r.kind = RelicKind.MulticastMadness;
             r.rarity = Rarity.Legendary;
         });
@@ -47,7 +47,7 @@ public static class RelicAssetsGenerator
         RelicData weaponry = EnsureRelic("EnhancedWeaponry", r =>
         {
             r.displayName = "Enhanced Weaponry";
-            r.description = "+2 projectiles\nfor all weapons.";
+            r.description = "+1 projectile\nfor all weapons.";
             r.kind = RelicKind.EnhancedWeaponry;
             r.rarity = Rarity.Legendary;
         });
@@ -58,11 +58,11 @@ public static class RelicAssetsGenerator
             r.kind = RelicKind.BootsOfSwiftness;
             r.rarity = Rarity.Rare;
         });
-        RelicData eye = EnsureRelic("EyeOfTheAbyss", r =>
+        RelicData eye = EnsureRelic("MarkOfTheAbyss", r =>
         {
-            r.displayName = "Eye of the Abyss";
-            r.description = "Marks nearest enemy\nevery 10 s.\nMarked enemy explodes\non death.";
-            r.kind = RelicKind.EyeOfTheAbyss;
+            r.displayName = "Mark of the Abyss";
+            r.description = "Every 10 s, next kill\nexplodes.";
+            r.kind = RelicKind.MarkOfTheAbyss;
             r.rarity = Rarity.Epic;
         });
         RelicData lucky = EnsureRelic("LuckyDevil", r =>

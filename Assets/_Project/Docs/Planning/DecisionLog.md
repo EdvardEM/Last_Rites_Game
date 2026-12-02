@@ -2,6 +2,15 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Relic rebalance (from user)
+
+- [DECIDED] **Multicast Madness**: repeat cast deals 50% damage (`RelicData.recastDamage` 0.5). First cast unchanged.
+- [DECIDED] **Enhanced Weaponry**: +1 projectile on every weapon (was +2).
+- [DECIDED] **Eye of the Abyss** renamed **Mark of the Abyss**. No more enemy marking. Once every 10 s, the next kill
+  explodes (blast numbers unchanged: 60% of killed enemy max HP, min 40, radius 4).
+- [PROPOSAL] Charged at pickup. Glowing eye floats above the player while charged (ready signal). Blast kills do not
+  use the charge again (no chain). Component `AbyssEye` -> `AbyssMark`, asset `MarkOfTheAbyss.asset` (same GUID).
+
 ## 2026-12-02 — Toon shading on the player reaper (from user)
 
 - [DECIDED] Player character gets a toon / vivid / stylized look, Wuthering Waves inspired. Shading only: model, rig,

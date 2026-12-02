@@ -16,14 +16,17 @@ public class WeaponInstance
     public int Multicasts { get; private set; }
     /// <summary>Seconds between an attack and each repeat cast.</summary>
     public float RecastDelay { get; private set; } = 0.15f;
+    /// <summary>Damage of each repeat cast as a fraction of the normal attack (0.5 = half).</summary>
+    public float RecastDamage { get; private set; } = 1f;
     /// <summary>Repeat casts still to fire for the current attack (PlayerWeapons runs them).</summary>
     public int RecastsPending;
     public float RecastTimer;
 
-    public void AddMulticast(int extraCasts, float recastDelay)
+    public void AddMulticast(int extraCasts, float recastDelay, float recastDamage)
     {
         Multicasts += Mathf.Max(1, extraCasts);
         RecastDelay = Mathf.Max(0f, recastDelay);
+        RecastDamage = Mathf.Max(0f, recastDamage);
     }
 
     /// <summary>Boss rarity upgrade: new tier, damage x <paramref name="damageScale"/> (new / old tier multiplier).</summary>

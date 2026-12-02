@@ -18,7 +18,7 @@ Built this session (2026-12-01 evening -> 12-02), all MCP-tested in play mode, d
 - Pickups: hearts not pickable at full HP; magnet also pulls hearts.
 - Elites (timed from 1:30, HP x6, glow) drop relic chests -> slot-machine reel (`RelicChestScreen`) -> relic.
   7 relics, one of each per run: Multicast Madness, Grimoire of Forbidden Knowledge, Unlimited Potential, Enhanced
-  Weaponry, Boots of Swiftness, Eye of the Abyss, Lucky Devil. All relics held -> chest = Legendary upgrade pick.
+  Weaponry, Boots of Swiftness, Mark of the Abyss, Lucky Devil. All relics held -> chest = Legendary upgrade pick.
 - Archfiend drop reworked: pick a weapon, rarity +1 tier; all Legendary -> every weapon upgraded.
 - New weapons: Unholy Pentagram (aura tick) + Cursed Grimoire (orbiting books), `WeaponData.firePattern`.
 

@@ -100,12 +100,15 @@ public class PlayerWeapons : MonoBehaviour
         WeaponsChanged?.Invoke();
     }
 
-    /// <summary>Multicast Madness: the weapon in <paramref name="slot"/> repeats each attack.</summary>
-    public bool AddMulticast(int slot, int extraCasts, float recastDelay)
+    /// <summary>
+    /// Multicast Madness: the weapon in <paramref name="slot"/> repeats each attack.
+    /// Repeats deal <paramref name="recastDamage"/> x normal damage.
+    /// </summary>
+    public bool AddMulticast(int slot, int extraCasts, float recastDelay, float recastDamage)
     {
         if (slot < 0 || slot >= weapons.Count)
             return false;
-        weapons[slot].AddMulticast(extraCasts, recastDelay);
+        weapons[slot].AddMulticast(extraCasts, recastDelay, recastDamage);
         WeaponsChanged?.Invoke();
         return true;
     }
@@ -135,7 +138,7 @@ public class PlayerWeapons : MonoBehaviour
                 {
                     weapon.RecastsPending--;
                     weapon.RecastTimer += RecastDelay(weapon);
-                    Fire(weapon);
+                    Fire(weapon, weapon.RecastDamage);
                     WeaponFired?.Invoke(slot, weapon);
                 }
             }
@@ -159,7 +162,8 @@ public class PlayerWeapons : MonoBehaviour
     private static float RecastDelay(WeaponInstance weapon) =>
         Mathf.Min(weapon.RecastDelay, weapon.Stats.cooldown / (weapon.Multicasts + 1));
 
-    private void Fire(WeaponInstance weapon)
+    /// <param name="damageScale">Extra damage factor (multicast repeats fire weaker).</param>
+    private void Fire(WeaponInstance weapon, float damageScale = 1f)
     {
         Projectile prefab = weapon.Data.projectilePrefab;
         if (prefab == null)
@@ -171,7 +175,7 @@ public class PlayerWeapons : MonoBehaviour
         Vector3 aimPoint = aim != null ? aim.AimPoint : transform.position + forward * 5f;
 
         WeaponStats stats = weapon.Stats;
-        stats.damage *= DamageMultiplier;
+        stats.damage *= DamageMultiplier * damageScale;
 
         if (weapon.Data.firePattern == WeaponFirePattern.Aura)
         {

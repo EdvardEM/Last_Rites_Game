@@ -10,20 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ea197a9b27bf3241bea9dad1a64c0b6, type: 3}
-  m_Name: EyeOfTheAbyss
+  m_Name: MarkOfTheAbyss
   m_EditorClassIdentifier: Assembly-CSharp::RelicData
-  displayName: Eye of the Abyss
-  description: 'Marks nearest enemy
+  displayName: Mark of the Abyss
+  description: 'Every 10 s, next kill
 
-    every 10 s.
-
-    Marked enemy explodes
-
-    on death.'
+    explodes.'
   kind: 5
   rarity: 2
   extraCasts: 1
   recastDelay: 0.15
+  recastDamage: 0.5
   killsPerStep: 100
   damagePerStep: 0.05
   maxDamageBonus: 0.25
@@ -31,7 +28,6 @@ MonoBehaviour:
   extraProjectiles: 2
   moveSpeedBonus: 0.25
   markInterval: 10
-  markRange: 18
   markExplosionRadius: 4
   markExplosionHealthFraction: 0.6
   markExplosionMinDamage: 40

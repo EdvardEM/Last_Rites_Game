@@ -299,9 +299,12 @@ public class LevelUpController : MonoBehaviour
         else if (offer.kind == OfferKind.Multicast)
         {
             int extra = multicastRelic != null ? multicastRelic.extraCasts : 1;
+            float recastDamage = multicastRelic != null ? multicastRelic.recastDamage : 1f;
             label = multicastRelic != null ? multicastRelic.displayName.ToUpperInvariant() : "MULTICAST";
             card.title.text = WeaponSlotsHud.Describe(weapons.Weapons[offer.slot]);
-            card.description.text = extra == 1 ? $"{tag}Casts its attack twice." : $"{tag}Casts its attack {extra + 1} times.";
+            string casts = extra == 1 ? "Casts its attack twice." : $"Casts its attack {extra + 1} times.";
+            string weaker = recastDamage < 0.999f ? $"\nRepeat: {recastDamage * 100f:0}% damage." : "";
+            card.description.text = $"{tag}{casts}{weaker}";
         }
         else if (offer.kind == OfferKind.BossUpgrade)
         {
@@ -519,7 +522,8 @@ public class LevelUpController : MonoBehaviour
                 break;
             case OfferKind.Multicast:
                 if (multicastRelic != null)
-                    weapons.AddMulticast(offer.slot, multicastRelic.extraCasts, multicastRelic.recastDelay);
+                    weapons.AddMulticast(offer.slot, multicastRelic.extraCasts, multicastRelic.recastDelay,
+                                        multicastRelic.recastDamage);
                 multicastRelic = null;
                 break;
             default:

@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// Relics held this run (no limit, but each relic once per run). Rolls the chest relic, applies passive effects:
 /// Grimoire of Forbidden Knowledge counts kills after pickup and sets PlayerWeapons.DamageMultiplier;
 /// Multicast Madness is applied per weapon by LevelUpController (player picks the weapon);
 /// Unlimited Potential -> PlayerExperience.XpMultiplier, Enhanced Weaponry -> PlayerWeapons.ExtraProjectiles,
-/// Boots of Swiftness -> PlayerMovement.SpeedMultiplier, Eye of the Abyss -> AbyssEye, Lucky Devil -> RarityLuck.
+/// Boots of Swiftness -> PlayerMovement.SpeedMultiplier, Mark of the Abyss -> AbyssMark, Lucky Devil -> RarityLuck.
 /// </summary>
 public class RelicInventory : MonoBehaviour
 {
@@ -15,7 +16,8 @@ public class RelicInventory : MonoBehaviour
     [SerializeField] private EnemySpawner spawner;
     [SerializeField] private PlayerExperience experience;
     [SerializeField] private PlayerMovement movement;
-    [SerializeField] private AbyssEye abyssEye;
+    [FormerlySerializedAs("abyssEye")]
+    [SerializeField] private AbyssMark abyssMark;
 
     private readonly List<RelicData> owned = new();
     private RelicData grimoire;
@@ -99,9 +101,9 @@ public class RelicInventory : MonoBehaviour
                 if (movement != null)
                     movement.SpeedMultiplier += relic.moveSpeedBonus;
                 break;
-            case RelicKind.EyeOfTheAbyss:
-                if (abyssEye != null)
-                    abyssEye.Activate(relic);
+            case RelicKind.MarkOfTheAbyss:
+                if (abyssMark != null)
+                    abyssMark.Activate(relic);
                 break;
             case RelicKind.LuckyDevil:
                 RarityLuck += relic.rarityLuck;

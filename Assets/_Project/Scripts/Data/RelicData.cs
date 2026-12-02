@@ -2,7 +2,7 @@ using UnityEngine;
 
 public enum RelicKind
 {
-    /// <summary>Player picks a weapon; it casts its attack again (extraCasts times) after recastDelay.</summary>
+    /// <summary>Player picks a weapon; it casts its attack again (extraCasts times, recastDamage x damage) after recastDelay.</summary>
     MulticastMadness,
     /// <summary>+damagePerStep total weapon damage per killsPerStep kills after pickup, up to maxDamageBonus.</summary>
     GrimoireOfForbiddenKnowledge,
@@ -12,8 +12,8 @@ public enum RelicKind
     EnhancedWeaponry,
     /// <summary>+moveSpeedBonus movement speed.</summary>
     BootsOfSwiftness,
-    /// <summary>Marks the nearest enemy every markInterval s; a marked enemy explodes when killed.</summary>
-    EyeOfTheAbyss,
+    /// <summary>Charges every markInterval s; the next kill while charged explodes (Mark of the Abyss).</summary>
+    MarkOfTheAbyss,
     /// <summary>Higher rarity tiers weigh more on level-up cards (rarityLuck).</summary>
     LuckyDevil,
 }
@@ -36,6 +36,8 @@ public class RelicData : ScriptableObject
     [Min(1)] public int extraCasts = 1;
     [Tooltip("Seconds between the cast and each repeat.")]
     [Min(0f)] public float recastDelay = 0.15f;
+    [Tooltip("Damage of each repeat as a fraction of the normal attack (0.5 = 50%).")]
+    [Range(0f, 1f)] public float recastDamage = 0.5f;
 
     [Header("Grimoire of Forbidden Knowledge")]
     [Min(1)] public int killsPerStep = 100;
@@ -49,18 +51,17 @@ public class RelicData : ScriptableObject
     [Min(0f)] public float xpBonus = 0.1f;
 
     [Header("Enhanced Weaponry")]
-    [Min(0)] public int extraProjectiles = 2;
+    [Min(0)] public int extraProjectiles = 1;
 
     [Header("Boots of Swiftness")]
     [Tooltip("Extra movement speed (0.25 = +25%).")]
     [Min(0f)] public float moveSpeedBonus = 0.25f;
 
-    [Header("Eye of the Abyss")]
+    [Header("Mark of the Abyss")]
+    [Tooltip("Seconds to recharge after a blast. Charged = the next kill explodes.")]
     [Min(0.5f)] public float markInterval = 10f;
-    [Tooltip("Only enemies this close to the player can be marked (m).")]
-    [Min(1f)] public float markRange = 18f;
     [Min(0.5f)] public float markExplosionRadius = 4f;
-    [Tooltip("Blast damage = marked enemy max HP x this (x global damage multiplier).")]
+    [Tooltip("Blast damage = killed enemy max HP x this (x global damage multiplier).")]
     [Min(0f)] public float markExplosionHealthFraction = 0.6f;
     [Tooltip("Blast damage never below this.")]
     [Min(0f)] public float markExplosionMinDamage = 40f;
