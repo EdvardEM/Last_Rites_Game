@@ -50,6 +50,10 @@ public class CasterEnemy : Enemy
     private bool glowing;
     private MaterialPropertyBlock flameBlock;
     private bool flaring;
+    // Per castGlow renderer: material slots that are flames (emissive in the original material). The flare block
+    // goes on those slots only: elite material copies switch emission on for every slot, so a renderer-wide
+    // _EmissionColor would make the whole body glow white.
+    private int[][] flameSlots;
     private Animator animator;
 
     public bool IsTelegraphing => telegraphing;
@@ -60,6 +64,7 @@ public class CasterEnemy : Enemy
         glowBlock = new MaterialPropertyBlock();
         flameBlock = new MaterialPropertyBlock();
         animator = GetComponentInChildren<Animator>();
+        CacheFlameSlots();
         if (hands != null && hands.Length > 0 && hands[0] != null && hands[0].sharedMaterial != null
             && hands[0].sharedMaterial.HasProperty(BaseColorProp))
             handBaseColor = hands[0].sharedMaterial.GetColor(BaseColorProp);
@@ -188,9 +193,35 @@ public class CasterEnemy : Enemy
         if (!flare && !flaring)
             return;
         flaring = flare;
-        if (castGlow != null)
-            for (int i = 0; i < castGlow.Length; i++)
-                if (castGlow[i] != null)
-                    castGlow[i].SetPropertyBlock(flare ? flameBlock : null);
+        if (flameSlots == null)
+            return;
+        for (int i = 0; i < castGlow.Length; i++)
+        {
+            if (castGlow[i] == null)
+                continue;
+            foreach (int slot in flameSlots[i])
+                castGlow[i].SetPropertyBlock(flare ? flameBlock : null, slot);
+        }
+    }
+
+    /// <summary>Runs in Awake, before any elite swap: only the flame material has the _EMISSION keyword then.</summary>
+    private void CacheFlameSlots()
+    {
+        if (castGlow == null)
+            return;
+        flameSlots = new int[castGlow.Length][];
+        var slots = new System.Collections.Generic.List<int>();
+        for (int i = 0; i < castGlow.Length; i++)
+        {
+            slots.Clear();
+            if (castGlow[i] != null)
+            {
+                Material[] mats = castGlow[i].sharedMaterials;
+                for (int m = 0; m < mats.Length; m++)
+                    if (mats[m] != null && mats[m].IsKeywordEnabled("_EMISSION"))
+                        slots.Add(m);
+            }
+            flameSlots[i] = slots.ToArray();
+        }
     }
 }
