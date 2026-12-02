@@ -244,8 +244,7 @@ MonoBehaviour:
   - {fileID: 9076532631755823035}
   - {fileID: 3525737519575398312}
   - {fileID: 1233860333183928064}
-  - {fileID: 1931391639071106766}
-  - {fileID: 8022457103869842970}
+  - {fileID: 4108649462478907490}
   flashColor: {r: 1, g: 0.15, b: 0.1, a: 1}
   flashDuration: 0.12
   blinkRate: 12
@@ -350,8 +349,11 @@ MonoBehaviour:
   sounds: {fileID: 11400000, guid: 320b70f74d1334c45956d41bb843a26a, type: 2}
   health: {fileID: 1103184334952673134}
   weapons: {fileID: 2139054134757968289}
+  experience: {fileID: 0}
   spawner: {fileID: 0}
   bossDirector: {fileID: 0}
+  levelUp: {fileID: 0}
+  relicScreen: {fileID: 0}
 --- !u!1001 &3626914945213052721
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -446,11 +448,6 @@ MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 2543107184504680497, guid: 2840a8f29aecf6f47b93daac96c89d6c, type: 3}
   m_PrefabInstance: {fileID: 3626914945213052721}
   m_PrefabAsset: {fileID: 0}
---- !u!23 &1931391639071106766 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 2925314024973570559, guid: 2840a8f29aecf6f47b93daac96c89d6c, type: 3}
-  m_PrefabInstance: {fileID: 3626914945213052721}
-  m_PrefabAsset: {fileID: 0}
 --- !u!23 &3525737519575398312 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 196061018507722905, guid: 2840a8f29aecf6f47b93daac96c89d6c, type: 3}
@@ -459,6 +456,11 @@ MeshRenderer:
 --- !u!23 &3577315837286346505 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 283812683808921656, guid: 2840a8f29aecf6f47b93daac96c89d6c, type: 3}
+  m_PrefabInstance: {fileID: 3626914945213052721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &4108649462478907490 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 815636450708889427, guid: 2840a8f29aecf6f47b93daac96c89d6c, type: 3}
   m_PrefabInstance: {fileID: 3626914945213052721}
   m_PrefabAsset: {fileID: 0}
 --- !u!23 &4366784433296467716 stripped
@@ -474,11 +476,6 @@ Animator:
 --- !u!4 &5691438537879461547 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8982832836842924442, guid: 2840a8f29aecf6f47b93daac96c89d6c, type: 3}
-  m_PrefabInstance: {fileID: 3626914945213052721}
-  m_PrefabAsset: {fileID: 0}
---- !u!23 &8022457103869842970 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 6701389050588307755, guid: 2840a8f29aecf6f47b93daac96c89d6c, type: 3}
   m_PrefabInstance: {fileID: 3626914945213052721}
   m_PrefabAsset: {fileID: 0}
 --- !u!23 &9076532631755823035 stripped

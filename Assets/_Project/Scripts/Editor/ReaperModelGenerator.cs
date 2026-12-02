@@ -4,17 +4,19 @@ using UnityEditor.Animations;
 using UnityEngine;
 
 /// <summary>
-/// Builds the player reaper (Megabonk-like: chunky low-poly, tiny point-filtered pixel textures,
-/// exaggerated proportions): tattered black robe + mantle + crimson cord, big drooping hood
-/// with a pitch-black face and faint ember eyes, bony hands, oversized scythe in the right hand.
+/// Builds the player reaper: a floating, legless wraith in a chunky low-poly style (Megabonk-like,
+/// inspired by a low-poly wizard reference): faceted shapes, tiny point-filtered pixel textures,
+/// plain lit materials (URP Simple Lit, no toon / outline). Near-black robe that ends in ragged
+/// points in the air (no legs, no feet), crimson inner layer + belt with gold buckle, tattered cape
+/// with crimson lining, drooping hood with a pitch-black face and glowing ember eyes, wide sleeves,
+/// dark clawed hands holding glowing embers (HDR + pixel spark particles), oversized scythe.
+/// The whole body hovers <see cref="Hover"/> m above the ground and bobs (Idle / Move clips).
 /// Output in Assets/_Project/Art/Characters/Reaper: part meshes, textures, materials, Idle + Walk
 /// + Swing clips, an Animator Controller (1D blend on "Speed" + additive "Attack" layer with the
 /// swing) and ReaperModel.prefab (updated in place on rebuild).
-/// Look: toon materials on shader Survivors/ToonCharacter (cel shading, tinted shadows, rim, outline);
-/// meshes get auto-smoothed shading normals + outline normals in UV3 (ToonNormals).
-/// Rig (paths used by the clips): Hips, Hips/Head, Hips/ArmL, Hips/ArmR, Hips/ArmR/Scythe, FootL, FootR.
-/// Menu: Tools/Survivors/Build Reaper (all), Build Reaper Look (materials + meshes only),
-/// Reset Reaper Toon Materials (presets back on).
+/// Rig (paths used by the clips): Hips, Hips/Head, Hips/Cape, Hips/ArmL, Hips/ArmR, Hips/ArmR/Scythe.
+/// Old toon look with feet: Art/Characters/Reaper_ToonBackup + git tag reaper-toon-backup.
+/// Menu: Tools/Survivors/Build Reaper (all), Build Reaper Look (materials + meshes only).
 /// </summary>
 public static class ReaperModelGenerator
 {
@@ -22,40 +24,43 @@ public static class ReaperModelGenerator
     public const string PrefabPath = Folder + "/ReaperModel.prefab";
     public const string ControllerPath = Folder + "/Reaper.controller";
 
-    // Rest pose (model space, origin at the feet, +z forward).
-    private static readonly Vector3 HipsPos = new(0f, 0.55f, 0f);
+    /// <summary>Gap under the lowest robe point at rest (m).</summary>
+    public const float Hover = 0.12f;
+
+    // Rest pose (model space, origin on the ground, +z forward).
+    private static readonly Vector3 HipsPos = new(0f, 0.95f, 0f);
     private static readonly Vector3 HipsRot = new(6f, 0f, 0f);
-    private static readonly Vector3 HeadPos = new(0f, 0.85f, 0f);       // local to Hips (world y 1.4)
-    private static readonly Vector3 ArmLPos = new(-0.36f, 0.7f, 0.02f);
-    private static readonly Vector3 ArmLRot = new(-20f, 0f, -10f);
-    private static readonly Vector3 ArmRPos = new(0.36f, 0.7f, 0.02f);
+    private static readonly Vector3 HeadPos = new(0f, 0.45f, 0f);        // local to Hips (world y 1.4)
+    private static readonly Vector3 CapePos = new(0f, 0.43f, -0.05f);    // local to Hips (upper back)
+    private static readonly Vector3 CapeRot = new(4f, 0f, 0f);
+    private static readonly Vector3 ArmLPos = new(-0.36f, 0.3f, 0.02f);
+    private static readonly Vector3 ArmLRot = new(-30f, 0f, -24f);        // held out, ember in the palm
+    private static readonly Vector3 ArmRPos = new(0.36f, 0.3f, 0.02f);
     private static readonly Vector3 ArmRRot = new(-50f, 0f, 20f);
-    private static readonly Vector3 ScythePos = new(0f, -0.68f, 0.03f);  // local to ArmR (in the hand)
+    private static readonly Vector3 ScythePos = new(0f, -0.68f, 0.03f);   // local to ArmR (in the hand)
     private static readonly Vector3 ScytheRot = new(50f, -20f, -14f);
-    private static readonly Vector3 FootLPos = new(-0.15f, 0.05f, 0.03f);
-    private static readonly Vector3 FootRPos = new(0.15f, 0.05f, 0.03f);
+    private static readonly Vector3 PalmPos = new(0f, -0.67f, 0.02f);     // arm space
+    private static readonly Vector3 EmberPos = new(0f, -0.74f, 0.08f);    // arm space, in front of the palm
 
     private const float HoodFaceCos = 0.9397f; // cos(20 deg): 9-sided hood, a flat face looks forward
+    private const float HemY = 0.5f;           // robe hem height (model space); points hang below
 
-    // Toon look (Survivors/ToonCharacter). Faces meeting under this angle share a shading normal
-    // (lathes 6-10 sides read smooth, boxes and the blade keep hard edges). 0 = faceted again.
-    public const string ToonShaderName = "Survivors/ToonCharacter";
-    private const float ShadingSmoothAngle = 65f;
+    private const string LitShaderName = "Universal Render Pipeline/Simple Lit";
 
     private sealed class Look
     {
-        public Material Cloth, Bone, Wood, Metal, Trim, Void, Eyes;
-        public Mesh Robe, Hood, ArmL, ArmR, Scythe, Foot;
+        public Material Cloth, Trim, Gold, Skin, Wood, Metal, Void, Eyes, Glow, Spark;
+        public Mesh Robe, Hood, Cape, ArmL, ArmR, Scythe;
     }
 
     [MenuItem("Tools/Survivors/Build Reaper")]
     public static void Build()
     {
         EnsureFolder();
-        var look = BuildLook(false);
+        var look = BuildLook();
 
-        var idle = SaveClip("Reaper_Idle", 2f, IdlePose);
-        var walk = SaveClip("Reaper_Walk", 0.5f, WalkPose);
+        var idle = SaveClip("Reaper_Idle", 2.4f, IdlePose);
+        var walk = SaveClip("Reaper_Walk", 0.9f, WalkPose);
         var swing = SaveSwingClip();
         var controller = BuildController(idle, walk, swing);
 
@@ -72,13 +77,22 @@ public static class ReaperModelGenerator
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 
-            var hips = Part("Hips", root.transform, HipsPos, HipsRot, look.Robe, look.Cloth, look.Trim);
+            // No legs: the old feet go.
+            foreach (string foot in new[] { "FootL", "FootR" })
+            {
+                var f = root.transform.Find(foot);
+                if (f != null)
+                    Object.DestroyImmediate(f.gameObject);
+            }
+
+            var hips = Part("Hips", root.transform, HipsPos, HipsRot, look.Robe, look.Cloth, look.Trim, look.Gold);
             Part("Head", hips, HeadPos, Vector3.zero, look.Hood, look.Cloth, look.Void, look.Eyes);
-            Part("ArmL", hips, ArmLPos, ArmLRot, look.ArmL, look.Cloth, look.Bone);
-            var armRT = Part("ArmR", hips, ArmRPos, ArmRRot, look.ArmR, look.Cloth, look.Bone);
-            Part("Scythe", armRT, ScythePos, ScytheRot, look.Scythe, look.Wood, look.Metal, look.Trim);
-            Part("FootL", root.transform, FootLPos, Vector3.zero, look.Foot, look.Cloth);
-            Part("FootR", root.transform, FootRPos, Vector3.zero, look.Foot, look.Cloth);
+            Part("Cape", hips, CapePos, CapeRot, look.Cape, look.Cloth, look.Trim);
+            var armL = Part("ArmL", hips, ArmLPos, ArmLRot, look.ArmL, look.Cloth, look.Skin, look.Trim, look.Void, look.Glow);
+            var armR = Part("ArmR", hips, ArmRPos, ArmRRot, look.ArmR, look.Cloth, look.Skin, look.Trim, look.Void, look.Glow);
+            Part("Scythe", armR, ScythePos, ScytheRot, look.Scythe, look.Wood, look.Metal, look.Trim);
+            Sparks(armL, look.Spark);
+            Sparks(armR, look.Spark);
 
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
         }
@@ -93,46 +107,36 @@ public static class ReaperModelGenerator
         Debug.Log("Reaper built: " + PrefabPath);
     }
 
-    /// <summary>
-    /// Textures, toon materials and meshes only: no clip, controller or prefab rebuild. The prefab
-    /// points at these assets, which are updated in place.
-    /// </summary>
+    /// <summary>Textures, materials and meshes only: no clip, controller or prefab rebuild.</summary>
     [MenuItem("Tools/Survivors/Build Reaper Look")]
     public static void BuildLookOnly()
     {
         EnsureFolder();
-        BuildLook(false);
+        BuildLook();
         AssetDatabase.SaveAssets();
-        Debug.Log("Reaper look built (toon materials + meshes)");
+        Debug.Log("Reaper look built (materials + meshes)");
     }
 
-    /// <summary>Puts the toon presets below back on the reaper materials (drops Inspector tuning).</summary>
-    [MenuItem("Tools/Survivors/Reset Reaper Toon Materials")]
-    public static void ResetToonMaterials()
-    {
-        EnsureFolder();
-        BuildLook(true);
-        AssetDatabase.SaveAssets();
-        Debug.Log("Reaper toon materials reset to generator presets");
-    }
-
-    private static Look BuildLook(bool resetToon)
+    private static Look BuildLook()
     {
         return new Look
         {
-            Cloth = ToonMat("M_Reaper_Cloth", Tex("T_Reaper_Cloth", ClothPixel), ClothToon, resetToon),
-            Bone = ToonMat("M_Reaper_Bone", Tex("T_Reaper_Bone", BonePixel), BoneToon, resetToon),
-            Wood = ToonMat("M_Reaper_Wood", Tex("T_Reaper_Wood", WoodPixel), WoodToon, resetToon),
-            Metal = ToonMat("M_Reaper_Metal", Tex("T_Reaper_Metal", MetalPixel), MetalToon, resetToon),
-            Trim = ToonMat("M_Reaper_Trim", Tex("T_Reaper_Trim", TrimPixel), TrimToon, resetToon),
+            Cloth = LitMat("M_Reaper_Cloth", Tex("T_Reaper_Cloth", ClothPixel)),
+            Trim = LitMat("M_Reaper_Trim", Tex("T_Reaper_Trim", TrimPixel)),
+            Gold = LitMat("M_Reaper_Gold", Tex("T_Reaper_Gold", GoldPixel)),
+            Skin = LitMat("M_Reaper_Skin", Tex("T_Reaper_Skin", SkinPixel)),
+            Wood = LitMat("M_Reaper_Wood", Tex("T_Reaper_Wood", WoodPixel)),
+            Metal = LitMat("M_Reaper_Metal", Tex("T_Reaper_Metal", MetalPixel)),
             Void = UnlitMat("M_Reaper_Void", Color.black),
             Eyes = UnlitMat("M_Reaper_Eyes", EyeGlow),
+            Glow = UnlitMat("M_Reaper_Glow", HandGlow),
+            Spark = SparkMat("M_Reaper_Spark", SparkGlow),
             Robe = SaveMesh("Reaper_Robe", BuildRobe()),
             Hood = SaveMesh("Reaper_Hood", BuildHood()),
+            Cape = SaveMesh("Reaper_Cape", BuildCape()),
             ArmL = SaveMesh("Reaper_ArmL", BuildArm(false)),
             ArmR = SaveMesh("Reaper_ArmR", BuildArm(true)),
             Scythe = SaveMesh("Reaper_Scythe", BuildScythe()),
-            Foot = SaveMesh("Reaper_Foot", BuildFoot()),
         };
     }
 
@@ -140,19 +144,23 @@ public static class ReaperModelGenerator
 
     private static Mesh BuildRobe()
     {
-        var m = new LowPolyMesh(2);
+        var m = new LowPolyMesh(3); // 0 cloth, 1 crimson trim, 2 gold
         var hips = Matrix4x4.Translate(-HipsPos);
-        // Robe body: wide hem, narrow waist, chest, shoulders.
-        m.Lathe(0, new[] { V(0.58f, 0.08f), V(0.5f, 0.45f), V(0.4f, 0.85f), V(0.36f, 1.05f), V(0.41f, 1.2f),
-                           V(0.27f, 1.36f), V(0.1f, 1.42f) }, 10, hips, 0f);
-        Teeth(m, 0, hips, 0.58f, 0.08f, 10, 0f, 0.06f, 0.17f, 11);
+        // Robe body: hem in the air, narrow waist, chest, shoulders. 8 sides = chunky.
+        m.Lathe(0, new[] { V(0.44f, HemY), V(0.4f, 0.72f), V(0.33f, 0.92f), V(0.36f, 1.05f), V(0.41f, 1.2f),
+                           V(0.27f, 1.36f), V(0.1f, 1.42f) }, 8, hips, 0f);
+        // Closed underside (dark crimson): nothing to see between the points, no legs.
+        m.Lathe(1, new[] { V(0f, HemY + 0.16f), V(0.44f, HemY) }, 8, hips, 0f);
+        // Outer ragged points (black) + a longer crimson inner layer between them.
+        Teeth(m, 0, hips, 0.44f, HemY, 8, 0f, 0.16f, 0.3f, 11);
+        Teeth(m, 1, hips, 0.4f, HemY + 0.04f, 8, 22.5f, 0.26f, 0.38f, 29);
         // Mantle over the shoulders, ragged edge.
-        m.Lathe(0, new[] { V(0.52f, 1.1f), V(0.46f, 1.28f), V(0.3f, 1.42f), V(0.12f, 1.47f) }, 10, hips, 18f);
-        Teeth(m, 0, hips, 0.52f, 1.1f, 10, 18f, 0.05f, 0.14f, 23);
-        // Crimson cord belt.
-        m.Lathe(1, new[] { V(0.4f, 0.82f), V(0.425f, 0.85f), V(0.425f, 0.89f), V(0.4f, 0.92f) }, 10, hips, 0f);
-        // Hanging cord end.
-        m.Box(1, hips.MultiplyPoint3x4(new Vector3(0.18f, 0.72f, 0.38f)), new Vector3(0.04f, 0.2f, 0.04f), Quaternion.Euler(-12f, 0f, 8f));
+        m.Lathe(0, new[] { V(0.5f, 1.12f), V(0.45f, 1.28f), V(0.3f, 1.42f), V(0.12f, 1.47f) }, 8, hips, 22.5f);
+        Teeth(m, 0, hips, 0.5f, 1.12f, 8, 22.5f, 0.06f, 0.14f, 23);
+        // Crimson belt + gold buckle.
+        m.Lathe(1, new[] { V(0.335f, 0.88f), V(0.36f, 0.9f), V(0.36f, 0.97f), V(0.34f, 0.99f) }, 8, hips, 0f);
+        m.Box(2, hips.MultiplyPoint3x4(new Vector3(0f, 0.935f, 0.355f)), new Vector3(0.12f, 0.1f, 0.04f), Quaternion.identity);
+        m.Box(1, hips.MultiplyPoint3x4(new Vector3(0f, 0.935f, 0.375f)), new Vector3(0.05f, 0.045f, 0.02f), Quaternion.identity);
         return ToMesh(m);
     }
 
@@ -172,14 +180,59 @@ public static class ReaperModelGenerator
             float tipShift = ((float)rng.NextDouble() - 0.5f) * 0.6f;
             Vector3 a = d0 * r + Vector3.up * y;
             Vector3 b = d1 * r + Vector3.up * y;
-            Vector3 tip = Vector3.Lerp(d0, d1, 0.5f + tipShift) * (r * 1.03f) + Vector3.up * (y - len);
+            Vector3 tip = Vector3.Lerp(d0, d1, 0.5f + tipShift) * (r * 0.92f) + Vector3.up * (y - len);
             m.Triangle(sub, frame.MultiplyPoint3x4(a), frame.MultiplyPoint3x4(b), frame.MultiplyPoint3x4(tip), frame.MultiplyVector(dm));
         }
     }
 
+    /// <summary>
+    /// Tattered cape hanging from the upper back: a curved sheet around the back half, black outside,
+    /// crimson lining inside, ragged points at the bottom. Pivot at the shoulders (Hips/Cape) so the
+    /// clips can swing it back while moving.
+    /// </summary>
+    private static Mesh BuildCape()
+    {
+        var m = new LowPolyMesh(2); // 0 cloth (outside), 1 crimson lining (inside)
+        var frame = Matrix4x4.Translate(-(HipsPos + CapePos));
+        float[] ys = { 1.38f, 0.98f, 0.52f };
+        float[] rs = { 0.3f, 0.45f, 0.55f };
+        const int cols = 7;
+        const float span = 110f * Mathf.Deg2Rad;
+        Vector3 Dir(float a) => new(Mathf.Sin(a), 0f, -Mathf.Cos(a)); // a = 0 -> straight back
+        Vector3 P(int row, int col, float scale) =>
+            Dir(-span + 2f * span * col / cols) * (rs[row] * scale) + Vector3.up * ys[row];
+
+        for (int row = 0; row < ys.Length - 1; row++)
+        for (int col = 0; col < cols; col++)
+        {
+            Vector3 outward = Dir(-span + 2f * span * (col + 0.5f) / cols);
+            m.Quad(0, frame.MultiplyPoint3x4(P(row + 1, col, 1f)), frame.MultiplyPoint3x4(P(row + 1, col + 1, 1f)),
+                   frame.MultiplyPoint3x4(P(row, col + 1, 1f)), frame.MultiplyPoint3x4(P(row, col, 1f)), outward);
+            m.Quad(1, frame.MultiplyPoint3x4(P(row + 1, col + 1, 0.97f)), frame.MultiplyPoint3x4(P(row + 1, col, 0.97f)),
+                   frame.MultiplyPoint3x4(P(row, col, 0.97f)), frame.MultiplyPoint3x4(P(row, col + 1, 0.97f)), -outward);
+        }
+
+        // Ragged bottom: one point per column, both sides.
+        var rng = new System.Random(41);
+        int last = ys.Length - 1;
+        for (int col = 0; col < cols; col++)
+        {
+            float len = 0.14f + (float)rng.NextDouble() * 0.22f;
+            float am = -span + 2f * span * (col + 0.5f + ((float)rng.NextDouble() - 0.5f) * 0.5f) / cols;
+            Vector3 outward = Dir(-span + 2f * span * (col + 0.5f) / cols);
+            Vector3 a = P(last, col, 1f), b = P(last, col + 1, 1f);
+            Vector3 tip = Dir(am) * (rs[last] * 1.04f) + Vector3.up * (ys[last] - len);
+            m.Triangle(0, frame.MultiplyPoint3x4(a), frame.MultiplyPoint3x4(b), frame.MultiplyPoint3x4(tip), outward);
+            m.Triangle(1, frame.MultiplyPoint3x4(b * 0.97f + Vector3.up * ys[last] * 0.03f),
+                       frame.MultiplyPoint3x4(a * 0.97f + Vector3.up * ys[last] * 0.03f),
+                       frame.MultiplyPoint3x4(tip - outward * 0.015f), -outward);
+        }
+        return ToMesh(m);
+    }
+
     private static Mesh BuildHood()
     {
-        var m = new LowPolyMesh(3);
+        var m = new LowPolyMesh(3); // 0 cloth, 1 void face, 2 eyes
         var head = Matrix4x4.Translate(-(HipsPos + HeadPos));
         Vector2[] prof = { V(0.17f, 1.36f), V(0.36f, 1.47f), V(0.42f, 1.63f), V(0.39f, 1.8f), V(0.28f, 1.95f),
                            V(0.12f, 2.05f), V(0f, 2.1f) };
@@ -187,7 +240,7 @@ public static class ReaperModelGenerator
         m.Lathe(0, prof, 9, head, 70f); // one flat face points straight forward
 
         // Rim around the face opening, following the hood surface.
-        const int seg = 12;
+        const int seg = 10;
         const float cy = 1.64f, rx = 0.2f, ry = 0.17f, outer = 1.3f;
         for (int i = 0; i < seg; i++)
         {
@@ -196,7 +249,6 @@ public static class ReaperModelGenerator
             Vector3 Out(float a) { float y = cy + Mathf.Sin(a) * ry * outer; return new Vector3(Mathf.Cos(a) * rx * outer, y, HoodFrontZ(prof, y) + 0.005f); }
             Vector3 i0 = In(a0), i1 = In(a1), o0 = Out(a0), o1 = Out(a1);
             m.Quad(0, head.MultiplyPoint3x4(o0), head.MultiplyPoint3x4(o1), head.MultiplyPoint3x4(i1), head.MultiplyPoint3x4(i0), Vector3.forward);
-            // Inner lip, facing the void.
             Vector3 b0 = new(i0.x * 0.95f, cy + (i0.y - cy) * 0.95f, i0.z - 0.06f);
             Vector3 b1 = new(i1.x * 0.95f, cy + (i1.y - cy) * 0.95f, i1.z - 0.06f);
             Vector3 toCenter = new Vector3(0f, cy, i0.z) - (i0 + i1) * 0.5f;
@@ -224,11 +276,16 @@ public static class ReaperModelGenerator
         }
         m.Fan(1, head.MultiplyPoint3x4(new Vector3(0f, cy, zVoid)), ring, Vector3.forward);
 
-        // Faint ember eyes deep in the dark.
+        // Glowing slanted eyes (bigger than before: they are the face).
         foreach (float ex in new[] { -0.075f, 0.075f })
         {
-            Vector3 c = new(ex, cy + 0.005f, zVoid + 0.004f);
-            var d = new[] { c + new Vector3(0f, 0.018f, 0f), c + new Vector3(0.026f, 0f, 0f), c + new Vector3(0f, -0.014f, 0f), c + new Vector3(-0.026f, 0f, 0f) };
+            Vector3 c = new(ex, cy + 0.01f, zVoid + 0.004f);
+            float slant = ex < 0f ? 0.012f : -0.012f; // inner corners lower: angry look
+            var d = new[]
+            {
+                c + new Vector3(0f, 0.022f, 0f), c + new Vector3(0.036f, -slant, 0f),
+                c + new Vector3(0f, -0.016f, 0f), c + new Vector3(-0.036f, slant, 0f),
+            };
             for (int i = 0; i < 4; i++)
                 d[i] = head.MultiplyPoint3x4(d[i]);
             m.Fan(2, head.MultiplyPoint3x4(c), d, Vector3.forward);
@@ -247,26 +304,44 @@ public static class ReaperModelGenerator
 
     private static Mesh BuildArm(bool right)
     {
-        var m = new LowPolyMesh(2);
-        // Arm space: shoulder at origin, arm hangs along -y.
-        m.Lathe(0, new[] { V(0.2f, -0.6f), V(0.17f, -0.52f), V(0.13f, -0.15f), V(0.12f, 0.06f), V(0f, 0.1f) }, 7, Matrix4x4.identity, 0f);
-        // Bony hand.
-        Vector3 palm = new(0f, -0.67f, 0.02f);
-        m.Box(1, palm, new Vector3(0.1f, 0.11f, 0.06f), Quaternion.identity);
-        float curl = right ? 70f : 25f;
+        var m = new LowPolyMesh(5); // 0 cloth, 1 skin, 2 trim, 3 void, 4 glow
+        // Arm space: shoulder at origin, arm hangs along -y. Wide wizard sleeve.
+        m.Lathe(0, new[] { V(0.22f, -0.58f), V(0.17f, -0.48f), V(0.12f, -0.15f), V(0.115f, 0.06f), V(0f, 0.1f) }, 6, Matrix4x4.identity, 0f);
+        // Crimson cuff + dark inside of the sleeve.
+        m.Lathe(2, new[] { V(0.205f, -0.62f), V(0.235f, -0.6f), V(0.225f, -0.53f), V(0.2f, -0.52f) }, 6, Matrix4x4.identity, 0f);
+        m.Lathe(3, new[] { V(0f, -0.54f), V(0.21f, -0.61f) }, 6, Matrix4x4.identity, 0f);
+
+        // Dark clawed hand.
+        m.Box(1, PalmPos, new Vector3(0.11f, 0.11f, 0.07f), Quaternion.identity);
+        float curl = right ? 70f : 35f;
         for (int f = 0; f < 3; f++)
         {
-            float fx = (f - 1) * 0.033f;
-            Vector3 knuckle = palm + new Vector3(fx, -0.06f, 0.01f);
+            float fx = (f - 1) * 0.036f;
+            Vector3 knuckle = PalmPos + new Vector3(fx, -0.06f, 0.01f);
             Quaternion q = Quaternion.Euler(-curl, 0f, 0f);
-            m.Box(1, knuckle + q * new Vector3(0f, -0.04f, 0f), new Vector3(0.024f, 0.08f, 0.024f), q);
-            m.Box(1, knuckle + q * new Vector3(0f, -0.08f, 0f) + Quaternion.Euler(-curl * 1.8f, 0f, 0f) * new Vector3(0f, -0.03f, 0f),
-                  new Vector3(0.02f, 0.06f, 0.02f), Quaternion.Euler(-curl * 1.8f, 0f, 0f));
+            Quaternion q2 = Quaternion.Euler(-curl * 1.7f, 0f, 0f);
+            m.Box(1, knuckle + q * new Vector3(0f, -0.045f, 0f), new Vector3(0.028f, 0.09f, 0.028f), q);
+            m.Box(1, knuckle + q * new Vector3(0f, -0.09f, 0f) + q2 * new Vector3(0f, -0.035f, 0f),
+                  new Vector3(0.022f, 0.07f, 0.022f), q2);
         }
-        // Thumb.
-        m.Box(1, palm + new Vector3(right ? -0.06f : 0.06f, -0.03f, 0.03f), new Vector3(0.024f, 0.07f, 0.024f),
+        m.Box(1, PalmPos + new Vector3(right ? -0.065f : 0.065f, -0.03f, 0.035f), new Vector3(0.028f, 0.075f, 0.028f),
               Quaternion.Euler(-30f, 0f, right ? 35f : -35f));
+
+        // Ember held in front of the palm (HDR, blooms).
+        Octahedron(m, 4, EmberPos, right ? 0.07f : 0.09f);
         return ToMesh(m);
+    }
+
+    private static void Octahedron(LowPolyMesh m, int sub, Vector3 c, float r)
+    {
+        Vector3[] eq = { c + Vector3.right * r, c + Vector3.forward * r, c + Vector3.left * r, c + Vector3.back * r };
+        Vector3 top = c + Vector3.up * r * 1.25f, bottom = c + Vector3.down * r * 1.25f;
+        for (int i = 0; i < 4; i++)
+        {
+            Vector3 a = eq[i], b = eq[(i + 1) % 4];
+            m.Triangle(sub, a, b, top, ((a + b) * 0.5f - c) + Vector3.up * r);
+            m.Triangle(sub, b, a, bottom, ((a + b) * 0.5f - c) + Vector3.down * r);
+        }
     }
 
     private static Mesh BuildScythe()
@@ -282,8 +357,8 @@ public static class ReaperModelGenerator
         // Bracket.
         m.Box(1, new Vector3(0f, 1.42f, 0f), new Vector3(0.11f, 0.13f, 0.1f), Quaternion.identity);
 
-        // Blade: crescent in the x-y plane, wedge cross-section (thick spine, sharp edge).
-        const int n = 12;
+        // Blade: crescent in the x-y plane, wedge cross-section (thick spine, sharp edge). 8 segments = chunky.
+        const int n = 8;
         const float len = 1.4f, half = 0.02f;
         var spine = new Vector3[n + 1];
         var edge = new Vector3[n + 1];
@@ -306,7 +381,6 @@ public static class ReaperModelGenerator
                          new Vector2(u0, 0.97f), new Vector2(u1, 0.97f), new Vector2(u1, 0.15f), new Vector2(u0, 0.15f),
                          Vector3.forward * side);
             }
-            // Spine top.
             Vector3 up = Vector3.Cross(spine[i + 1] - spine[i], Vector3.forward);
             if (up.y < 0f) up = -up;
             m.QuadUv(1, spine[i] - Vector3.forward * half, spine[i + 1] - Vector3.forward * half,
@@ -316,12 +390,50 @@ public static class ReaperModelGenerator
         return ToMesh(m);
     }
 
-    private static Mesh BuildFoot()
+    // ---------- Hand sparks ----------
+
+    /// <summary>Pixel sparks rising off the ember in each hand (square particles, HDR, world space).</summary>
+    private static void Sparks(Transform arm, Material mat)
     {
-        var m = new LowPolyMesh(1);
-        m.Box(0, new Vector3(0f, 0f, 0.04f), new Vector3(0.14f, 0.1f, 0.26f), Quaternion.identity);
-        m.Box(0, new Vector3(0f, -0.01f, 0.18f), new Vector3(0.1f, 0.07f, 0.08f), Quaternion.Euler(-15f, 0f, 0f));
-        return ToMesh(m);
+        var t = arm.Find("Sparks");
+        var go = t != null ? t.gameObject : new GameObject("Sparks");
+        go.transform.SetParent(arm, false);
+        go.transform.localPosition = EmberPos;
+        go.transform.localRotation = Quaternion.identity;
+        var ps = go.GetComponent<ParticleSystem>();
+        if (ps == null)
+            ps = go.AddComponent<ParticleSystem>();
+
+        var main = ps.main;
+        main.duration = 1f;
+        main.loop = true;
+        main.playOnAwake = true;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.9f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0.1f, 0.35f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.09f);
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.35f, 0.4f), new Color(1f, 0.7f, 0.7f));
+        main.gravityModifier = -0.12f;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+        main.maxParticles = 16;
+
+        var emission = ps.emission;
+        emission.rateOverTime = 9f;
+
+        var shape = ps.shape;
+        shape.enabled = true;
+        shape.shapeType = ParticleSystemShapeType.Sphere;
+        shape.radius = 0.06f;
+
+        var size = ps.sizeOverLifetime;
+        size.enabled = true;
+        size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0f));
+
+        var r = go.GetComponent<ParticleSystemRenderer>();
+        r.renderMode = ParticleSystemRenderMode.Billboard;
+        r.sharedMaterial = mat;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        r.receiveShadows = false;
     }
 
     // ---------- Animation ----------
@@ -332,35 +444,35 @@ public static class ReaperModelGenerator
     private sealed class Pose
     {
         public Vector3 HipsPos = ReaperModelGenerator.HipsPos, HipsRot = ReaperModelGenerator.HipsRot;
-        public Vector3 HeadRot, ArmLRot = ReaperModelGenerator.ArmLRot, ArmRRot = ReaperModelGenerator.ArmRRot;
+        public Vector3 HeadRot, CapeRot = ReaperModelGenerator.CapeRot;
+        public Vector3 ArmLRot = ReaperModelGenerator.ArmLRot, ArmRRot = ReaperModelGenerator.ArmRRot;
         public Vector3 ScytheRot = ReaperModelGenerator.ScytheRot;
-        public Vector3 FootLPos = ReaperModelGenerator.FootLPos, FootRPos = ReaperModelGenerator.FootRPos;
     }
 
+    /// <summary>Slow hover: rise and sink, robe sways, cape breathes, the ember hand drifts.</summary>
     private static void IdlePose(float ph, Pose p)
     {
         float s = Mathf.Sin(ph), s2 = Mathf.Sin(2f * ph);
-        p.HipsPos += Vector3.up * (0.018f * s);
-        p.HipsRot += new Vector3(1.5f * s, 0f, 0f);
-        p.HeadRot = new Vector3(2.5f * Mathf.Sin(ph + 0.6f), 3f * Mathf.Sin(ph), 1.2f * s2);
-        p.ArmLRot += new Vector3(3f * Mathf.Sin(ph + 0.4f), 0f, 2f * s);
-        p.ArmRRot += new Vector3(2f * Mathf.Sin(ph + 1f), 0f, 0f);
-        p.ScytheRot += new Vector3(1.5f * Mathf.Sin(ph + 1.5f), 0f, 1f * s);
+        p.HipsPos += Vector3.up * (0.05f * s);
+        p.HipsRot += new Vector3(2f * Mathf.Sin(ph + 0.8f), 3f * Mathf.Sin(ph * 1f + 2f), 1.5f * s2);
+        p.HeadRot = new Vector3(3f * Mathf.Sin(ph + 1.4f), 4f * Mathf.Sin(ph), 1.5f * s2);
+        p.CapeRot += new Vector3(4f * Mathf.Sin(ph + 1.8f), 0f, 2f * Mathf.Sin(ph + 0.5f));
+        p.ArmLRot += new Vector3(5f * Mathf.Sin(ph + 0.4f), 0f, 4f * s);
+        p.ArmRRot += new Vector3(2.5f * Mathf.Sin(ph + 1f), 0f, 0f);
+        p.ScytheRot += new Vector3(2f * Mathf.Sin(ph + 1.5f), 0f, 1f * s);
     }
 
-    /// <summary>Bouncy cartoon waddle: two hops per cycle, hips roll, arm swing, feet step under the hem.</summary>
+    /// <summary>Glide: lean into the move, small fast bob, cape streams back and flutters, arms trail.</summary>
     private static void WalkPose(float ph, Pose p)
     {
-        float s = Mathf.Sin(ph), c = Mathf.Cos(ph);
-        float bounce = Mathf.Abs(s);
-        p.HipsPos += Vector3.up * (0.07f * bounce);
-        p.HipsRot = new Vector3(12f + 2f * bounce, 5f * s, 6f * s);
-        p.HeadRot = new Vector3(-4f + 4f * bounce, -4f * s, -4f * s);
-        p.ArmLRot += new Vector3(30f * s, 0f, -4f * bounce);
-        p.ArmRRot += new Vector3(-8f * s, 0f, 3f * bounce);
-        p.ScytheRot += new Vector3(6f * s, 0f, 3f * s);
-        p.FootLPos += new Vector3(0f, 0.09f * Mathf.Max(0f, c), 0.24f * s);
-        p.FootRPos += new Vector3(0f, 0.09f * Mathf.Max(0f, -c), -0.24f * s);
+        float s = Mathf.Sin(ph), s2 = Mathf.Sin(2f * ph);
+        p.HipsPos += Vector3.up * (0.03f * s2 - 0.02f);
+        p.HipsRot = new Vector3(17f + 1.5f * s2, 4f * s, 3f * s);
+        p.HeadRot = new Vector3(-8f + 2f * s2, -3f * s, -2f * s);
+        p.CapeRot = new Vector3(32f + 7f * Mathf.Sin(2f * ph + 0.9f), 3f * s, 4f * Mathf.Sin(ph + 1.2f));
+        p.ArmLRot += new Vector3(22f + 5f * s, 0f, 4f * s2);
+        p.ArmRRot += new Vector3(8f + 3f * s, 0f, 2f * s2);
+        p.ScytheRot += new Vector3(4f * s, 0f, 3f * s);
     }
 
     /// <summary>
@@ -398,9 +510,10 @@ public static class ReaperModelGenerator
                 AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(bindingPath, typeof(Transform), prop), curve);
             }
         }
-        Vector3 hr = HipsRot, al = ArmLRot, ar = ArmRRot, sc = ScytheRot;
+        Vector3 hr = HipsRot, al = ArmLRot, ar = ArmRRot, sc = ScytheRot, cr = CapeRot;
         Rot("Hips", hr, hr + new Vector3(0f, 28f, 0f), hr + new Vector3(4f, -38f, 0f), hr + new Vector3(3f, -32f, 0f), hr);
         Rot("Hips/Head", Vector3.zero, new Vector3(0f, 10f, 0f), new Vector3(0f, -14f, 0f), new Vector3(0f, -12f, 0f), Vector3.zero);
+        Rot("Hips/Cape", cr, cr + new Vector3(4f, 0f, 8f), cr + new Vector3(10f, 0f, -14f), cr + new Vector3(8f, 0f, -10f), cr);
         Rot("Hips/ArmL", al, al + new Vector3(10f, 0f, -15f), al + new Vector3(-15f, 0f, 5f), al + new Vector3(-12f, 0f, 4f), al);
         Rot("Hips/ArmR", ar, ar + new Vector3(25f, 10f, 40f), ar + new Vector3(-45f, -20f, -45f), ar + new Vector3(-40f, -15f, -40f), ar);
         Rot("Hips/ArmR/Scythe", sc, sc + new Vector3(35f, 0f, 0f), sc + new Vector3(45f, 60f, 0f), sc + new Vector3(40f, 55f, 0f), sc);
@@ -448,11 +561,10 @@ public static class ReaperModelGenerator
             Vec("Hips", "m_LocalPosition", i, t, p.HipsPos);
             Vec("Hips", "localEulerAnglesRaw", i, t, p.HipsRot);
             Vec("Hips/Head", "localEulerAnglesRaw", i, t, p.HeadRot);
+            Vec("Hips/Cape", "localEulerAnglesRaw", i, t, p.CapeRot);
             Vec("Hips/ArmL", "localEulerAnglesRaw", i, t, p.ArmLRot);
             Vec("Hips/ArmR", "localEulerAnglesRaw", i, t, p.ArmRRot);
             Vec("Hips/ArmR/Scythe", "localEulerAnglesRaw", i, t, p.ScytheRot);
-            Vec("FootL", "m_LocalPosition", i, t, p.FootLPos);
-            Vec("FootR", "m_LocalPosition", i, t, p.FootRPos);
         }
 
         foreach (var kv in keys)
@@ -499,7 +611,7 @@ public static class ReaperModelGenerator
         tree.AddChild(idle, 0f);
         tree.AddChild(walk, 1f);
 
-        // Additive attack layer: the swing adds on top of idle / walk (no hitch in the walk bob).
+        // Additive attack layer: the swing adds on top of idle / glide (no hitch in the hover bob).
         controller.AddParameter(new AnimatorControllerParameter { name = "SwingSpeed", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
         controller.AddLayer("Attack");
         var layers = controller.layers;
@@ -525,11 +637,11 @@ public static class ReaperModelGenerator
 
     private static Vector2 V(float r, float y) => new(r, y);
 
+    /// <summary>Faceted on purpose: every face keeps its own flat normal (low-poly look).</summary>
     private static Mesh ToMesh(LowPolyMesh m)
     {
         var mesh = new Mesh();
         m.ToMesh(mesh);
-        ToonNormals.Apply(mesh, ShadingSmoothAngle);
         return mesh;
     }
 
@@ -544,7 +656,7 @@ public static class ReaperModelGenerator
             return built;
         }
         // Copy through the Mesh API, not CopySerialized: CopySerialized updates the asset but leaves
-        // the GPU buffer with the old vertex layout until reload (outline UV3 + smooth normals missing).
+        // the GPU buffer with the old vertex layout until reload.
         mesh.Clear();
         mesh.indexFormat = built.indexFormat;
         mesh.SetVertices(built.vertices);
@@ -553,10 +665,6 @@ public static class ReaperModelGenerator
         var uv = new System.Collections.Generic.List<Vector2>();
         built.GetUVs(0, uv);
         mesh.SetUVs(0, uv);
-        var outline = new System.Collections.Generic.List<Vector3>();
-        built.GetUVs(ToonNormals.OutlineUvChannel, outline);
-        if (outline.Count > 0)
-            mesh.SetUVs(ToonNormals.OutlineUvChannel, outline);
         mesh.subMeshCount = built.subMeshCount;
         for (int i = 0; i < built.subMeshCount; i++)
             mesh.SetTriangles(built.GetTriangles(i), i);
@@ -587,90 +695,40 @@ public static class ReaperModelGenerator
             AssetDatabase.CreateFolder("Assets/_Project/Art/Characters", "Reaper");
     }
 
-    // ---------- Toon presets (Wuthering Waves-inspired cel look, see Survivors/ToonCharacter) ----------
-    // Colours are sRGB. The post grade keeps only reds saturated, so the palette leans on value
-    // contrast + crimson accents: slate lit tones, crimson-black shadows, red terminator lines.
-
-    /// <summary>Starting values for one toon material. Applied when the material first switches to the
-    /// toon shader, or on Reset; later rebuilds keep Inspector tuning.</summary>
-    private sealed class ToonPreset
-    {
-        public Color Flat, Shadow, Terminator, Outline;
-        public Color Highlight = new(1f, 1f, 1f, 0f);
-        public Color Rim = new(1.1f, 0.98f, 0.95f, 1f);
-        public Color RimShadow = new(0.25f, 0.02f, 0.03f, 1f);
-        public float Detail = 0.3f, HighlightSize = 0.05f, RimThreshold = 0.78f, OutlineWidth = 1.6f;
-    }
-
-    private static readonly ToonPreset ClothToon = new()
-    {
-        Flat = new Color(0.12f, 0.11f, 0.15f), Shadow = new Color(0.5f, 0.2f, 0.3f),
-        Terminator = new Color(0.85f, 0.06f, 0.1f, 0.6f), Outline = new Color(0.06f, 0.012f, 0.025f),
-        Detail = 0.25f,
-    };
-
-    private static readonly ToonPreset TrimToon = new()
-    {
-        Flat = new Color(0.82f, 0.05f, 0.09f), Shadow = new Color(0.5f, 0.14f, 0.3f),
-        Terminator = new Color(1f, 0.35f, 0.2f, 0.5f), Outline = new Color(0.2f, 0f, 0.03f),
-        Highlight = new Color(1f, 0.85f, 0.8f, 0.5f), HighlightSize = 0.04f, Detail = 0.25f,
-    };
-
-    private static readonly ToonPreset BoneToon = new()
-    {
-        Flat = new Color(0.95f, 0.9f, 0.78f), Shadow = new Color(0.7f, 0.5f, 0.55f),
-        Terminator = new Color(0.95f, 0.3f, 0.25f, 0.45f), Outline = new Color(0.22f, 0.09f, 0.09f),
-        Highlight = new Color(1f, 1f, 1f, 0.35f), HighlightSize = 0.04f, Detail = 0.2f, OutlineWidth = 1.2f,
-    };
-
-    private static readonly ToonPreset WoodToon = new()
-    {
-        Flat = new Color(0.42f, 0.22f, 0.12f), Shadow = new Color(0.5f, 0.25f, 0.32f),
-        Terminator = new Color(0.9f, 0.2f, 0.1f, 0.35f), Outline = new Color(0.1f, 0.03f, 0.02f),
-        Highlight = new Color(1f, 0.9f, 0.8f, 0.2f), Detail = 0.4f,
-    };
-
-    private static readonly ToonPreset MetalToon = new()
-    {
-        Flat = new Color(0.6f, 0.62f, 0.68f), Shadow = new Color(0.35f, 0.3f, 0.45f),
-        Terminator = new Color(0.9f, 0.2f, 0.2f, 0.3f), Outline = new Color(0.05f, 0.04f, 0.06f),
-        Highlight = new Color(1.6f, 1.5f, 1.5f, 1f), HighlightSize = 0.08f, Detail = 0.85f,
-        Rim = new Color(1.4f, 1.3f, 1.3f, 1f),
-    };
+    // ---------- Materials ----------
 
     /// <summary>HDR ember eyes: above the Bloom threshold, so they glow inside the black hood.</summary>
-    private static readonly Color EyeGlow = new(2f, 0.16f, 0.06f);
+    private static readonly Color EyeGlow = new(3f, 0.22f, 0.1f);
+    /// <summary>HDR embers held in the hands.</summary>
+    private static readonly Color HandGlow = new(3.2f, 0.3f, 0.35f);
+    private static readonly Color SparkGlow = new(2.6f, 0.35f, 0.4f);
 
-    private static Material ToonMat(string name, Texture2D tex, ToonPreset p, bool reset)
+    /// <summary>
+    /// Plain lit material (URP Simple Lit, matte, no specular) with a point-filtered pixel texture.
+    /// Switches existing materials in place (Player.prefab keeps its references). _BaseColor stays
+    /// white: PlayerHitFlash tints it through a property block.
+    /// </summary>
+    private static Material LitMat(string name, Texture2D tex)
     {
         string path = $"{Folder}/{name}.mat";
-        var shader = Shader.Find(ToonShaderName);
+        var shader = Shader.Find(LitShaderName);
         var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-        bool fresh = m == null;
-        if (fresh)
+        if (m == null)
         {
             m = new Material(shader);
             AssetDatabase.CreateAsset(m, path);
         }
-        if (fresh || reset || m.shader != shader)
+        if (m.shader != shader)
         {
-            m.shader = shader; // in place: Player.prefab keeps its references
+            m.shader = shader;
             m.shaderKeywords = new string[0];
-            m.SetColor("_FlatColor", p.Flat);
-            m.SetFloat("_TexDetail", p.Detail);
-            m.SetColor("_ShadowColor", p.Shadow);
-            m.SetColor("_TerminatorColor", p.Terminator);
-            m.SetColor("_HighlightColor", p.Highlight);
-            m.SetFloat("_HighlightSize", p.HighlightSize);
-            m.SetColor("_RimColor", p.Rim);
-            m.SetColor("_RimShadowColor", p.RimShadow);
-            m.SetFloat("_RimThreshold", p.RimThreshold);
-            m.SetColor("_OutlineColor", p.Outline);
-            m.SetFloat("_OutlineWidth", p.OutlineWidth);
-            m.SetColor("_EmissionColor", Color.black);
         }
         m.SetTexture("_BaseMap", tex);
         m.SetColor("_BaseColor", Color.white);
+        m.SetColor("_SpecColor", Color.black);
+        m.SetFloat("_Smoothness", 0f);
+        m.DisableKeyword("_SPECULAR_COLOR");
+        m.DisableKeyword("_SPECGLOSSMAP");
         EditorUtility.SetDirty(m);
         return m;
     }
@@ -682,6 +740,21 @@ public static class ReaperModelGenerator
         if (m == null)
         {
             m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            AssetDatabase.CreateAsset(m, path);
+        }
+        m.SetColor("_BaseColor", c);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    /// <summary>Opaque unlit particle material: square HDR pixels, coloured per particle.</summary>
+    private static Material SparkMat(string name, Color c)
+    {
+        string path = $"{Folder}/{name}.mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m == null)
+        {
+            m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
             AssetDatabase.CreateAsset(m, path);
         }
         m.SetColor("_BaseColor", c);
@@ -722,18 +795,33 @@ public static class ReaperModelGenerator
 
     private static Color ClothPixel(int x, int y, System.Random r)
     {
-        float k = Pick(r, 0.8f, 1f, 1f, 1.15f, 1.3f);
-        var c = new Color(0.1f, 0.093f, 0.112f) * k;
-        if (r.NextDouble() < 0.08) c = new Color(0.14f, 0.085f, 0.16f);   // purple sheen
-        if (y % 8 == 0 && r.NextDouble() < 0.5) c *= 0.7f;                 // fold line
+        // Calm, near-flat cloth: low-poly look reads from facets, not texture noise.
+        float k = Pick(r, 0.94f, 1f, 1f, 1f, 1.06f);
+        var c = new Color(0.21f, 0.19f, 0.225f) * k;
+        if (r.NextDouble() < 0.03) c = new Color(0.26f, 0.12f, 0.16f);     // faint crimson thread
+        if (x % 8 == 0) c *= 0.8f;                                         // vertical fold line
         c.a = 1f;
         return c;
     }
 
-    private static Color BonePixel(int x, int y, System.Random r)
+    private static Color TrimPixel(int x, int y, System.Random r)
     {
-        var c = new Color(0.82f, 0.77f, 0.64f) * Pick(r, 0.85f, 1f, 1f, 1.08f);
-        if (r.NextDouble() < 0.06) c = new Color(0.45f, 0.4f, 0.32f);
+        var c = new Color(0.62f, 0.05f, 0.07f) * ((x + y) % 4 == 0 ? 0.72f : Pick(r, 0.92f, 1f, 1.1f));
+        c.a = 1f;
+        return c;
+    }
+
+    private static Color GoldPixel(int x, int y, System.Random r)
+    {
+        var c = new Color(0.9f, 0.66f, 0.2f) * Pick(r, 0.8f, 1f, 1f, 1.15f);
+        if (x == 0 || y == 0 || x == 15 || y == 15) c *= 0.6f;
+        c.a = 1f;
+        return c;
+    }
+
+    private static Color SkinPixel(int x, int y, System.Random r)
+    {
+        var c = new Color(0.08f, 0.07f, 0.085f) * Pick(r, 0.85f, 1f, 1.2f);
         c.a = 1f;
         return c;
     }
@@ -741,7 +829,7 @@ public static class ReaperModelGenerator
     private static Color WoodPixel(int x, int y, System.Random r)
     {
         float grain = (x % 4 == 0) ? 0.75f : (x % 4 == 2 ? 1.12f : 1f);
-        var c = new Color(0.26f, 0.15f, 0.08f) * grain * Pick(r, 0.92f, 1f, 1.05f);
+        var c = new Color(0.3f, 0.17f, 0.09f) * grain * Pick(r, 0.92f, 1f, 1.05f);
         if (x == 9 && (y == 5 || y == 6)) c = new Color(0.13f, 0.07f, 0.04f); // knot
         c.a = 1f;
         return c;
@@ -750,17 +838,10 @@ public static class ReaperModelGenerator
     private static Color MetalPixel(int x, int y, System.Random r)
     {
         Color c;
-        if (y >= 13) c = new Color(0.86f, 0.87f, 0.9f);                    // honed edge (v ~0.97)
-        else if (y >= 11) c = new Color(0.55f, 0.56f, 0.6f);
-        else c = new Color(0.3f, 0.31f, 0.34f) * Pick(r, 0.85f, 1f, 1f, 1.12f);
+        if (y >= 13) c = new Color(0.9f, 0.9f, 0.93f);                     // honed edge (v ~0.97)
+        else if (y >= 11) c = new Color(0.58f, 0.59f, 0.63f);
+        else c = new Color(0.32f, 0.33f, 0.36f) * Pick(r, 0.85f, 1f, 1f, 1.12f);
         if (y < 11 && r.NextDouble() < 0.05) c = new Color(0.3f, 0.14f, 0.08f); // rust fleck
-        c.a = 1f;
-        return c;
-    }
-
-    private static Color TrimPixel(int x, int y, System.Random r)
-    {
-        var c = new Color(0.45f, 0.03f, 0.05f) * ((x + y) % 3 == 0 ? 0.75f : Pick(r, 1f, 1.1f));
         c.a = 1f;
         return c;
     }

@@ -2,6 +2,16 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Low-poly floating reaper (from user)
+
+- [DECIDED] Player reaper restyled **low poly, Megabonk-like** (inspiration: user's low-poly red wizard image).
+  **Floats** slightly, **no legs** (ragged robe hem hangs in the air). Replaces the toon look (2026-12-02 below).
+- [DECIDED] Palette: **black robe, crimson accents** (belt, cuffs, hem lining, cape lining), gold buckle.
+- [PROPOSAL] Black void face with glowing red eyes, tattered cape, dark clawed hands with glowing embers + pixel
+  sparks, flat-ish 16 px point-filtered textures, URP Simple Lit. Idle hover bob, glide lean on walk.
+- Backup of the toon reaper: folder `Art/Characters/Reaper_ToonBackup` (self-contained copy) + git tag
+  `reaper-toon-backup`. Shader `Survivors/ToonCharacter` stays in project (backup uses it).
+
 ## 2026-12-02 — Session close: user balance pass (from user: "save any progress")
 
 User Inspector tuning, kept as is (assets win over older numbers in docs):

@@ -3,6 +3,13 @@
 Build order. Each milestone = playable. Deadline: [OPEN] — ask user.
 MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
+## Update 2026-12-02 (after late close): low-poly reaper
+
+Player reaper restyled: low poly, floating, no legs, black + crimson (DecisionLog "Low-poly floating reaper").
+Generator `ReaperModelGenerator` (menu Tools/Survivors/Build Reaper) rebuilds prefab, meshes, materials, clips in place.
+Toon backup: `Art/Characters/Reaper_ToonBackup` + git tag `reaper-toon-backup`. Checked in play mode (bloom on eyes and
+embers, hover bob, console clean). Not hand-played: walk glide feel, swing, hit flash on new parts.
+
 ## Handoff — status 2026-12-02 (late session close)
 
 **START HERE (late session close 2026-12-02):** everything committed except `ProjectSettings/VersionControlSettings.asset`
