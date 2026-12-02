@@ -22,6 +22,7 @@ public class ArchfiendEnemy : Enemy
     private static readonly int ScreamParam = Animator.StringToHash("Scream");
     private static readonly int ScreamRateParam = Animator.StringToHash("ScreamRate");
     private static readonly int LocomotionState = Animator.StringToHash("Locomotion");
+    private static readonly int StompState = Animator.StringToHash("Stomp");
 
     private enum State { Chase, NovaWindup, NovaRecover, StompWindup, SlamTelegraph }
 
@@ -29,6 +30,9 @@ public class ArchfiendEnemy : Enemy
 
     /// <summary>Raised when the Hellfire Nova scream starts (GameAudio plays the scream).</summary>
     public static event System.Action<ArchfiendEnemy> ScreamStarted;
+
+    /// <summary>Raised the moment the Ground Slam stomp hits the floor (GameAudio plays the stomp).</summary>
+    public static event System.Action<ArchfiendEnemy> StompLanded;
 
     [Header("Nova")]
     [SerializeField] private float novaCooldown = 6f;
@@ -215,7 +219,7 @@ public class ArchfiendEnemy : Enemy
             case State.StompWindup:
                 TickFlash();
                 stateTimer -= dt;
-                if (stateTimer <= 0f)
+                if (StompPoseLanded() || stateTimer <= -0.25f) // timer = fallback if the Animator lags or is missing
                     StompLands();
                 break;
 
@@ -345,10 +349,23 @@ public class ArchfiendEnemy : Enemy
         SetAnim(StompParam, true);
     }
 
-    /// <summary>Foot hits the floor: dust ring + big shake, the circle appears on the player's spot.</summary>
+    /// <summary>
+    /// True once the Stomp clip has reached its impact frame (the pose last rendered has the foot on the floor), so
+    /// sound, dust, shake and circle land with the foot, not with a separate timer. No Animator = timer only.
+    /// </summary>
+    private bool StompPoseLanded()
+    {
+        if (animator == null || !animator.isActiveAndEnabled || animator.runtimeAnimatorController == null)
+            return stateTimer <= 0f;
+        AnimatorStateInfo info = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0) : animator.GetCurrentAnimatorStateInfo(0);
+        return info.shortNameHash == StompState && info.normalizedTime >= stompImpactFraction;
+    }
+
+    /// <summary>Foot hits the floor: dust ring + big shake + stomp sound, the circle appears on the player's spot.</summary>
     private void StompLands()
     {
         Footfall(footR, stompDustCount, stompShake);
+        StompLanded?.Invoke(this);
         state = State.SlamTelegraph;
         stateTimer = slamTelegraph;
         slamCenter = target.position;

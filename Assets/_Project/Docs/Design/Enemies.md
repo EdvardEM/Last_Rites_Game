@@ -112,6 +112,7 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
 - Walk: slow, heavy. Each foot lifts high and slams down; the boss lunges mid-step and nearly stops on the slam
   (speed x (1 - 0.8 cos), same 2.5 m/s average, user 2026-12-02). Every footfall: dust ring + small camera shake.
 - Ground Slam [DECIDED order, user 2026-12-02]: raises the right leg (0.6 s, `stompWindup`), STOMPS (dust, big shake),
+  `Boss_stomp.wav` plays as the foot lands (user 2026-12-03),
   the red circle appears on the player's spot and fills 1.2 s, then **lava erupts** in it (cracks, fire geysers,
   lava blobs, orange flash, shake) and deals the slam damage. Attack is 0.6 s longer than before; dodge window same.
 - Hellfire Nova: arches his back, stares up at the sky, jaw wide, arms spread wide, jitters back and forth; eyes flare

@@ -2,6 +2,15 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-03 — Archfiend stomp sound (from user)
+
+- [DECIDED] User-made `Audio/Boss_stomp.wav` plays **the moment the boss's foot hits the floor** in the Ground Slam
+  stomp. Built: static `ArchfiendEnemy.StompLanded` -> `GameAudio` -> `GameSounds.archfiendStomp` (volume 0.9,
+  pitch +-3%) on its own `StompSfx` source.
+- [PROPOSAL] The stomp impact (sound, dust, shake, circle) now fires when the Stomp clip reaches its impact frame
+  (normalized time 0.55) instead of on a separate timer: the timer ran 1-2 frames ahead (foot still 7-31 cm up).
+  Timer stays as a fallback (+0.25 s). MCP-checked: 3 stomps, clip time 0.55, foot planted, audio playing.
+
 ## 2026-12-03 — Archfiend scream sound (from user)
 
 - [DECIDED] The boss-defeated sound plays **every time the Archfiend starts his fireball attack** (Hellfire Nova):

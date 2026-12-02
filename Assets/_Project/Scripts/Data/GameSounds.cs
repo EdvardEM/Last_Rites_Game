@@ -40,6 +40,8 @@ public class GameSounds : ScriptableObject
     public Sound hellknightCharge = new() { volume = 0.8f, pitchSpread = 0.05f };
     [Tooltip("Archfiend screams as he starts the Hellfire Nova (fireball ring). Cut short if he dies mid-scream.")]
     public Sound archfiendScream = new() { volume = 0.8f, pitchSpread = 0.04f };
+    [Tooltip("Archfiend's Ground Slam foot hits the floor (the moment the circle appears).")]
+    public Sound archfiendStomp = new() { volume = 0.9f, pitchSpread = 0.03f };
     public enum WeaponSoundTrigger
     {
         /// <summary>Every volley (books spawning, a shot fired).</summary>
