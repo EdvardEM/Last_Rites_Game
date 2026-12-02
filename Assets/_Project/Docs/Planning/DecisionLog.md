@@ -2,6 +2,20 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Caster model: Wax Abbess (from user: "go with the wax abbess")
+
+- [DECIDED] Hexfire Caster look = **Wax Abbess**: demonic nun made of melted candle wax.
+- [PROPOSAL] Ivory wax habit with drips + hem lumps, black veil + scapular, cord belt with iron clasp, iron crown of
+  5 candles, 2 candles per shoulder. Melted face: hollow eye sockets (one sagging) with ember pupils, wax tears,
+  drooping mouth. Bell sleeves, long wax fingers.
+- [PROPOSAL] Animator: Idle, Walk (glide), Cast. Cast = bool "Cast" set by `CasterEnemy` for the 0.5 s telegraph
+  (clip speed = clip length / telegraph time): hands rise to the chest, she leans back, a flame grows between the
+  hands, all candle flames flare (emission x3 via property block, only while casting). Fireball leaves from the hands
+  (`Muzzle` moved to the cast-pose flame).
+- [PROPOSAL] Low poly, 16 px textures, Simple Lit (reaper style). Hit flash 4 (textured). Menu Tools/Survivors/Build
+  Caster (`CasterModelGenerator`, shared helpers in `CharacterGenUtil`). Old capsule body, sphere eyes + hand spheres
+  removed; their old materials now unused.
+
 ## 2026-12-02 — Hellknight charge sound (from user)
 
 - [DECIDED] User clip `Audio/Hellknight_charge.wav` plays **whenever the Hellknight charges up its attack**

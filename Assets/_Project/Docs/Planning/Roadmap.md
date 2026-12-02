@@ -23,6 +23,12 @@ Then: Bloater = "Hellfire Friar" model (menu Tools/Survivors/Build Bloater): iro
 stitched glowing mouth, waddle / fuse clips, fuse flares the emission. MCP-checked: renders, waddle + fuse poses, Fuse
 state entered in play mode, elite variant, console clean. Not hand-played: fuse feel, blast timing vs. the new pose.
 
+Then: Hellknight charge sound (`GameSounds.hellknightCharge`, cut on death mid-charge). MCP-checked.
+
+Then: Caster = "Wax Abbess" model (menu Tools/Survivors/Build Caster): wax nun, candle crown, melted face, Cast clip
+on the telegraph (hands rise, flame grows, candles flare). MCP-checked: renders, Cast state entered in play mode, flame
+grows + flares, fireball from the hands, elite variant, console clean. Not hand-played: cast feel, read at game zoom.
+
 ## Handoff — status 2026-12-02 (late session close)
 
 **START HERE (late session close 2026-12-02):** everything committed except `ProjectSettings/VersionControlSettings.asset`

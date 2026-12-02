@@ -9,6 +9,9 @@ using UnityEngine;
 public class CasterEnemy : Enemy
 {
     private static readonly int BaseColorProp = Shader.PropertyToID("_BaseColor");
+    private static readonly int EmissionColorProp = Shader.PropertyToID("_EmissionColor");
+    private static readonly int CastParam = Animator.StringToHash("Cast");
+    private static readonly int CastRateParam = Animator.StringToHash("CastRate");
 
     [Header("Spacing (m)")]
     [Tooltip("Stops walking once this close to the player.")]
@@ -30,6 +33,13 @@ public class CasterEnemy : Enemy
     [SerializeField] private Transform muzzle;
     [SerializeField] private Renderer[] hands;
     [ColorUsage(false, true)] [SerializeField] private Color handGlow = new(4f, 1.4f, 0.3f);
+    [Tooltip("Renderers whose flames flare while charging (emission x flameBoost). Optional.")]
+    [SerializeField] private Renderer[] castGlow;
+    [Tooltip("Emission colour of the flame material (same as on the material). Black = no flare.")]
+    [ColorUsage(false, true)] [SerializeField] private Color flameColor = Color.black;
+    [SerializeField] private float flameBoost = 3f;
+    [Tooltip("Length (s) of the model's Cast clip: the Animator plays it over telegraphTime.")]
+    [SerializeField] private float castClipLength = 0.5f;
 
     private MaterialPropertyBlock glowBlock;
     private Color handBaseColor = Color.black;
@@ -38,6 +48,9 @@ public class CasterEnemy : Enemy
     private bool telegraphing;
     private float telegraphTimer;
     private bool glowing;
+    private MaterialPropertyBlock flameBlock;
+    private bool flaring;
+    private Animator animator;
 
     public bool IsTelegraphing => telegraphing;
 
@@ -45,6 +58,8 @@ public class CasterEnemy : Enemy
     {
         base.Awake();
         glowBlock = new MaterialPropertyBlock();
+        flameBlock = new MaterialPropertyBlock();
+        animator = GetComponentInChildren<Animator>();
         if (hands != null && hands.Length > 0 && hands[0] != null && hands[0].sharedMaterial != null
             && hands[0].sharedMaterial.HasProperty(BaseColorProp))
             handBaseColor = hands[0].sharedMaterial.GetColor(BaseColorProp);
@@ -56,6 +71,7 @@ public class CasterEnemy : Enemy
         telegraphing = false;
         cooldownTimer = Random.Range(1f, cooldown); // desync a wave of casters
         SetGlow(false);
+        SetCastAnim(false);
         if (playerHealth == null || playerHealth.transform != target)
             playerHealth = target != null ? target.GetComponent<PlayerHealth>() : null;
     }
@@ -86,6 +102,7 @@ public class CasterEnemy : Enemy
             {
                 telegraphing = false;
                 SetGlow(false);
+                SetCastAnim(false);
                 cooldownTimer = cooldown;
                 Fire();
             }
@@ -100,6 +117,7 @@ public class CasterEnemy : Enemy
         {
             telegraphing = true;
             telegraphTimer = telegraphTime;
+            SetCastAnim(true);
         }
         else
         {
@@ -114,6 +132,7 @@ public class CasterEnemy : Enemy
             return;
         float t = 1f - Mathf.Clamp01(telegraphTimer / telegraphTime);
         glowBlock.SetColor(BaseColorProp, Color.Lerp(handBaseColor, handGlow, t));
+        flameBlock.SetColor(EmissionColorProp, flameColor * Mathf.Lerp(1f, flameBoost, t));
         SetGlow(true);
     }
 
@@ -142,16 +161,36 @@ public class CasterEnemy : Enemy
     {
         telegraphing = false;
         SetGlow(false);
+        SetCastAnim(false);
         base.Die();
     }
 
+    /// <summary>Model raises its hands and grows the flame while charging (Animator bool "Cast", optional).</summary>
+    private void SetCastAnim(bool on)
+    {
+        if (animator == null || !animator.isActiveAndEnabled || animator.runtimeAnimatorController == null)
+            return;
+        animator.SetFloat(CastRateParam, castClipLength / Mathf.Max(0.05f, telegraphTime));
+        animator.SetBool(CastParam, on);
+    }
+
+    /// <summary>Hands tint (_BaseColor) and flames flare (_EmissionColor) through property blocks, only while charging.</summary>
     private void SetGlow(bool on)
     {
-        if ((!on && !glowing) || hands == null)
+        if (!on && !glowing)
             return;
         glowing = on;
-        for (int i = 0; i < hands.Length; i++)
-            if (hands[i] != null)
-                hands[i].SetPropertyBlock(on ? glowBlock : null);
+        if (hands != null)
+            for (int i = 0; i < hands.Length; i++)
+                if (hands[i] != null)
+                    hands[i].SetPropertyBlock(on ? glowBlock : null);
+        bool flare = on && castGlow != null && flameColor.maxColorComponent > 0f;
+        if (!flare && !flaring)
+            return;
+        flaring = flare;
+        if (castGlow != null)
+            for (int i = 0; i < castGlow.Length; i++)
+                if (castGlow[i] != null)
+                    castGlow[i].SetPropertyBlock(flare ? flameBlock : null);
     }
 }
