@@ -9,12 +9,15 @@ using UnityEngine;
 /// plain lit materials (URP Simple Lit, no toon / outline). Near-black robe that ends in ragged
 /// points in the air (no legs, no feet), crimson inner layer + belt with gold buckle, tattered cape
 /// with crimson lining, drooping hood with a pitch-black face and glowing ember eyes, wide sleeves,
-/// dark clawed hands holding glowing embers (HDR + pixel spark particles), oversized scythe.
+/// dark clawed hands with glowing claw tips (HDR + pixel spark particles) holding an oversized
+/// scythe with both hands, diagonal across the front, blade out to the right (face stays clear).
+/// The left hand follows the shaft at runtime (ReaperOffHandGrip, one-bone aim IK).
 /// The whole body hovers <see cref="Hover"/> m above the ground and bobs (Idle / Move clips).
 /// Output in Assets/_Project/Art/Characters/Reaper: part meshes, textures, materials, Idle + Walk
 /// + Swing clips, an Animator Controller (1D blend on "Speed" + additive "Attack" layer with the
 /// swing) and ReaperModel.prefab (updated in place on rebuild).
-/// Rig (paths used by the clips): Hips, Hips/Head, Hips/Cape, Hips/ArmL, Hips/ArmR, Hips/ArmR/Scythe.
+/// Rig (paths used by the clips): Hips, Hips/Head, Hips/Cape, Hips/ArmR, Hips/ArmR/Scythe
+/// (Hips/ArmL is driven by ReaperOffHandGrip, not by clips).
 /// Old toon look with feet: Art/Characters/Reaper_ToonBackup + git tag reaper-toon-backup.
 /// Menu: Tools/Survivors/Build Reaper (all), Build Reaper Look (materials + meshes only).
 /// </summary>
@@ -34,13 +37,50 @@ public static class ReaperModelGenerator
     private static readonly Vector3 CapePos = new(0f, 0.43f, -0.05f);    // local to Hips (upper back)
     private static readonly Vector3 CapeRot = new(4f, 0f, 0f);
     private static readonly Vector3 ArmLPos = new(-0.36f, 0.3f, 0.02f);
-    private static readonly Vector3 ArmLRot = new(-30f, 0f, -24f);        // held out, ember in the palm
     private static readonly Vector3 ArmRPos = new(0.36f, 0.3f, 0.02f);
-    private static readonly Vector3 ArmRRot = new(-50f, 0f, 20f);
-    private static readonly Vector3 ScythePos = new(0f, -0.68f, 0.03f);   // local to ArmR (in the hand)
-    private static readonly Vector3 ScytheRot = new(50f, -20f, -14f);
     private static readonly Vector3 PalmPos = new(0f, -0.67f, 0.02f);     // arm space
-    private static readonly Vector3 EmberPos = new(0f, -0.74f, 0.08f);    // arm space, in front of the palm
+    private static readonly Vector3 GripInArm = new(0f, -0.73f, 0.06f);   // arm space: inside the curled fist
+
+    // Two-handed grip (hips space). Arms are straight, so each fist sits at arm reach. Left (lower)
+    // fist at the belly front; the shaft leans up and out to the right from there, and the right
+    // (upper) fist sits where its reach meets the shaft. The shaft passes well right of the face and
+    // the blade points out to the right and a bit back, so the face stays clear from the front and
+    // from the iso camera.
+    private static readonly Vector3 GripLWish = new(-0.15f, -0.4f, 0.45f);
+    private static readonly Vector3 ShaftDir = new Vector3(0.55f, 0.8f, 0.2f).normalized;
+    private static readonly Vector3 BladeOut = new(1f, 0.45f, -0.4f);
+    private static readonly Vector3 HandAxisL = Vector3.right;
+    private static readonly Vector3 HandAxisR = Vector3.left;
+    private static readonly Vector3 GripL = Reach(ArmLPos, GripLWish);
+    private static readonly float GripSpacing = AlongShaftAtReach(GripL, ArmRPos);
+    private static readonly Vector3 GripR = GripL + ShaftDir * GripSpacing;
+    private static readonly Quaternion ArmLQ = ReaperOffHandGrip.AimArm(GripInArm, HandAxisL, GripL - ArmLPos, ShaftDir);
+    private static readonly Quaternion ArmRQ = ReaperOffHandGrip.AimArm(GripInArm, HandAxisR, GripR - ArmRPos, ShaftDir);
+    private static readonly Vector3 ArmLRot = ArmLQ.eulerAngles;
+    private static readonly Vector3 ArmRRot = ArmRQ.eulerAngles;
+    // Scythe pivots in the right fist (mesh origin = upper grip); mesh -x = blade direction.
+    private static readonly Vector3 ScythePos = GripInArm;
+    private static readonly Vector3 ScytheRot = (Quaternion.Inverse(ArmRQ) * ScytheFrame()).eulerAngles;
+
+    private static Vector3 Reach(Vector3 shoulder, Vector3 wish) => shoulder + (wish - shoulder).normalized * GripInArm.magnitude;
+
+    /// <summary>Distance up the shaft from <paramref name="from"/> to the first point at arm reach from <paramref name="shoulder"/>.</summary>
+    private static float AlongShaftAtReach(Vector3 from, Vector3 shoulder)
+    {
+        Vector3 w = from - shoulder;
+        float b = Vector3.Dot(ShaftDir, w);
+        float disc = b * b - (w.sqrMagnitude - GripInArm.sqrMagnitude);
+        float s = disc >= 0f ? -b - Mathf.Sqrt(disc) : -b;
+        if (s < 0.2f && disc >= 0f)
+            s = -b + Mathf.Sqrt(disc); // keep the fists apart
+        return Mathf.Max(s, 0.2f);
+    }
+
+    private static Quaternion ScytheFrame()
+    {
+        Vector3 blade = Vector3.ProjectOnPlane(BladeOut, ShaftDir).normalized;
+        return Quaternion.LookRotation(Vector3.Cross(-blade, ShaftDir), ShaftDir);
+    }
 
     private const float HoodFaceCos = 0.9397f; // cos(20 deg): 9-sided hood, a flat face looks forward
     private const float HemY = 0.5f;           // robe hem height (model space); points hang below
@@ -90,9 +130,15 @@ public static class ReaperModelGenerator
             Part("Cape", hips, CapePos, CapeRot, look.Cape, look.Cloth, look.Trim);
             var armL = Part("ArmL", hips, ArmLPos, ArmLRot, look.ArmL, look.Cloth, look.Skin, look.Trim, look.Void, look.Glow);
             var armR = Part("ArmR", hips, ArmRPos, ArmRRot, look.ArmR, look.Cloth, look.Skin, look.Trim, look.Void, look.Glow);
-            Part("Scythe", armR, ScythePos, ScytheRot, look.Scythe, look.Wood, look.Metal, look.Trim);
+            var scythe = Part("Scythe", armR, ScythePos, ScytheRot, look.Scythe, look.Wood, look.Metal, look.Trim);
             Sparks(armL, look.Spark);
             Sparks(armR, look.Spark);
+
+            // Off hand stays on the shaft through idle, glide and swing (runtime aim IK).
+            var grip = root.GetComponent<ReaperOffHandGrip>();
+            if (grip == null)
+                grip = root.AddComponent<ReaperOffHandGrip>();
+            grip.Setup(armL, scythe, GripInArm, HandAxisL, -GripSpacing, -GripSpacing - 0.35f, -0.15f);
 
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
         }
@@ -136,7 +182,7 @@ public static class ReaperModelGenerator
             Cape = SaveMesh("Reaper_Cape", BuildCape()),
             ArmL = SaveMesh("Reaper_ArmL", BuildArm(false)),
             ArmR = SaveMesh("Reaper_ArmR", BuildArm(true)),
-            Scythe = SaveMesh("Reaper_Scythe", BuildScythe()),
+            Scythe = SaveMesh("Reaper_Scythe", BuildScythe(GripSpacing)),
         };
     }
 
@@ -311,51 +357,44 @@ public static class ReaperModelGenerator
         m.Lathe(2, new[] { V(0.205f, -0.62f), V(0.235f, -0.6f), V(0.225f, -0.53f), V(0.2f, -0.52f) }, 6, Matrix4x4.identity, 0f);
         m.Lathe(3, new[] { V(0f, -0.54f), V(0.21f, -0.61f) }, 6, Matrix4x4.identity, 0f);
 
-        // Dark clawed hand.
+        // Dark clawed fist, curled round the scythe shaft (shaft runs along arm-space x through GripInArm).
         m.Box(1, PalmPos, new Vector3(0.11f, 0.11f, 0.07f), Quaternion.identity);
-        float curl = right ? 70f : 35f;
+        const float curl = 80f;
         for (int f = 0; f < 3; f++)
         {
             float fx = (f - 1) * 0.036f;
             Vector3 knuckle = PalmPos + new Vector3(fx, -0.06f, 0.01f);
             Quaternion q = Quaternion.Euler(-curl, 0f, 0f);
-            Quaternion q2 = Quaternion.Euler(-curl * 1.7f, 0f, 0f);
+            Quaternion q2 = Quaternion.Euler(-curl * 1.9f, 0f, 0f);
             m.Box(1, knuckle + q * new Vector3(0f, -0.045f, 0f), new Vector3(0.028f, 0.09f, 0.028f), q);
-            m.Box(1, knuckle + q * new Vector3(0f, -0.09f, 0f) + q2 * new Vector3(0f, -0.035f, 0f),
-                  new Vector3(0.022f, 0.07f, 0.022f), q2);
+            // Claw tips glow (HDR, blooms): the glowing hands of the reference.
+            m.Box(4, knuckle + q * new Vector3(0f, -0.09f, 0f) + q2 * new Vector3(0f, -0.035f, 0f),
+                  new Vector3(0.024f, 0.07f, 0.024f), q2);
         }
         m.Box(1, PalmPos + new Vector3(right ? -0.065f : 0.065f, -0.03f, 0.035f), new Vector3(0.028f, 0.075f, 0.028f),
               Quaternion.Euler(-30f, 0f, right ? 35f : -35f));
-
-        // Ember held in front of the palm (HDR, blooms).
-        Octahedron(m, 4, EmberPos, right ? 0.07f : 0.09f);
+        // Glowing rune knot on the back of the hand.
+        m.Box(4, PalmPos + new Vector3(0f, 0.01f, -0.022f), new Vector3(0.05f, 0.05f, 0.02f), Quaternion.Euler(0f, 0f, 45f));
         return ToMesh(m);
     }
 
-    private static void Octahedron(LowPolyMesh m, int sub, Vector3 c, float r)
-    {
-        Vector3[] eq = { c + Vector3.right * r, c + Vector3.forward * r, c + Vector3.left * r, c + Vector3.back * r };
-        Vector3 top = c + Vector3.up * r * 1.25f, bottom = c + Vector3.down * r * 1.25f;
-        for (int i = 0; i < 4; i++)
-        {
-            Vector3 a = eq[i], b = eq[(i + 1) % 4];
-            m.Triangle(sub, a, b, top, ((a + b) * 0.5f - c) + Vector3.up * r);
-            m.Triangle(sub, b, a, bottom, ((a + b) * 0.5f - c) + Vector3.down * r);
-        }
-    }
-
-    private static Mesh BuildScythe()
+    /// <summary>Scythe with the upper (right-hand) grip at the origin and the lower grip <paramref name="spacing"/> below.</summary>
+    private static Mesh BuildScythe(float spacing)
     {
         var m = new LowPolyMesh(3) { UvTile = 0.32f };
-        // Pole (wood) along +y, grip at the origin.
-        m.Lathe(0, new[] { V(0.036f, -0.8f), V(0.036f, 1.44f), V(0f, 1.46f) }, 6, Matrix4x4.identity, 0f);
-        // Leather grip wraps (crimson trim).
+        const float top = 1.2f;          // pole top above the upper grip
+        float butt = -spacing - 0.5f;    // pole end below the lower grip
+        // Pole (wood) along +y.
+        m.Lathe(0, new[] { V(0.036f, butt), V(0.036f, top), V(0f, top + 0.02f) }, 6, Matrix4x4.identity, 0f);
+        // Leather grip wraps (crimson trim) under both fists.
         m.Lathe(2, new[] { V(0f, -0.09f), V(0.047f, -0.08f), V(0.047f, 0.1f), V(0f, 0.11f) }, 6, Matrix4x4.identity, 0f);
-        m.Lathe(2, new[] { V(0f, 0.5f), V(0.045f, 0.51f), V(0.045f, 0.6f), V(0f, 0.61f) }, 6, Matrix4x4.identity, 0f);
+        m.Lathe(2, new[] { V(0f, -spacing - 0.1f), V(0.047f, -spacing - 0.09f), V(0.047f, -spacing + 0.09f), V(0f, -spacing + 0.1f) },
+                6, Matrix4x4.identity, 0f);
         // Iron spike at the butt.
-        m.Lathe(1, new[] { V(0f, -1f), V(0.045f, -0.84f), V(0.042f, -0.78f), V(0f, -0.77f) }, 6, Matrix4x4.identity, 0f);
+        m.Lathe(1, new[] { V(0f, butt - 0.2f), V(0.045f, butt - 0.04f), V(0.042f, butt + 0.02f), V(0f, butt + 0.03f) },
+                6, Matrix4x4.identity, 0f);
         // Bracket.
-        m.Box(1, new Vector3(0f, 1.42f, 0f), new Vector3(0.11f, 0.13f, 0.1f), Quaternion.identity);
+        m.Box(1, new Vector3(0f, top - 0.02f, 0f), new Vector3(0.11f, 0.13f, 0.1f), Quaternion.identity);
 
         // Blade: crescent in the x-y plane, wedge cross-section (thick spine, sharp edge). 8 segments = chunky.
         const int n = 8;
@@ -366,7 +405,7 @@ public static class ReaperModelGenerator
         {
             float s = i / (float)n;
             float sx = -len * s;
-            float sy = 1.47f + 0.26f * Mathf.Sin(Mathf.PI * 0.85f * s) - 0.46f * s * s;
+            float sy = top + 0.03f + 0.26f * Mathf.Sin(Mathf.PI * 0.85f * s) - 0.46f * s * s;
             float w = 0.3f * Mathf.Pow(1f - s, 0.85f) + 0.012f;
             spine[i] = new Vector3(sx, sy, 0f);
             edge[i] = new Vector3(sx + 0.03f * s, sy - w, 0f);
@@ -398,7 +437,7 @@ public static class ReaperModelGenerator
         var t = arm.Find("Sparks");
         var go = t != null ? t.gameObject : new GameObject("Sparks");
         go.transform.SetParent(arm, false);
-        go.transform.localPosition = EmberPos;
+        go.transform.localPosition = GripInArm + new Vector3(0f, -0.02f, 0.03f); // claw tips
         go.transform.localRotation = Quaternion.identity;
         var ps = go.GetComponent<ParticleSystem>();
         if (ps == null)
@@ -445,11 +484,11 @@ public static class ReaperModelGenerator
     {
         public Vector3 HipsPos = ReaperModelGenerator.HipsPos, HipsRot = ReaperModelGenerator.HipsRot;
         public Vector3 HeadRot, CapeRot = ReaperModelGenerator.CapeRot;
-        public Vector3 ArmLRot = ReaperModelGenerator.ArmLRot, ArmRRot = ReaperModelGenerator.ArmRRot;
+        public Vector3 ArmRRot = ReaperModelGenerator.ArmRRot; // ArmL follows the shaft (ReaperOffHandGrip)
         public Vector3 ScytheRot = ReaperModelGenerator.ScytheRot;
     }
 
-    /// <summary>Slow hover: rise and sink, robe sways, cape breathes, the ember hand drifts.</summary>
+    /// <summary>Slow hover: rise and sink, robe sways, cape breathes, the scythe drifts.</summary>
     private static void IdlePose(float ph, Pose p)
     {
         float s = Mathf.Sin(ph), s2 = Mathf.Sin(2f * ph);
@@ -457,12 +496,11 @@ public static class ReaperModelGenerator
         p.HipsRot += new Vector3(2f * Mathf.Sin(ph + 0.8f), 3f * Mathf.Sin(ph * 1f + 2f), 1.5f * s2);
         p.HeadRot = new Vector3(3f * Mathf.Sin(ph + 1.4f), 4f * Mathf.Sin(ph), 1.5f * s2);
         p.CapeRot += new Vector3(4f * Mathf.Sin(ph + 1.8f), 0f, 2f * Mathf.Sin(ph + 0.5f));
-        p.ArmLRot += new Vector3(5f * Mathf.Sin(ph + 0.4f), 0f, 4f * s);
         p.ArmRRot += new Vector3(2.5f * Mathf.Sin(ph + 1f), 0f, 0f);
         p.ScytheRot += new Vector3(2f * Mathf.Sin(ph + 1.5f), 0f, 1f * s);
     }
 
-    /// <summary>Glide: lean into the move, small fast bob, cape streams back and flutters, arms trail.</summary>
+    /// <summary>Glide: lean into the move, small fast bob, cape streams back and flutters, scythe sways.</summary>
     private static void WalkPose(float ph, Pose p)
     {
         float s = Mathf.Sin(ph), s2 = Mathf.Sin(2f * ph);
@@ -470,7 +508,6 @@ public static class ReaperModelGenerator
         p.HipsRot = new Vector3(17f + 1.5f * s2, 4f * s, 3f * s);
         p.HeadRot = new Vector3(-8f + 2f * s2, -3f * s, -2f * s);
         p.CapeRot = new Vector3(32f + 7f * Mathf.Sin(2f * ph + 0.9f), 3f * s, 4f * Mathf.Sin(ph + 1.2f));
-        p.ArmLRot += new Vector3(22f + 5f * s, 0f, 4f * s2);
         p.ArmRRot += new Vector3(8f + 3f * s, 0f, 2f * s2);
         p.ScytheRot += new Vector3(4f * s, 0f, 3f * s);
     }
@@ -510,13 +547,12 @@ public static class ReaperModelGenerator
                 AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(bindingPath, typeof(Transform), prop), curve);
             }
         }
-        Vector3 hr = HipsRot, al = ArmLRot, ar = ArmRRot, sc = ScytheRot, cr = CapeRot;
+        Vector3 hr = HipsRot, ar = ArmRRot, sc = ScytheRot, cr = CapeRot;
         Rot("Hips", hr, hr + new Vector3(0f, 28f, 0f), hr + new Vector3(4f, -38f, 0f), hr + new Vector3(3f, -32f, 0f), hr);
         Rot("Hips/Head", Vector3.zero, new Vector3(0f, 10f, 0f), new Vector3(0f, -14f, 0f), new Vector3(0f, -12f, 0f), Vector3.zero);
         Rot("Hips/Cape", cr, cr + new Vector3(4f, 0f, 8f), cr + new Vector3(10f, 0f, -14f), cr + new Vector3(8f, 0f, -10f), cr);
-        Rot("Hips/ArmL", al, al + new Vector3(10f, 0f, -15f), al + new Vector3(-15f, 0f, 5f), al + new Vector3(-12f, 0f, 4f), al);
-        Rot("Hips/ArmR", ar, ar + new Vector3(25f, 10f, 40f), ar + new Vector3(-45f, -20f, -45f), ar + new Vector3(-40f, -15f, -40f), ar);
-        Rot("Hips/ArmR/Scythe", sc, sc + new Vector3(35f, 0f, 0f), sc + new Vector3(45f, 60f, 0f), sc + new Vector3(40f, 55f, 0f), sc);
+        Rot("Hips/ArmR", ar, ar + new Vector3(12f, 8f, 20f), ar + new Vector3(-25f, -12f, -25f), ar + new Vector3(-22f, -10f, -22f), ar);
+        Rot("Hips/ArmR/Scythe", sc, sc + new Vector3(20f, 0f, 0f), sc + new Vector3(25f, 35f, 0f), sc + new Vector3(22f, 32f, 0f), sc);
 
         var settings = AnimationUtility.GetAnimationClipSettings(clip);
         settings.loopTime = false;
@@ -562,7 +598,6 @@ public static class ReaperModelGenerator
             Vec("Hips", "localEulerAnglesRaw", i, t, p.HipsRot);
             Vec("Hips/Head", "localEulerAnglesRaw", i, t, p.HeadRot);
             Vec("Hips/Cape", "localEulerAnglesRaw", i, t, p.CapeRot);
-            Vec("Hips/ArmL", "localEulerAnglesRaw", i, t, p.ArmLRot);
             Vec("Hips/ArmR", "localEulerAnglesRaw", i, t, p.ArmRRot);
             Vec("Hips/ArmR/Scythe", "localEulerAnglesRaw", i, t, p.ScytheRot);
         }

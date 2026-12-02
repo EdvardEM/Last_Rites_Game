@@ -9,6 +9,8 @@ Player reaper restyled: low poly, floating, no legs, black + crimson (DecisionLo
 Generator `ReaperModelGenerator` (menu Tools/Survivors/Build Reaper) rebuilds prefab, meshes, materials, clips in place.
 Toon backup: `Art/Characters/Reaper_ToonBackup` + git tag `reaper-toon-backup`. Checked in play mode (bloom on eyes and
 embers, hover bob, console clean). Not hand-played: walk glide feel, swing, hit flash on new parts.
+Then: two-handed scythe grip, face kept clear (`ReaperOffHandGrip` IK on ReaperModel root). MCP-checked: idle grip
+0 mm off the shaft, mid-swing ~7 cm. Not hand-played while moving.
 
 ## Handoff — status 2026-12-02 (late session close)
 

@@ -2,6 +2,14 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Reaper holds scythe with both hands (from user)
+
+- [DECIDED] Reaper holds the scythe with **both hands**. Scythe must **never hide his face**.
+- [PROPOSAL] Shaft diagonal across the front: both fists at the belly, shaft leans up and out to his right, blade
+  points out right and a bit back. Left hand kept on the shaft at runtime by `ReaperOffHandGrip` (one-bone aim IK,
+  LateUpdate), so the grip holds through idle, glide and swing. Hand embers replaced by glowing claw tips + rune on
+  the back of each hand. Swing amplitude reduced (two-handed).
+
 ## 2026-12-02 — Low-poly floating reaper (from user)
 
 - [DECIDED] Player reaper restyled **low poly, Megabonk-like** (inspiration: user's low-poly red wizard image).
