@@ -25,6 +25,13 @@ public class EnemyLocomotionAnimator : MonoBehaviour
     private NavMeshAgent agent;
     private float speed01;
 
+    /// <summary>
+    /// Move speed (m/s) to animate with instead of the agent's velocity. Below 0 = use the agent.
+    /// The Archfiend sets it: its lurching steps vary the agent speed within each step, and a velocity-driven
+    /// cycle rate would warp the step timing.
+    /// </summary>
+    public float SpeedOverride { get; set; } = -1f;
+
     private void Awake()
     {
         animator = GetComponent<Animator>();
@@ -34,13 +41,16 @@ public class EnemyLocomotionAnimator : MonoBehaviour
     private void OnEnable()
     {
         speed01 = 0f;
+        SpeedOverride = -1f;
         if (animator.runtimeAnimatorController != null)
             animator.Play(LocomotionId, 0, Random.value);
     }
 
     private void Update()
     {
-        float speed = agent != null && agent.enabled ? agent.velocity.magnitude / fullSpeed : 0f;
+        float metres = SpeedOverride >= 0f ? SpeedOverride
+                     : agent != null && agent.enabled ? agent.velocity.magnitude : 0f;
+        float speed = metres / fullSpeed;
         speed01 = Mathf.MoveTowards(speed01, Mathf.Clamp01(speed), Time.deltaTime * blendSpeed);
         animator.SetFloat(SpeedId, speed01);
         animator.SetFloat(RateId, Mathf.Lerp(1f, Mathf.Clamp(speed, minRate, maxRate), speed01));

@@ -1,23 +1,35 @@
+using Unity.Cinemachine;
 using UnityEngine;
 
 /// <summary>
 /// The Archfiend boss (Enemies.md 4.4). Walks at the player and runs one attack at a time:
-/// - Hellfire Nova: short wind-up (eyes glow), then a ring of fireballs (2 rings from appearance 3).
-/// - Ground Slam (player close): red circle on the player's spot fills over the telegraph, then blasts.
+/// - Heavy walk: each step lunges forward, then nearly stops as the foot slams down (agent speed follows the
+///   step phase of the Walk clip, same average speed). Every footfall kicks up dust and shakes the camera.
+/// - Hellfire Nova: arches his back, stares up and screams with arms spread, jittering (Animator "Scream");
+///   at the peak a ring of fireballs (2 rings from appearance 3). Holds the scream a moment after.
+/// - Ground Slam (player close): raises one leg and stomps (Animator "Stomp"). On the stomp a red circle
+///   appears on the player's spot and fills over the telegraph, then lava erupts in it.
 /// - Summon: once, at half HP: Imps (appearance 1), Bloaters (2-3), Hellknights (4+).
 /// Cooldowns shrink 10% per appearance down to half. HP / damage scaling comes from the spawner
-/// (BossDirector passes the per-appearance multipliers).
+/// (BossDirector passes the per-appearance multipliers). Model, clips and the clip timing fields come from
+/// ArchfiendModelGenerator (menu Tools/Survivors/Build Archfiend).
 /// </summary>
 public class ArchfiendEnemy : Enemy
 {
-    private static readonly int BaseColorProp = Shader.PropertyToID("_BaseColor");
+    private static readonly int EmissionColorProp = Shader.PropertyToID("_EmissionColor");
+    private static readonly int StompParam = Animator.StringToHash("Stomp");
+    private static readonly int StompRateParam = Animator.StringToHash("StompRate");
+    private static readonly int ScreamParam = Animator.StringToHash("Scream");
+    private static readonly int ScreamRateParam = Animator.StringToHash("ScreamRate");
+    private static readonly int LocomotionState = Animator.StringToHash("Locomotion");
 
-    private enum State { Chase, NovaWindup, SlamTelegraph }
+    private enum State { Chase, NovaWindup, NovaRecover, StompWindup, SlamTelegraph }
 
     public override bool IsBoss => true;
 
     [Header("Nova")]
     [SerializeField] private float novaCooldown = 6f;
+    [Tooltip("Scream build-up before the ring fires. The scream pose holds about as long again after.")]
     [SerializeField] private float novaWindup = 0.6f;
     [SerializeField] private int novaCount = 12;
     [SerializeField] private float novaSpeed = 6f;
@@ -32,11 +44,15 @@ public class ArchfiendEnemy : Enemy
     [SerializeField] private float slamCooldown = 5f;
     [Tooltip("Slam is chosen when the player is this close.")]
     [SerializeField] private float slamTriggerRange = 8f;
+    [Tooltip("Leg raise before the stomp lands (s). The circle appears on the stomp.")]
+    [SerializeField] private float stompWindup = 0.6f;
+    [Tooltip("Circle fill time after the stomp, then lava erupts (the dodge window).")]
     [SerializeField] private float slamTelegraph = 1.2f;
     [SerializeField] private float slamRadius = 5f;
     [SerializeField] private float slamDamage = 30f;
     [SerializeField] private Transform slamMarker;
     [SerializeField] private Transform slamFill;
+    [SerializeField] private LavaEruptionVfx lava;
 
     [Header("Summon")]
     [SerializeField] private EnemyData summonFirst;
@@ -52,12 +68,39 @@ public class ArchfiendEnemy : Enemy
     [SerializeField] private float cooldownScalePerAppearance = 0.9f;
     [SerializeField] private float minCooldownScale = 0.5f;
 
-    [Header("Visuals")]
+    [Header("Eyes")]
     [SerializeField] private Renderer[] eyes;
-    [ColorUsage(false, true)] [SerializeField] private Color eyeGlow = new(5f, 0.8f, 0.2f);
+    [Tooltip("Emission colour of the eye material (same as on the material).")]
+    [ColorUsage(false, true)] [SerializeField] private Color eyeColor = new(8f, 0.5f, 0.2f);
+    [Tooltip("Eye emission multiplier at the scream peak.")]
+    [SerializeField] private float eyeGlowBoost = 4f;
+    [SerializeField] private ParticleSystem[] eyeFire;
+    [SerializeField] private int screamEyeBurst = 18;
 
-    private MaterialPropertyBlock glowBlock;
-    private Color eyeBaseColor = Color.red;
+    [Header("Heavy steps")]
+    [Tooltip("Speed swing within each step: speed = move speed x (1 - lurch x cos(step phase)). Must match the Walk clip.")]
+    [Range(0f, 0.95f)] [SerializeField] private float walkLurch = 0.8f;
+    [SerializeField] private Transform footL;
+    [SerializeField] private Transform footR;
+    [SerializeField] private ParticleSystem stepDust;
+    [SerializeField] private int stepDustCount = 10;
+    [SerializeField] private int stompDustCount = 40;
+    [SerializeField] private CinemachineImpulseSource impulse;
+    [SerializeField] private float stepShake = 0.12f;
+    [SerializeField] private float stompShake = 0.7f;
+    [SerializeField] private float lavaShake = 0.45f;
+
+    [Header("Clip timing (set by the generator)")]
+    [SerializeField] private float stompClipLength = 1.6f;
+    [Tooltip("Normalised time of the stomp impact in the Stomp clip.")]
+    [SerializeField] private float stompImpactFraction = 0.55f;
+    [SerializeField] private float screamClipLength = 1.2f;
+    [Tooltip("Normalised time of the scream peak (fireballs) in the Scream clip.")]
+    [SerializeField] private float screamPeakFraction = 0.5f;
+
+    private Animator animator;
+    private EnemyLocomotionAnimator locomotion;
+    private MaterialPropertyBlock eyeBlock;
     private PlayerHealth playerHealth;
     private State state;
     private float stateTimer;
@@ -65,19 +108,25 @@ public class ArchfiendEnemy : Enemy
     private float slamTimer;
     private float cooldownScale = 1f;
     private bool summoned;
-    private bool glowing;
+    private bool eyesGlowing;
+    private float eyeGlow;          // 0..1 eye boost level
+    private float lastStepPhase = -1f;
     private Vector3 slamCenter;
     private float pendingSecondRing = -1f;
 
     public int Appearance { get; private set; } = 1;
 
+    private float NovaRecoverTime => novaWindup * (1f - screamPeakFraction) / Mathf.Max(0.05f, screamPeakFraction);
+
     protected override void Awake()
     {
+        // The eruption stays where it burst while the boss walks on: own root object.
+        if (lava != null && lava.transform.parent != null)
+            lava.transform.SetParent(null, true);
         base.Awake();
-        glowBlock = new MaterialPropertyBlock();
-        if (eyes != null && eyes.Length > 0 && eyes[0] != null && eyes[0].sharedMaterial != null
-            && eyes[0].sharedMaterial.HasProperty(BaseColorProp))
-            eyeBaseColor = eyes[0].sharedMaterial.GetColor(BaseColorProp);
+        eyeBlock = new MaterialPropertyBlock();
+        animator = GetComponentInChildren<Animator>();
+        locomotion = GetComponentInChildren<EnemyLocomotionAnimator>();
     }
 
     protected override void OnSpawned()
@@ -85,9 +134,12 @@ public class ArchfiendEnemy : Enemy
         state = State.Chase;
         summoned = false;
         pendingSecondRing = -1f;
+        lastStepPhase = -1f;
         SetAppearance(1);
-        SetGlow(false);
+        SetEyeGlow(0f);
         ShowSlamMarker(false);
+        SetAnim(StompParam, false);
+        SetAnim(ScreamParam, false);
         if (playerHealth == null || playerHealth.transform != target)
             playerHealth = target != null ? target.GetComponent<PlayerHealth>() : null;
     }
@@ -124,12 +176,13 @@ public class ArchfiendEnemy : Enemy
         {
             case State.Chase:
                 base.Update(); // walk + re-path + hit flash
+                HeavySteps();
                 novaTimer -= dt;
                 slamTimer -= dt;
                 Vector3 to = target.position - transform.position;
                 to.y = 0f;
                 if (slamTimer <= 0f && to.sqrMagnitude <= slamTriggerRange * slamTriggerRange)
-                    StartSlam();
+                    StartStomp();
                 else if (novaTimer <= 0f)
                     StartNova();
                 break;
@@ -137,13 +190,30 @@ public class ArchfiendEnemy : Enemy
             case State.NovaWindup:
                 TickFlash();
                 stateTimer -= dt;
+                SetEyeGlow(1f - Mathf.Clamp01(stateTimer / novaWindup));
                 if (stateTimer <= 0f)
                 {
                     FireNova(0f);
                     if (Appearance >= 3)
                         pendingSecondRing = secondRingDelay;
-                    EndAttack();
+                    state = State.NovaRecover;
+                    stateTimer = NovaRecoverTime;
                 }
+                break;
+
+            case State.NovaRecover:
+                TickFlash();
+                stateTimer -= dt;
+                SetEyeGlow(Mathf.Clamp01(stateTimer / Mathf.Max(0.05f, NovaRecoverTime)));
+                if (stateTimer <= 0f)
+                    EndAttack();
+                break;
+
+            case State.StompWindup:
+                TickFlash();
+                stateTimer -= dt;
+                if (stateTimer <= 0f)
+                    StompLands();
                 break;
 
             case State.SlamTelegraph:
@@ -165,17 +235,54 @@ public class ArchfiendEnemy : Enemy
         }
     }
 
-    private void LateUpdate()
+    /// <summary>
+    /// Lurching gait: the agent speed swings with the Walk clip's step phase (slow as a foot lands, surging
+    /// mid-step), the cycle itself runs at the plain move speed. Footfalls = step phase wrapping to 0.
+    /// </summary>
+    private void HeavySteps()
     {
-        if (!IsAlive || state != State.NovaWindup)
+        bool moving = agent.isOnNavMesh && !agent.isStopped && agent.desiredVelocity.sqrMagnitude > 0.04f;
+        if (locomotion != null)
+            locomotion.SpeedOverride = moving ? data.moveSpeed : 0f;
+        if (animator == null)
             return;
-        float t = 1f - Mathf.Clamp01(stateTimer / novaWindup);
-        glowBlock.SetColor(BaseColorProp, Color.Lerp(eyeBaseColor, eyeGlow, t));
-        SetGlow(true);
+        AnimatorStateInfo info = animator.GetCurrentAnimatorStateInfo(0);
+        if (info.shortNameHash != LocomotionState || animator.IsInTransition(0))
+        {
+            agent.speed = data.moveSpeed;
+            lastStepPhase = -1f;
+            return;
+        }
+        float u = Mathf.Repeat(info.normalizedTime, 1f);
+        float step = Mathf.Repeat(u * 2f, 1f);
+        agent.speed = data.moveSpeed * (1f - walkLurch * Mathf.Cos(step * Mathf.PI * 2f));
+        if (moving && lastStepPhase >= 0f && step < lastStepPhase - 0.5f)
+            Footfall(u < 0.25f || u > 0.75f ? footL : footR, stepDustCount, stepShake);
+        lastStepPhase = step;
+    }
+
+    private void Footfall(Transform foot, int dust, float shake)
+    {
+        Vector3 at = foot != null ? foot.position : transform.position;
+        at.y = transform.position.y + 0.05f;
+        if (stepDust != null && dust > 0)
+        {
+            stepDust.transform.position = at;
+            stepDust.Emit(dust);
+        }
+        Shake(at, shake);
+    }
+
+    private void Shake(Vector3 at, float force)
+    {
+        if (impulse != null && force > 0f)
+            impulse.GenerateImpulseAtPositionWithVelocity(at, Vector3.down * force);
     }
 
     private void StopMoving()
     {
+        if (locomotion != null)
+            locomotion.SpeedOverride = 0f;
         if (agent.isOnNavMesh)
         {
             agent.isStopped = true;
@@ -186,8 +293,11 @@ public class ArchfiendEnemy : Enemy
     private void EndAttack()
     {
         state = State.Chase;
-        SetGlow(false);
+        SetEyeGlow(0f);
         ShowSlamMarker(false);
+        SetAnim(StompParam, false);
+        SetAnim(ScreamParam, false);
+        lastStepPhase = -1f;
         if (agent.isOnNavMesh)
             agent.isStopped = false;
     }
@@ -198,6 +308,12 @@ public class ArchfiendEnemy : Enemy
         stateTimer = novaWindup;
         novaTimer = novaCooldown * cooldownScale;
         StopMoving();
+        SetAnimRate(ScreamRateParam, screamClipLength * screamPeakFraction / Mathf.Max(0.05f, novaWindup));
+        SetAnim(ScreamParam, true);
+        if (eyeFire != null)
+            foreach (var ps in eyeFire)
+                if (ps != null && screamEyeBurst > 0)
+                    ps.Emit(screamEyeBurst);
     }
 
     private void FireNova(float angleOffsetSteps)
@@ -215,21 +331,34 @@ public class ArchfiendEnemy : Enemy
         }
     }
 
-    private void StartSlam()
+    private void StartStomp()
     {
+        state = State.StompWindup;
+        stateTimer = stompWindup;
+        slamTimer = slamCooldown * cooldownScale;
+        StopMoving();
+        SetAnimRate(StompRateParam, stompClipLength * stompImpactFraction / Mathf.Max(0.05f, stompWindup));
+        SetAnim(StompParam, true);
+    }
+
+    /// <summary>Foot hits the floor: dust ring + big shake, the circle appears on the player's spot.</summary>
+    private void StompLands()
+    {
+        Footfall(footR, stompDustCount, stompShake);
         state = State.SlamTelegraph;
         stateTimer = slamTelegraph;
-        slamTimer = slamCooldown * cooldownScale;
         slamCenter = target.position;
         slamCenter.y = transform.position.y + 0.05f;
-        StopMoving();
         ShowSlamMarker(true);
     }
 
     private void Slam()
     {
-        if (ExplosionPool.Instance != null)
+        if (lava != null)
+            lava.Play(slamCenter, slamRadius);
+        else if (ExplosionPool.Instance != null)
             ExplosionPool.Instance.Play(slamCenter, slamRadius);
+        Shake(slamCenter, lavaShake);
         if (playerHealth == null)
             return;
         Vector3 d = playerHealth.transform.position - slamCenter;
@@ -259,8 +388,10 @@ public class ArchfiendEnemy : Enemy
     protected override void Die()
     {
         state = State.Chase;
-        SetGlow(false);
+        SetEyeGlow(0f);
         ShowSlamMarker(false);
+        SetAnim(StompParam, false);
+        SetAnim(ScreamParam, false);
         pendingSecondRing = -1f;
         base.Die();
     }
@@ -280,13 +411,39 @@ public class ArchfiendEnemy : Enemy
         }
     }
 
-    private void SetGlow(bool on)
+    private void SetAnim(int param, bool on)
     {
-        if ((!on && !glowing) || eyes == null)
+        if (animator != null && animator.isActiveAndEnabled && animator.runtimeAnimatorController != null)
+            animator.SetBool(param, on);
+    }
+
+    private void SetAnimRate(int param, float rate)
+    {
+        if (animator != null && animator.isActiveAndEnabled && animator.runtimeAnimatorController != null)
+            animator.SetFloat(param, rate);
+    }
+
+    /// <summary>Eye emission x lerp(1, eyeGlowBoost, k). Per-material block only while k > 0 (SRP Batcher).</summary>
+    private void SetEyeGlow(float k)
+    {
+        if (eyes == null)
             return;
-        glowing = on;
-        for (int i = 0; i < eyes.Length; i++)
-            if (eyes[i] != null)
-                eyes[i].SetPropertyBlock(on ? glowBlock : null);
+        if (k <= 0f)
+        {
+            if (!eyesGlowing)
+                return;
+            eyesGlowing = false;
+            eyeGlow = 0f;
+            foreach (var e in eyes)
+                if (e != null)
+                    e.SetPropertyBlock(null, 0);
+            return;
+        }
+        eyesGlowing = true;
+        eyeGlow = k;
+        eyeBlock.SetColor(EmissionColorProp, eyeColor * Mathf.Lerp(1f, eyeGlowBoost, eyeGlow));
+        foreach (var e in eyes)
+            if (e != null)
+                e.SetPropertyBlock(eyeBlock, 0);
     }
 }

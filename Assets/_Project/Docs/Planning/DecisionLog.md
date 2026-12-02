@@ -2,6 +2,27 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Archfiend model + boss animations (from user)
+
+- [DECIDED] Archfiend look: **red**, **two black horns**, **shining red eyes with particles coming out of both**, **big**,
+  **two demon wings**, **buff arms**, **long black claws**, **small emissive red veins pulsing over the whole body**,
+  **hole in the chest**, **long demon tail**. Very scary, evil, demonic.
+- [DECIDED] Walk: slow, each step heavy, like stepping takes a lot of force. User picked: keep move speed 2.5 m/s,
+  lurching steps (lunge mid-step, near stop on the slam; same average speed). Dust + small camera shake per footfall.
+- [DECIDED] Ground Slam: raises one leg and powerfully stomps. User picked order: **stomp first, then the circle**
+  appears on the player and fills (1.2 s), then **lava erupts** from the floor in it. Attack ~0.6 s longer.
+- [DECIDED] Nova (fireball ring): arches back, stares up at the sky screaming, arms spread wide, jitters back and forth.
+- [PROPOSAL] Procedural low-poly model (`ArchfiendModelGenerator`, menu Tools/Survivors/Build Archfiend), ~4.2 m with
+  horns, hunched. Skin = new shader `Survivors/DemonSkin` (Lambert + vein mask in texture alpha, lub-dub heartbeat
+  pulse travelling up the body, no per-object data). Chest hole = real tunnel through the torso, charred inside,
+  burning rim. Wings half open at rest so they read from the iso camera. Mouth opens (Jaw) when roaring.
+- [PROPOSAL] Camera shake = Cinemachine impulse (source on the boss, channel 1; listener added to `IsoCamera`):
+  step 0.12, stomp 0.7, lava 0.45, fades over 45 m. Old eye glow (`_BaseColor` on sphere eyes) replaced by emission
+  flare on the eye material. `novaHeight` 1.4 -> 2.2 (fireballs leave at chest height of the bigger model).
+- No new sounds (no stomp / scream / lava clips yet). Old placeholder parts + `M_Archfiend`, `M_ArchfiendHorn` unused.
+- MCP-checked in play mode: scream -> nova -> walk, stomp -> circle after 0.5 s -> lava after 1.2 s -> walk, agent
+  speed swings 0.5..4.5 m/s while walking, console clean. Not hand-played: shake strength, step feel, lava readability.
+
 ## 2026-12-02 — Bigger map + cathedral walls (from user)
 
 - [DECIDED] Map **6x the area**: floor 60 x 60 m -> **147 x 147 m** (each side x2.45). User picked area, not side.

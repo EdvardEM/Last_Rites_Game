@@ -105,6 +105,18 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
   Tuning on `ArchfiendEnemy` (`Prefabs/Enemies/Archfiend.prefab`), base stats in `ScriptableObjects/Enemies/Archfiend.asset`.
 - Balance note: damage scaling stacks (run mult x 1.25^(n-1)). Archfiend II at 10:45 has contact damage 82 vs player HP 100.
 
+**Look + animation** [DECIDED by user 2026-12-02, built; details = PROPOSAL]
+- Red demon, ~4.2 m to the horn tips, hunched. Two big black horns. Shining red eyes, fire particles pour out of both.
+  Bat wings. Buff arms, long black claws. Small red veins over the whole body pulse (heartbeat, rising up the body).
+  Hole straight through the chest (burning rim, see-through). Long spaded tail. Menu Tools/Survivors/Build Archfiend.
+- Walk: slow, heavy. Each foot lifts high and slams down; the boss lunges mid-step and nearly stops on the slam
+  (speed x (1 - 0.8 cos), same 2.5 m/s average, user 2026-12-02). Every footfall: dust ring + small camera shake.
+- Ground Slam [DECIDED order, user 2026-12-02]: raises the right leg (0.6 s, `stompWindup`), STOMPS (dust, big shake),
+  the red circle appears on the player's spot and fills 1.2 s, then **lava erupts** in it (cracks, fire geysers,
+  lava blobs, orange flash, shake) and deals the slam damage. Attack is 0.6 s longer than before; dodge window same.
+- Hellfire Nova: arches his back, stares up at the sky, jaw wide, arms spread wide, jitters back and forth; eyes flare
+  and burst fire; the ring fires at the peak, the scream pose holds ~0.6 s after.
+
 **Gets stronger each appearance** [DECIDED] (`n` = appearance number, 1, 2, 3, ...)
 - HP: base x difficulty HP mult x `1.5^(n-1)`.
 - Damage: base x difficulty dmg mult x `1.25^(n-1)`.

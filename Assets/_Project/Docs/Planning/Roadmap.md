@@ -3,6 +3,14 @@
 Build order. Each milestone = playable. Deadline: [OPEN] — ask user.
 MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
+## Update 2026-12-03: Archfiend model + boss animations
+
+Archfiend = red horned winged demon with chest hole, pulsing veins, eye fire (menu Tools/Survivors/Build Archfiend,
+DecisionLog "Archfiend model + boss animations"). Heavy lurching walk (dust + camera shake per step), Stomp clip +
+lava eruption for Ground Slam (stomp first, then circle, then lava), Scream clip for the Nova. MCP-checked in play
+mode (state order, timings, step speed swing, console clean). Not hand-played: shake strength, step feel, lava read.
+No sounds for stomp / scream / lava yet.
+
 ## Update 2026-12-02 (night): bigger map + cathedral walls
 
 Floor 147 x 147 m (6x area), walls on all 4 sides with lancet + rose windows and 24 pixel-art religious portraits,
