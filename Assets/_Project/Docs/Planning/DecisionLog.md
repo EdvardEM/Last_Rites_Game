@@ -2,6 +2,18 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Imp model (from user)
+
+- [DECIDED] Imp uses the user's imported model `Prefabs/Enemies/Imp_model/imp.fbx` (low-poly rigged imp, dark fur,
+  glowing eyes + horn rims). Replaces the capsule + sphere-eye placeholder.
+- [PROPOSAL] No Animator: up to 250 imps alive, skinning + 48-bone Animators would cost too much frame time. The
+  `Imp_ReferencePose` crouch is baked once into a static mesh (`Art/Characters/Imp/Imp_Baked.asset`, SRP Batcher
+  friendly). `EnemyScurry` on the model child adds a cheap run hop + forward lean + sway from agent speed. The
+  `Imp_Idle` clip stays unused (switch to Animator later if perf allows).
+- [PROPOSAL] Material `M_Imp` (URP Simple Lit, albedo + emission x3 for bloom, point-filtered like the reaper).
+  Hit flash = `_BaseColor` x4 (white tint does nothing on a textured model). Collider + agent unchanged.
+- Rebuild: menu Tools/Survivors/Build Imp (`ImpModelGenerator`; mesh + prefab updated in place, material made once).
+
 ## 2026-12-02 — Bloater explosion sound (from user)
 
 - [DECIDED] User-made clip `Audio/Bloater_explosion.wav` plays on **every Brimstone Bloater blast**: killed (by the

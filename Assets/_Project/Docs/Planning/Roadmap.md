@@ -12,6 +12,10 @@ embers, hover bob, console clean). Not hand-played: walk glide feel, swing, hit 
 Then: two-handed scythe grip, face kept clear (`ReaperOffHandGrip` IK on ReaperModel root). MCP-checked: idle grip
 0 mm off the shaft, mid-swing ~7 cm. Not hand-played while moving.
 
+Then: Imp uses the user's model (`Imp_model/imp.fbx`), baked static crouch pose + `EnemyScurry` hop (menu Tools/Survivors/
+Build Imp). MCP-checked in play mode: imps chase + hop, hit flash visible, console clean. Not hand-played; no perf run
+with 250 imps yet (static mesh, should cost less than skinning).
+
 ## Handoff — status 2026-12-02 (late session close)
 
 **START HERE (late session close 2026-12-02):** everything committed except `ProjectSettings/VersionControlSettings.asset`

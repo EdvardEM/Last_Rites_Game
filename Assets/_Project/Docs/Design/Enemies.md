@@ -42,6 +42,8 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
 ### 4.1 Imp — swarmer
 - Small fast-ish demon. Core of every wave. Comes in packs.
 - Plain NavMesh chase. Contact damage only.
+- Look [DECIDED 2026-12-02]: user's low-poly imp model (crouched run pose, baked static mesh + procedural
+  scurry hop). Glowing eyes + horn rims.
 
 ### 4.2 Brimstone Bloater — exploder  [DECIDED: explosions]
 - Swollen demon full of hellfire. Rushes player.
