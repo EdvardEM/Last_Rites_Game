@@ -93,7 +93,9 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
   rate, **Vitality** +3% max HP (extra max HP also heals), **Creation** +1 projectile on every weapon, **Slaying** +3%
   damage vs bosses and elites, **Haste** +3% projectile flight speed.
 - Global bonuses stack with relics and weapon upgrades. They are applied at fire time and can go past upgrade caps.
-- HUD: held artifacts listed under the relics ("Artifact of Ruin  Lv 3  Damage +9%").
+- HUD: 4 artifact slots right under the 4 weapon slots (Megabonk-style 4 x 2 grid), same frame style as weapons.
+  Label "Ruin  Lv 3", frame in artifact colour; max level = "Ruin  MAX", gold frame. Empty slot = "Empty".
+  Relic list sits below both rows.
 - Data: `ArtifactData` assets + `ArtifactSettings` (pool, max held, colour) in `ScriptableObjects/Artifacts`.
 
 ## 8. Game over + restart

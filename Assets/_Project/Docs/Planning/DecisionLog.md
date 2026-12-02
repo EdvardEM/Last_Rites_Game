@@ -2,6 +2,12 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-02 — Artifact HUD slots (from user)
+
+- [DECIDED] Artifacts get the same slot UI as weapons, in a row right under the weapon slots (Megabonk inspired).
+- [PROPOSAL] Label "Ruin  Lv 3", artifact-colour frame; max level shows "MAX" with a gold frame. Text list of
+  artifacts in the relic HUD removed (slots replace it). Relic list moved down below the artifact row.
+
 ## 2026-12-02 — Artifacts (from user)
 
 - [DECIDED] New level-up reward: **artifacts**, player stat boosts. Max **4** held. Each artifact upgrades **5 times**

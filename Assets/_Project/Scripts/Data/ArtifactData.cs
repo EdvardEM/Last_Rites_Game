@@ -38,6 +38,8 @@ public class ArtifactData : ScriptableObject
     [Min(0)] public int maxUpgrades = 5;
 
     public int MaxLevel => 1 + maxUpgrades;
+    /// <summary>Name without "Artifact of " for the small HUD slots ("Ruin").</summary>
+    public string ShortName => displayName.StartsWith("Artifact of ") ? displayName.Substring(12) : displayName;
     public bool IsPercent => kind != ArtifactKind.Creation;
 
     /// <summary>Card / HUD text for the total bonus at <paramref name="level"/>, e.g. "+9%" or "+2".</summary>
