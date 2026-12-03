@@ -20,6 +20,8 @@ public class DebugStatsOverlay : MonoBehaviour
     [Tooltip("Text refreshes per second. Stats are still sampled every frame.")]
     [SerializeField] private float refreshRate = 4f;
     [SerializeField] private int fontSize = 18;
+    [Tooltip("Game UI font. Empty = Unity built-in font.")]
+    [SerializeField] private Font font;
 
     private readonly float[] frameTimes = new float[SampleCount];
     private int frameIndex;
@@ -116,7 +118,7 @@ public class DebugStatsOverlay : MonoBehaviour
         var textGo = new GameObject("Stats");
         textGo.transform.SetParent(root.transform, false);
         label = textGo.AddComponent<Text>();
-        label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        label.font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         label.fontSize = fontSize;
         label.alignment = TextAnchor.UpperRight;
         label.color = Color.white;

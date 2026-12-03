@@ -52,10 +52,7 @@ public static class ItemSlotsUiBuilder
 
     private static Font FindFont(GameObject hud)
     {
-        foreach (var t in hud.GetComponentsInChildren<Text>(true))
-            if (t.font != null)
-                return t.font;
-        return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        return GameFont.Load();
     }
 
     private static T Child<T>(Transform parent, string name) where T : Component

@@ -274,7 +274,6 @@ public static class CoinGenerator
     {
         var hud = health.transform.parent;
         var hpRect = (RectTransform)health.transform;
-        var label = health.transform.Find("Label") != null ? health.transform.Find("Label").GetComponent<Text>() : null;
 
         var root = hud.Find("CoinCounter") as RectTransform;
         if (root == null)
@@ -311,7 +310,7 @@ public static class CoinGenerator
         countRect.offsetMin = new Vector2(56f, 0f);
         countRect.offsetMax = Vector2.zero;
         var text = Get<Text>(countRect);
-        text.font = label != null ? label.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        text.font = GameFont.Load();
         text.fontSize = 30;
         text.fontStyle = FontStyle.Bold;
         text.alignment = TextAnchor.MiddleLeft;

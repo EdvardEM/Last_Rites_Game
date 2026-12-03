@@ -2,6 +2,15 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-04 — Gothic UI font: Metamorphous (from user)
+
+- [DECIDED] Every piece of UI text uses one gothic, evil font inspired by Diablo: **Metamorphous** (user pick from
+  5 previewed OFL fonts). Level-up menu (weapon, upgrade, artifact cards) included.
+- Diablo's own font (Exocet) is commercial, so a free SIL OFL font replaces it. Licence file ships next to the font.
+- [PROPOSAL] Best-fit texts (card titles, descriptions, headers, relic screen) now truncate instead of overflow, so
+  best-fit can shrink them: Metamorphous is taller than the old font and two-line titles ran into the description.
+  Card titles use line spacing 0.85. Bold/italic styles stay (Unity fakes them: the font has one weight).
+
 ## 2026-12-04 — Coins appear on the floor (from user)
 
 - [DECIDED] Coins spawn directly on the floor where the enemy died. No hop or fall from the body.
