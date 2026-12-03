@@ -200,12 +200,23 @@ public static class ItemSlotsUiBuilder
         icons.arraySize = RelicIcons;
         for (int i = 0; i < RelicIcons; i++)
         {
-            var img = Child<Image>(go.transform, "Relic" + i);
-            img.rectTransform.sizeDelta = new Vector2(RelicIconSize, RelicIconSize);
-            img.rectTransform.localScale = Vector3.one;
+            // Cell (layout size) -> Shadow (soft dark disc, bigger than the icon) -> Icon.
+            var cell = Child<RectTransform>(go.transform, "Relic" + i);
+            var oldImg = cell.GetComponent<Image>(); // earlier version: the cell was the icon
+            if (oldImg != null)
+                Object.DestroyImmediate(oldImg);
+            cell.sizeDelta = new Vector2(RelicIconSize, RelicIconSize);
+            cell.localScale = Vector3.one;
+
+            var shadow = Backing(cell, "Shadow", new Vector2(0.5f, 0.5f), new Vector2(0f, -2f), RelicIconSize * 1.3f);
+            shadow.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ItemIconGenerator.IconShadowPath);
+            var img = Child<Image>(cell, "Icon");
+            Centre(img.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(RelicIconSize, RelicIconSize));
             img.preserveAspect = true;
             img.raycastTarget = false;
-            img.gameObject.SetActive(false);
+            shadow.transform.SetSiblingIndex(0);
+            img.transform.SetSiblingIndex(1);
+            cell.gameObject.SetActive(false);
             icons.GetArrayElementAtIndex(i).objectReferenceValue = img;
         }
         so.ApplyModifiedPropertiesWithoutUndo();

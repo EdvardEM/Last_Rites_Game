@@ -20,6 +20,7 @@ public static class ItemIconGenerator
     public const string FrameArtifactPath = Root + "/Frames/T_SlotFrame_Artifact.png";
     public const string FrameGlowPath = Root + "/Frames/T_SlotFrame_Glow.png";
     public const string IconBackingPath = Root + "/Frames/T_IconBacking.png";
+    public const string IconShadowPath = Root + "/Frames/T_IconShadow.png";
     private const int Size = 128;
     private const int FrameSize = 96;
 
@@ -813,6 +814,21 @@ public static class ItemIconGenerator
         var bti = (TextureImporter)AssetImporter.GetAtPath(IconBackingPath);
         bti.filterMode = FilterMode.Bilinear;
         bti.SaveAndReimport();
+
+        // Shadow under the bare relic icons (HUD bottom row): flat dark core out to ~65 %, soft edge.
+        var shadow = new Color[bs * bs];
+        for (int y = 0; y < bs; y++)
+        for (int x = 0; x < bs; x++)
+        {
+            float d = new Vector2(x + 0.5f - bs * 0.5f, y + 0.5f - bs * 0.5f).magnitude / (bs * 0.5f);
+            float al = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.6f, 1f, d));
+            shadow[y * bs + x] = new Color(0.02f, 0.008f, 0.015f, al * 0.8f);
+        }
+        Write(IconShadowPath, shadow, bs, bs);
+        ImportSprite(IconShadowPath, true);
+        var sti = (TextureImporter)AssetImporter.GetAtPath(IconShadowPath);
+        sti.filterMode = FilterMode.Bilinear;
+        sti.SaveAndReimport();
     }
 
     /// <summary>Dark recessed interior (vignetted, slight dither) behind the slot icon.</summary>

@@ -9,6 +9,8 @@ Newest on top. Format: date — decision — source.
 - Built: `RelicsHud` = centred HorizontalLayoutGroup on `HUD/RelicList` (anchored bottom centre, 22 px up), 8
   pre-made 64 px icon images, enabled in `RelicInventory.Owned` order. Dropped with the text: Grimoire bonus "%" and
   the per-weapon Multicast lines. MCP-checked: 5 relics granted -> 5 icons centred at the bottom.
+- [DECIDED] Soft dark **shadow** disc behind each relic icon (user 2026-12-03) so icons read on the floor
+  (`T_IconShadow`, 83 px, flat core + soft edge; cell = Shadow + Icon).
 
 ## 2026-12-03 — Item icons + slot frames (from user)
 

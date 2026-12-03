@@ -35,11 +35,15 @@ public class RelicsHud : MonoBehaviour
                 if (relic == null || relic.icon == null || shown >= icons.Length)
                     continue;
                 icons[shown].sprite = relic.icon;
-                icons[shown].gameObject.SetActive(true);
+                Holder(icons[shown]).SetActive(true);
                 shown++;
             }
         for (int i = shown; i < icons.Length; i++)
             if (icons[i] != null)
-                icons[i].gameObject.SetActive(false);
+                Holder(icons[i]).SetActive(false);
     }
+
+    /// <summary>The row cell of an icon: its parent (cell with the shadow disc) or the icon itself.</summary>
+    private GameObject Holder(Image icon) =>
+        icon.transform.parent != null && icon.transform.parent != transform ? icon.transform.parent.gameObject : icon.gameObject;
 }
