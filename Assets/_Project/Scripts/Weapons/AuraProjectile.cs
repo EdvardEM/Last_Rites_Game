@@ -4,9 +4,11 @@ using UnityEngine;
 /// Unholy Pentagram (Garlic-style aura). One per volley: on launch it hurts every enemy inside the
 /// circle once (a "tick"), then stays glued to the owner until the next volley replaces it, so the
 /// pentagram looks permanent while the weapon cooldown is the tick interval (FireRate upgrades
-/// tick faster). Radius = baseRadius x size. Visual = flat quad with Survivors/Pentagram, own
-/// material copy per pooled instance (_Pulse flashes on each tick, _Alpha fades in / out).
-/// Ignores walls, pierce and projectile count.
+/// tick faster). Radius = baseRadius x size. Visual = flat quad with Survivors/Pentagram (purple
+/// fog), own material copy per pooled instance (_Pulse gently swells the fog on each tick, _Alpha
+/// fades in / out). Each tick a FogBurst child (play-on-awake particles, local space) shoots fog from
+/// the centre to the rim: activation by Launch = one burst. Spin comes from the clock, so the new and
+/// the old instance line up while they cross-fade. Ignores walls, pierce and projectile count.
 /// </summary>
 public class AuraProjectile : Projectile
 {
@@ -23,13 +25,12 @@ public class AuraProjectile : Projectile
     [SerializeField] private float pulseTime = 0.35f;
     [SerializeField] private Renderer visual;
     [SerializeField] private Light glow;
-    [SerializeField] private float glowIntensity = 1.6f;
+    [SerializeField] private float glowIntensity = 0.6f;
 
     private Material material;
     private float radius;
     private float life;
     private float age;
-    private float spin;
 
     protected override void Awake()
     {
@@ -53,7 +54,7 @@ public class AuraProjectile : Projectile
         life = Mathf.Max(0.1f, stats.cooldown) + overlap;
         age = 0f;
         Follow();
-        transform.rotation = Quaternion.Euler(0f, spin, 0f);
+        transform.rotation = Quaternion.Euler(0f, Time.time * spinSpeed, 0f);
         DamageTick();
         Apply();
     }
@@ -64,9 +65,8 @@ public class AuraProjectile : Projectile
         if (dt <= 0f)
             return;
         age += dt;
-        spin += spinSpeed * dt;
         Follow();
-        transform.rotation = Quaternion.Euler(0f, spin, 0f);
+        transform.rotation = Quaternion.Euler(0f, Time.time * spinSpeed, 0f);
         Apply();
         if (age >= life)
             Release();
@@ -112,6 +112,6 @@ public class AuraProjectile : Projectile
             material.SetFloat(AlphaId, alpha);
         }
         if (glow != null)
-            glow.intensity = glowIntensity * alpha * (1f + pulse);
+            glow.intensity = glowIntensity * alpha; // steady: no flash on ticks
     }
 }

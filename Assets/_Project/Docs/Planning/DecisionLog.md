@@ -2,6 +2,16 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-03 — Unholy Pentagram look: purple fog (from user)
+
+- [DECIDED] Old crimson sigil was too much on the eyes and hid the map. Pentagram is now made of **purple
+  transparent fog**, evil + unholy. **Every damage tick shoots fog from the centre out to the rim.**
+- [PROPOSAL] Built as: `Survivors/Pentagram` rewritten (rings, rune marks, star = wispy violet fog strokes, faint
+  dark shadow fog inside, premultiplied, low glow); tick no longer flashes (no shockwave, no light doubling), only a
+  small swell; steady violet light 0.6. Spin now from the clock so the overlapping tick instances line up (the old
+  per-instance spin jumped every tick). FogBurst particles: 22 puffs per tick, centre -> rim in ~0.5 s.
+  Damage, radius, tick rate unchanged.
+
 ## 2026-12-03 — Reliquary Crossbow look: blessed golden arrow (from user)
 
 - [DECIDED] Crossbow shoots a modelled arrow inside a golden holy aura that looks blessed. Golden, not too bright.

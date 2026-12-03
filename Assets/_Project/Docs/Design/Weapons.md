@@ -112,6 +112,9 @@ Built base stats (`ScriptableObjects/Weapons/*.asset`), **user-tuned 2026-12-01*
 
 Spread of speed/damage = clear trade-offs (fast + weak vs slow + strong).
 
+Unholy Pentagram look (user 2026-12-03): sigil of purple transparent fog (evil, unholy, easy on the eyes, map stays
+readable); each damage tick shoots fog from the centre to the rim. Tech: `PentagramFogGenerator` (see CLAUDE.md Tech).
+
 Reliquary Crossbow look (user 2026-12-03): modelled blessed arrow (gold head + cross guard, ivory fletching) in a
 soft golden holy aura, cross glint at the head, small golden trail. Tech: `HolyBoltGenerator` (see CLAUDE.md Tech).
 

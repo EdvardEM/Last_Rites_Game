@@ -5,7 +5,8 @@ using UnityEngine;
 /// Builds the Unholy Pentagram + Cursed Grimoire weapons once (never overwrites: stats may be hand-tuned,
 /// prefabs may be referenced):
 ///  - Materials M_Pentagram (Survivors/Pentagram), M_BookCover, M_BookPages, M_BookGem.
-///  - Prefabs/Weapons/Pentagram.prefab: AuraProjectile + flat quad (radius 2.4 at size 1) + red light.
+///  - Prefabs/Weapons/Pentagram.prefab: AuraProjectile + flat quad (radius 2.4 at size 1) + light.
+///    Purple fog look + tick fog burst: Tools/Survivors/Build Pentagram Fog (PentagramFogGenerator).
 ///  - Prefabs/Weapons/CursedBook.prefab: OrbitProjectile + low-poly upright book (crimson leather, pages,
 ///    gold clasp, glowing gem on the outer cover) + crimson trail.
 ///  - ScriptableObjects/Weapons/UnholyPentagram + CursedGrimoire, added to the UpgradeSettings weapon pool.
