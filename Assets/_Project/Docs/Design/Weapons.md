@@ -112,6 +112,9 @@ Built base stats (`ScriptableObjects/Weapons/*.asset`), **user-tuned 2026-12-01*
 
 Spread of speed/damage = clear trade-offs (fast + weak vs slow + strong).
 
+Cursed Grimoire look (user 2026-12-03): detailed old, ruined, cracked evil book with an eye in the middle of the
+cover; foggy black + purple orbit trail. Tech: `GrimoireModelGenerator` (see CLAUDE.md Tech).
+
 Unholy Pentagram look (user 2026-12-03): sigil of purple transparent fog (evil, unholy, easy on the eyes, map stays
 readable); each damage tick shoots fog from the centre to the rim. Tech: `PentagramFogGenerator` (see CLAUDE.md Tech).
 

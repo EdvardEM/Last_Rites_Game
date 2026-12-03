@@ -2,6 +2,16 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-03 — Cursed Grimoire look: ruined evil book with an eye (from user)
+
+- [DECIDED] Books get a proper model: way more detailed + shaded, old, ruined, cracked, evil + menacing, an **eye in
+  the middle** of the book. Orbit trail **black and purple, foggy**.
+- [PROPOSAL] Built as: faceted book (warped bumpy leather covers with chipped corners, ragged page block, ridged
+  round spine, spiked iron corner guards with rivets, iron clasp + spike, torn pages, fleshy eyelid mound), 64 px
+  painted cover (tooled border, grime, veins + cracks spreading from the eye, cracks glow faint violet), eyeball shader
+  (bloodshot yellow sclera, glowing red iris, slit pupil that dilates) that darts its gaze around. Trail = world-space
+  fog shader, violet at the book, black behind, wisps; plus black-purple smoke puffs. Stats + hit radius unchanged.
+
 ## 2026-12-03 — Unholy Pentagram look: purple fog (from user)
 
 - [DECIDED] Old crimson sigil was too much on the eyes and hid the map. Pentagram is now made of **purple
