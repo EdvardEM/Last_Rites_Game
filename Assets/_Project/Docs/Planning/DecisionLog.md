@@ -2,6 +2,15 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-03 — Blood Chalice look: rolling blood ball + floor trail (from user)
+
+- [DECIDED] Blood Chalice orb = ball of blood rolling across the floor, fluid sloshing + spinning around it, looks
+  magical, leaves a blood trail on the floor that fades. Replaces the red transparent ball (`M_BloodOrb`, now unused).
+- [PROPOSAL] Built as: core shader `Survivors/BloodOrb` (rolls with distance, sloshing swirl, rune veins pulse, wet
+  gloss), shell `Survivors/BloodOrbShell` (spinning blood sheets, glowing edges), glowing orbiting drops, droplets
+  flung off (land as splats), floor smear stamps (wet red -> dark, fade after 3.5-5 s). Ball swells at launch,
+  shrinks over the last 1.5 m, bursts into a splash at range end or wall. Hit radius + stats unchanged.
+
 ## 2026-12-03 — Session close
 
 - User asked to save all uncommitted progress. Committed the user's re-exported `Boss_slain.wav` and

@@ -34,6 +34,8 @@ public class Projectile : MonoBehaviour
     /// <summary>Weapon + launcher that fired it (set by PlayerWeapons). Aura ticks report hits back (sound hook).</summary>
     public WeaponData Source { get; set; }
     public PlayerWeapons Launcher { get; set; }
+    /// <summary>Metres the projectile still flies before it ends (visuals shrink / fade near the end).</summary>
+    public float DistanceLeft => distanceLeft;
 
     /// <summary>Damage for a hit on <paramref name="enemy"/>: launcher bonus vs bosses / elites (Slaying).</summary>
     protected float DamageFor(Enemy enemy, float amount) => Launcher != null ? amount * Launcher.DamageAgainst(enemy) : amount;

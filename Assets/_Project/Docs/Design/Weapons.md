@@ -112,6 +112,9 @@ Built base stats (`ScriptableObjects/Weapons/*.asset`), **user-tuned 2026-12-01*
 
 Spread of speed/damage = clear trade-offs (fast + weak vs slow + strong).
 
+Blood Chalice look (user 2026-12-03): ball of blood rolling on the floor, sloshing + spinning fluid, magic glow,
+fading blood smear on the floor, splash at the end. Tech: `BloodOrbRoller` (see CLAUDE.md Tech).
+
 ## 7. Tech notes
 
 - Projectiles from object pool (`UnityEngine.Pool.ObjectPool<T>`). Never Instantiate/Destroy per shot.
