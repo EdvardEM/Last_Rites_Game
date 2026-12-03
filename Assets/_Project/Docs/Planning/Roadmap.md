@@ -3,6 +3,25 @@
 Build order. Each milestone = playable. Deadline: [OPEN] — ask user.
 MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
+## Handoff — session close 2026-12-03 (START HERE)
+
+Everything committed except `ProjectSettings/VersionControlSettings.asset` (flips to "Unity Version Control";
+CLAUDE.md says git only: still [OPEN], ask user) and `.mcp.json` (user's local MCP config, never commit). User audio
+re-exports `Boss_slain.wav` + `Hellknight_charge.wav` (edited 12-02 22:43-45) committed at this close.
+Done this session (DecisionLog 12-02 night .. 12-03): map 6x area + cathedral walls / windows / portraits + 18
+pillars + NavMesh rebake; Archfiend model + heavy walk + stomp/lava + scream; boss scream (`Boss_death.wav`) + stomp
+(`Boss_stomp.wav`) sounds; 23 code-drawn pixel-art item icons, framed HUD slots, icons on level-up cards + relic
+chest; held relics = shadowed icon row at the bottom middle.
+Not hand-played (all MCP-checked only): wall fade radius, big-map runs, Archfiend shake / step feel / lava read,
+HUD icon readability, relic row shadows over the floor.
+Known gaps: no text for Grimoire bonus % or which weapon Multicast is on (relic row is icons only); no lava sound;
+HUD shows no weapon / artifact names (icons + badges only). Still [OPEN]: Hellknight red body glow, scythe 20 one-shots
+Imp, VersionControlSettings. Next on the roadmap: debug keys -> MVP done.
+MCP test tips: play-mode setup from an `EditorApplication.update` hook installed BEFORE entering play (the player can
+die while you wait otherwise); UI screenshots = switch the HUD canvas to Screen Space Camera, `Camera.Render` to an RT,
+switch back (and reset `worldCamera` / `planeDistance` 100 afterwards); log with a tag, wait with an until-grep on
+Editor.log (use `grep -a`, the log has binary bytes). Unity AI asset generation fails with `NoSubscription`.
+
 ## Update 2026-12-03: item icons + slot frames
 
 23 grim 128 px pixel-art icons (8 weapons, 7 relics, 8 artifacts) drawn in code (menu Tools/Survivors/Bake Item
@@ -16,7 +35,7 @@ Archfiend = red horned winged demon with chest hole, pulsing veins, eye fire (me
 DecisionLog "Archfiend model + boss animations"). Heavy lurching walk (dust + camera shake per step), Stomp clip +
 lava eruption for Ground Slam (stomp first, then circle, then lava), Scream clip for the Nova. MCP-checked in play
 mode (state order, timings, step speed swing, console clean). Not hand-played: shake strength, step feel, lava read.
-No sounds for stomp / scream / lava yet.
+Later: scream + stomp sounds added (user clips); still no lava sound.
 
 ## Update 2026-12-02 (night): bigger map + cathedral walls
 

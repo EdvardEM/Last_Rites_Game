@@ -2,6 +2,13 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-03 — Session close
+
+- User asked to save all uncommitted progress. Committed the user's re-exported `Boss_slain.wav` and
+  `Hellknight_charge.wav` (edited outside the session, 12-02 22:43-45) as-is, plus relic-row layout anchors written by
+  the HorizontalLayoutGroup. Left uncommitted: `ProjectSettings/VersionControlSettings.asset` ([OPEN]: flips to
+  "Unity Version Control", project is git only) and `.mcp.json` (local MCP config). Handoff in Roadmap.
+
 ## 2026-12-03 — Relics as icons at the bottom middle (from user)
 
 - [DECIDED] Held relics no longer listed as text under the slots. Instead: **icon art only, no text**, in a row at
