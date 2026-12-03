@@ -3,7 +3,41 @@
 Build order. Each milestone = playable. Deadline: [OPEN] — ask user.
 MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
-## Handoff — session close 2026-12-03 (START HERE)
+## Handoff — session close 2026-12-04 (START HERE)
+
+Everything committed except `ProjectSettings/VersionControlSettings.asset` (still [OPEN]: flips to "Unity Version
+Control", project is git only) and `.mcp.json` (user's local MCP config, never commit).
+Done this session (DecisionLog 2026-12-03 .. 12-04), each built by its own Tools/Survivors menu, generators rebuild in
+place, materials made once:
+- Weapon looks: Blood Chalice rolling blood ball + fading floor smear (Build Blood Orb), Reliquary Crossbow golden
+  blessed arrow + short trail (Build Holy Bolt; post grade got a gold hue-vs-sat band 0.085-0.15, user OK), Unholy
+  Pentagram purple fog sigil + fog burst per tick, no more tick flash (Build Pentagram Fog), Cursed Grimoire ruined
+  evil book with a darting eye + foggy black/purple trail (Build Grimoire), Candle Wisps ghost-face fire particles +
+  black aura (Build Candle Wisp; faces inspired by the soul sand block, own art).
+- Gold coins: drop per kill on top of XP (Imp 1, Bloater 2, Abbess 2, Hellknight 5, Archfiend 300), appear straight
+  on the floor (no fall, user), spin + bob, picked up like XP + by the magnet, counted per run in `PlayerWallet`, HUD
+  icon + count right of the HP bar (Build Coins, Set Enemy Coin Values). Coin colours lean lemon on purpose: the grade
+  turns true gold orange.
+- Builds for the user's friend: `Builds/Friend/` + `Builds/Cathedral.zip` (gitignored). Rebuild with
+  `BuildPipeline.BuildPlayer` to `Builds/Friend/Cathedral.exe`, zip without `*DontShip*` folders. Product name is
+  still "My project" (window title).
+- Report doc "How upgrade stat multipliers work" (claude.ai artifact) explains the stat math; a comment there asks
+  whether Fire rate cards should mean true +X% attacks/s (today they cut cooldown by X%).
+[OPEN] for the user: what coins buy (shop? carry over between runs? asked, not answered); Fire rate card meaning;
+plus the older Hellknight red glow, scythe 20 one-shots Imp, VersionControlSettings.
+Not hand-played (MCP / editor renders only): all five weapon looks, coin pickup feel, HUD counter at small screens.
+Known gaps: no coin pickup sound; wisp / bolt world particles vanish at once when the projectile hits; Pentagram fog
+burst may get cut short at very fast tick rates; Bloater / Abbess / Hellknight coin drops not seen in play (values
+set in the assets).
+Unused leftovers: `M_BloodOrb`, `M_CrossbowBolt`, `M_BookCover/Pages/Gem`.
+MCP test tips (new): edit-mode renders beat play-mode stills for moving VFX (move the prefab step by step,
+`TrailRenderer.AddPosition` + `ParticleSystem.Simulate(dt, false, false, false)`). In play mode a level-up, boss reward
+or game over freezes time (timeScale 0): pick a card with `Button.onClick.Invoke()`, keep the player alive with
+`SetMaxHealthMultiplier(1000)` + `Heal(1e7f)`. Never set `Time.timeScale` from a command that may run in edit mode
+(it writes ProjectSettings/TimeManager). Colour checks: render with and without post side by side, the grade shifts
+gold to orange and blue to violet. The MCP may leave play mode on its own between commands: check `isPlaying` first.
+
+## Handoff — session close 2026-12-03
 
 Everything committed except `ProjectSettings/VersionControlSettings.asset` (flips to "Unity Version Control";
 CLAUDE.md says git only: still [OPEN], ask user) and `.mcp.json` (user's local MCP config, never commit). User audio
