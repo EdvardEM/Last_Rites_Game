@@ -2,6 +2,14 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-03 — Relics as icons at the bottom middle (from user)
+
+- [DECIDED] Held relics no longer listed as text under the slots. Instead: **icon art only, no text**, in a row at
+  the **bottom middle of the screen**; each new relic joins the row (centred, pickup order).
+- Built: `RelicsHud` = centred HorizontalLayoutGroup on `HUD/RelicList` (anchored bottom centre, 22 px up), 8
+  pre-made 64 px icon images, enabled in `RelicInventory.Owned` order. Dropped with the text: Grimoire bonus "%" and
+  the per-weapon Multicast lines. MCP-checked: 5 relics granted -> 5 icons centred at the bottom.
+
 ## 2026-12-03 — Item icons + slot frames (from user)
 
 - [DECIDED] **128 x 128 pixel art for every weapon, relic and artifact**, shaded **grim and dark**.

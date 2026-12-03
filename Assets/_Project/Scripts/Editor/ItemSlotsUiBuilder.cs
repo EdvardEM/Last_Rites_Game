@@ -6,7 +6,8 @@ using UnityEngine.UI;
 /// <summary>
 /// Rebuilds the item UI in the open Cathedral scene (run after Tools/Survivors/Bake Item Icons):
 /// - HUD/WeaponSlots + HUD/ArtifactSlots: rows of 4 square 96 px slots under the health bar (frame sprite with the
-///   dark recess, rarity glow ring, 64 px icon, small badge text). RelicList moves down below them.
+///   dark recess, rarity glow ring, 64 px icon, small badge text).
+/// - HUD/RelicList: held relics as a centred row of bare 64 px icons at the bottom middle of the screen (no text).
 /// - Level-up cards: an "Icon" image (112 px) between the rarity line and the title; texts re-laid around it.
 /// - Relic chest: big "RelicIcon" next to the name, and an icon on every reel item (icon above a small name).
 /// Wires the new references into WeaponSlotsHud, ArtifactSlotsHud, LevelUpController and RelicChestScreen.
@@ -15,7 +16,9 @@ using UnityEngine.UI;
 public static class ItemSlotsUiBuilder
 {
     private const float SlotSize = 96f, SlotGap = 8f, IconSize = 64f;
-    private const float WeaponRowY = -128f, ArtifactRowY = WeaponRowY - SlotSize - 10f, RelicListY = ArtifactRowY - SlotSize - 14f;
+    private const float WeaponRowY = -128f, ArtifactRowY = WeaponRowY - SlotSize - 10f;
+    private const int RelicIcons = 8;               // >= relics in the pool (7)
+    private const float RelicIconSize = 64f, RelicGap = 10f, RelicRowBottom = 22f;
 
     [MenuItem("Tools/Survivors/Build Item Slot UI")]
     public static void Build()
@@ -38,9 +41,7 @@ public static class ItemSlotsUiBuilder
         Font font = FindFont(hud);
         Row(hud.transform.Find("WeaponSlots"), WeaponRowY, weaponFrame, glow, font, hud.GetComponentInChildren<WeaponSlotsHud>(true));
         Row(hud.transform.Find("ArtifactSlots"), ArtifactRowY, artifactFrame, glow, font, hud.GetComponentInChildren<ArtifactSlotsHud>(true));
-        var relicList = hud.transform.Find("RelicList") as RectTransform;
-        if (relicList != null)
-            relicList.anchoredPosition = new Vector2(relicList.anchoredPosition.x, RelicListY);
+        RelicRow(hud.GetComponentInChildren<RelicsHud>(true));
 
         Cards(hud.GetComponentInChildren<LevelUpController>(true));
         RelicScreen(hud.GetComponentInChildren<RelicChestScreen>(true));
@@ -162,6 +163,51 @@ public static class ItemSlotsUiBuilder
         }
         // Old colour defaults were for tinted text slots.
         so.FindProperty("emptyColor").colorValue = new Color(0.55f, 0.55f, 0.55f, 0.85f);
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // ---------- Relic row ----------
+
+    /// <summary>Turns the old text list into a bottom-centre icon row (centred layout, pre-made icons).</summary>
+    private static void RelicRow(RelicsHud hud)
+    {
+        if (hud == null)
+            return;
+        var go = hud.gameObject;
+        var oldOutline = go.GetComponent<Outline>();
+        if (oldOutline != null)
+            Object.DestroyImmediate(oldOutline);
+        var oldText = go.GetComponent<Text>();
+        if (oldText != null)
+            Object.DestroyImmediate(oldText);
+
+        var rt = (RectTransform)go.transform;
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
+        rt.pivot = new Vector2(0.5f, 0f);
+        rt.anchoredPosition = new Vector2(0f, RelicRowBottom);
+        rt.sizeDelta = new Vector2(RelicIcons * (RelicIconSize + RelicGap), RelicIconSize);
+
+        var layout = go.GetComponent<HorizontalLayoutGroup>();
+        if (layout == null)
+            layout = go.AddComponent<HorizontalLayoutGroup>();
+        layout.childAlignment = TextAnchor.LowerCenter;
+        layout.spacing = RelicGap;
+        layout.childControlWidth = layout.childControlHeight = false;
+        layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+
+        var so = new SerializedObject(hud);
+        SerializedProperty icons = so.FindProperty("icons");
+        icons.arraySize = RelicIcons;
+        for (int i = 0; i < RelicIcons; i++)
+        {
+            var img = Child<Image>(go.transform, "Relic" + i);
+            img.rectTransform.sizeDelta = new Vector2(RelicIconSize, RelicIconSize);
+            img.rectTransform.localScale = Vector3.one;
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            img.gameObject.SetActive(false);
+            icons.GetArrayElementAtIndex(i).objectReferenceValue = img;
+        }
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 
