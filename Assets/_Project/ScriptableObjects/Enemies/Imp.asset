@@ -18,6 +18,7 @@ MonoBehaviour:
   moveSpeed: 4
   contactDamage: 15
   xpValue: 2
+  coinValue: 1
   knockbackResist: 0
   firstAppearMinute: 0
   spawnWeight:

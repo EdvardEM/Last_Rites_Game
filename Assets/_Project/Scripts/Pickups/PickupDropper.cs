@@ -3,7 +3,7 @@ using UnityEngine.Pool;
 
 /// <summary>
 /// Rolls the rare drops on every enemy death (PickupSettings) and applies them on pickup:
-/// magnet = every XP gem and every heart on the map flies to the player, heart = heal.
+/// magnet = every XP gem, gold coin and heart on the map flies to the player, heart = heal.
 /// Hearts cannot be picked up at full health (they stay on the floor).
 /// Relic chests are not rolled here: EliteDirector calls DropChest when an elite dies.
 /// One pool per kind, prewarmed at load; drops past the pool size are skipped.
@@ -20,6 +20,8 @@ public class PickupDropper : MonoBehaviour
     [Tooltip("Opens the relic reel when a chest is picked up.")]
     [SerializeField] private LevelUpController rewards;
     [SerializeField] private XpGemDropper gems;
+    [SerializeField] private CoinDropper coins;
+    [SerializeField] private PlayerWallet playerWallet;
     [SerializeField] private PlayerHealth playerHealth;
     [SerializeField] private PlayerExperience playerExperience;
     [SerializeField] private PlayerData playerData;
@@ -137,6 +139,8 @@ public class PickupDropper : MonoBehaviour
             case PickupKind.Magnet:
                 if (gems != null && playerExperience != null)
                     gems.AttractAll(playerExperience);
+                if (coins != null && playerWallet != null)
+                    coins.AttractAll(playerWallet);
                 AttractAllHearts();
                 break;
             case PickupKind.Heart:

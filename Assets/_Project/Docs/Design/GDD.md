@@ -100,6 +100,13 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
   Relic list sits below both rows.
 - Data: `ArtifactData` assets + `ArtifactSettings` (pool, max held, colour) in `ScriptableObjects/Artifacts`.
 
+## 7d. Gold coins  [DECIDED 2026-12-04]
+
+- Every kill drops coins on top of its XP: Imp 1, Bloater 2, Wax Abbess 2, Hellknight 5, Archfiend 300
+  (`EnemyData.coinValue`).
+- Coins: gold, shiny, dark shading, spin around themselves, XP-soul sized. Picked up like XP; magnet pulls them.
+- HUD: pixel-art coin icon + count, right of the HP bar. Per run. [OPEN] what coins buy (shop, unlocks).
+
 ## 8. Game over + restart
 
 - [DECIDED] Game runs until player dies. No win condition. No time limit.
@@ -135,6 +142,7 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
 - [DECIDED 2026-12-03] Under the HP bar: 4 weapon slots + 4 artifact slots as framed 128 px grim pixel-art icons
   (rarity glow, "+2" / "Lv 3" badge). Level-up cards + relic chest show the item icon. Held relics = icon row
   (no text) at the bottom middle of the screen.
+- [DECIDED 2026-12-04] Right of the HP bar: pixel-art coin icon + coins held.
 - Level-up panel: 3 cards (name, icon, rarity colour, stats).
 - Pause menu, Game Over panel.
 

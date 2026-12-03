@@ -133,6 +133,7 @@ GameObject:
   - component: {fileID: 2437442480097531359}
   - component: {fileID: 3659453273885010007}
   - component: {fileID: 6319640169222678278}
+  - component: {fileID: 5641309253246508765}
   m_Layer: 8
   m_Name: Player
   m_TagString: Untagged
@@ -354,6 +355,18 @@ MonoBehaviour:
   bossDirector: {fileID: 0}
   levelUp: {fileID: 0}
   relicScreen: {fileID: 0}
+--- !u!114 &5641309253246508765
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7411210007468165367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6467e30a4a94bb4db7b6a9abbef98c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerWallet
 --- !u!1001 &3626914945213052721
 PrefabInstance:
   m_ObjectHideFlags: 0

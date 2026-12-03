@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Pulls XP gems inside PlayerData.pickupRadius toward the player.
+/// Pulls XP gems and gold coins inside PlayerData.pickupRadius toward the player.
 /// </summary>
 [RequireComponent(typeof(PlayerExperience))]
 public class PlayerPickupMagnet : MonoBehaviour
@@ -11,10 +11,12 @@ public class PlayerPickupMagnet : MonoBehaviour
 
     private readonly Collider[] hits = new Collider[64];
     private PlayerExperience experience;
+    private PlayerWallet wallet;
 
     private void Awake()
     {
         experience = GetComponent<PlayerExperience>();
+        wallet = GetComponent<PlayerWallet>();
     }
 
     private void FixedUpdate()
@@ -23,8 +25,13 @@ public class PlayerPickupMagnet : MonoBehaviour
                                                   QueryTriggerInteraction.Collide);
         for (int i = 0; i < count; i++)
         {
-            if (hits[i].TryGetComponent(out XpGem gem) && !gem.IsAttracted)
-                gem.Attract(experience);
+            if (hits[i].TryGetComponent(out XpGem gem))
+            {
+                if (!gem.IsAttracted)
+                    gem.Attract(experience);
+            }
+            else if (wallet != null && hits[i].TryGetComponent(out Coin coin) && !coin.IsAttracted)
+                coin.Attract(wallet);
         }
     }
 

@@ -2,6 +2,17 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-04 — Gold coins (from user)
+
+- [DECIDED] Every kill drops gold coins on top of the XP: Imp 1, Bloater 2, Wax Abbess (Caster) 2, Hellknight 5,
+  Archfiend 300. Coins are gold, shiny with dark shading, spin around themselves, about the size of an XP soul.
+- [DECIDED] HUD element right of the HP bar: pixel-art coin icon + the number of coins held.
+- [PROPOSAL] Coins are picked up like XP (pickup radius, fly to the player) and the magnet pickup pulls them too.
+  Count is per run (resets on restart; nothing spends coins yet). Big drops are split over at most 30 coin objects
+  (boss 300 = 30 coins worth 10); past 150 coins on the floor new coins merge into one big coin. No pickup sound yet.
+- Gold under the post grade: a true gold source colour renders orange-copper (hue shift + red split toning), so the
+  coin's source colours lean lemon and land as gold on screen (side-by-side test of three palettes).
+
 ## 2026-12-03 — Candle Wisps look: ghost-face fire (from user)
 
 - [DECIDED] Wisps look like fire shaped like ghost faces, made as particles, inspired by the soul sand block

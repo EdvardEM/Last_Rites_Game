@@ -21,6 +21,9 @@ public class EnemyData : ScriptableObject
 
     [Min(0)] public int xpValue = 1;
 
+    [Tooltip("Gold coins dropped on kill (CoinDropper), on top of the XP.")]
+    [Min(0)] public int coinValue = 0;
+
     [Tooltip("0 = full knockback, 1 = immovable (boss, Hellknight).")]
     [Range(0f, 1f)] public float knockbackResist = 0f;
 
