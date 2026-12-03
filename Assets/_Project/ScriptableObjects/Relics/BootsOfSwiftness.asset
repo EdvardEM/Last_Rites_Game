@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: BootsOfSwiftness
   m_EditorClassIdentifier: Assembly-CSharp::RelicData
   displayName: Boots of Swiftness
+  icon: {fileID: 21300000, guid: 6e7344f024f3cda48889f5790ff45ee6, type: 3}
   description: +10% move speed.
   kind: 4
   rarity: 1

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ArtifactOfCreation
   m_EditorClassIdentifier: Assembly-CSharp::ArtifactData
   displayName: Artifact of Creation
+  icon: {fileID: 21300000, guid: 051fc014cf9e8164ab7794386004353c, type: 3}
   kind: 5
   statLabel: Projectiles
   amountPerLevel: 1

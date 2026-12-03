@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ArtifactOfVitality
   m_EditorClassIdentifier: Assembly-CSharp::ArtifactData
   displayName: Artifact of Vitality
+  icon: {fileID: 21300000, guid: c8d2c247b35cb70429b952703bb09974, type: 3}
   kind: 4
   statLabel: Max HP
   amountPerLevel: 0.03

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ArtifactOfRuin
   m_EditorClassIdentifier: Assembly-CSharp::ArtifactData
   displayName: Artifact of Ruin
+  icon: {fileID: 21300000, guid: 538d84c8bf963814685249a63a634d22, type: 3}
   kind: 0
   statLabel: Damage
   amountPerLevel: 0.03

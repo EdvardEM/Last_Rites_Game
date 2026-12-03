@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ArtifactOfKnowledge
   m_EditorClassIdentifier: Assembly-CSharp::ArtifactData
   displayName: Artifact of Knowledge
+  icon: {fileID: 21300000, guid: b7df6f2d2f21ea94984405875bd5932c, type: 3}
   kind: 1
   statLabel: EXP
   amountPerLevel: 0.03

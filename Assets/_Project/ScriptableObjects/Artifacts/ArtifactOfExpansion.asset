@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ArtifactOfExpansion
   m_EditorClassIdentifier: Assembly-CSharp::ArtifactData
   displayName: Artifact of Expansion
+  icon: {fileID: 21300000, guid: 3f24855b2222f3645a7bd01d752de89d, type: 3}
   kind: 2
   statLabel: Size
   amountPerLevel: 0.03

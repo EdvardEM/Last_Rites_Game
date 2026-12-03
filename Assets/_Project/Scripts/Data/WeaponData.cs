@@ -54,6 +54,8 @@ public struct WeaponStats
 public class WeaponData : ScriptableObject
 {
     public string displayName = "Weapon";
+    [Tooltip("128 x 128 pixel-art icon (HUD slot, level-up card, relic reel). Baked by Tools/Survivors/Bake Item Icons.")]
+    public Sprite icon;
     [TextArea] public string description;
     [Tooltip("Flight behaviour lives on the prefab: Projectile (straight), HomingProjectile, LobProjectile.")]
     public Projectile projectilePrefab;

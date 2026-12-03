@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ArtifactOfHaste
   m_EditorClassIdentifier: Assembly-CSharp::ArtifactData
   displayName: Artifact of Haste
+  icon: {fileID: 21300000, guid: eaec25d93d75d90438256555ca8ec6b9, type: 3}
   kind: 7
   statLabel: Projectile speed
   amountPerLevel: 0.03

@@ -2,6 +2,31 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-03 — Item icons + slot frames (from user)
+
+- [DECIDED] **128 x 128 pixel art for every weapon, relic and artifact**, shaded **grim and dark**.
+- [DECIDED] Made **in code** (user picked Unity AI first; it fails with `NoSubscription` on this account, so user
+  chose code-drawn). `ItemIconGenerator` + `PixelIconCanvas` (lit shapes, dark palette ramps, 4x4 dither, drop
+  shadows, 1 px outline). Menu Tools/Survivors/Bake Item Icons. `icon` sprite field on WeaponData / RelicData /
+  ArtifactData.
+- [DECIDED] Weapons + artifacts sit in **frames in the HUD under the health bar**: two rows of 4 square 96 px slots
+  (weapons: blackened iron, crimson gem; artifacts: carved bone-stone, violet gem), icon 64 px, inner glow in the
+  rarity colour (artifacts: artifact colour, gold when maxed), badge "+2" / "Lv 3" / "MAX". Names no longer on the
+  HUD (icons only); the relic text list moved under the rows.
+- [DECIDED] **Icon shown in the pick menus**: every level-up card (new weapon, upgrade, rarity-up, multicast,
+  artifact) shows the item icon (128 px on a dark disc); the relic chest shows a big icon (dim while spinning,
+  full on landing) and a small icon on every reel row.
+- [PROPOSAL] Icon designs: Scythe (bloody hooked blade), Crossbow, Stained-Glass Shards (red/azure/violet),
+  Censer Bomb (glowing pierced thurible), Candle Wisps (3 candles, soul flames), Blood Chalice (overflowing),
+  Unholy Pentagram (glowing star on stone, black candles), Cursed Grimoire (chained book, eye). Relics: Multicast
+  (violet orb + echo), Forbidden Grimoire (open book, rising eye sigil), Unlimited Potential (soul flask), Enhanced
+  Weaponry (3 fanned blades), Boots (winged boot), Mark of the Abyss (eye in a void vortex), Lucky Devil (horned
+  dice). Artifacts: Ruin (snapped sword), Knowledge (skull + soul flame), Expansion (core + rings), Agility
+  (hourglass), Vitality (heart in thorns), Creation (cracking demon egg), Slaying (horned skull + dagger), Haste
+  (winged arrow). Menu Tools/Survivors/Build Item Slot UI rebuilds the scene UI.
+- MCP-checked in play mode: HUD rows with 4 weapons + 3 artifacts, level-up cards with icons, relic reel spin +
+  landing. Not hand-played.
+
 ## 2026-12-03 — Archfiend stomp sound (from user)
 
 - [DECIDED] User-made `Audio/Boss_stomp.wav` plays **the moment the boss's foot hits the floor** in the Ground Slam

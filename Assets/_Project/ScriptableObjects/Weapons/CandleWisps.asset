@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: CandleWisps
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Candle Wisps
+  icon: {fileID: 21300000, guid: 5cdbf76a9093c4e44ae664b5fe709aeb, type: 3}
   description: Wisps seek nearest foe.
   projectilePrefab: {fileID: 5641556464784940170, guid: a4de08c8aa8643448aeaccabbbdb77f7, type: 3}
   firePattern: 0

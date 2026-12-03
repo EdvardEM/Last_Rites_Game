@@ -2,18 +2,19 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// HUD row of the 4 artifact slots, right under the weapon slots (Megabonk-style grid). Same look as
-/// WeaponSlotsHud: frame tinted in the artifact colour, label "Ruin  Lv 3" ("Ruin  MAX" at max level).
+/// HUD row of the 4 artifact slots, right under the weapon slots (Megabonk-style grid). Bone-stone frame, the
+/// artifact's pixel-art icon, inner glow in the artifact colour (gold once maxed), badge "Lv 3" / "MAX".
 /// Refreshes only when ArtifactInventory raises Changed (no per-frame strings).
 /// </summary>
 public class ArtifactSlotsHud : MonoBehaviour
 {
     [SerializeField] private ArtifactInventory artifacts;
     [SerializeField] private WeaponSlotsHud.Slot[] slots = new WeaponSlotsHud.Slot[4];
-    [SerializeField] private Color emptyColor = new(0.25f, 0.25f, 0.25f, 0.6f);
-    [SerializeField] private string emptyText = "Empty";
-    [Tooltip("Frame colour once an artifact reaches its max level.")]
+    [Tooltip("Frame tint of an empty slot.")]
+    [SerializeField] private Color emptyColor = new(0.55f, 0.55f, 0.55f, 0.85f);
+    [Tooltip("Glow colour once an artifact reaches its max level.")]
     [SerializeField] private Color maxedColor = new(1f, 0.82f, 0.35f);
+    [Range(0f, 1f)] [SerializeField] private float glowAlpha = 0.85f;
 
     private void OnEnable()
     {
@@ -38,10 +39,9 @@ public class ArtifactSlotsHud : MonoBehaviour
         {
             bool filled = i < held.Count;
             bool maxed = filled && held[i].level >= held[i].data.MaxLevel;
-            if (slots[i].frame != null)
-                slots[i].frame.color = !filled ? emptyColor : maxed ? maxedColor : artifacts.CardColor;
-            if (slots[i].label != null)
-                slots[i].label.text = filled ? Describe(held[i]) : emptyText;
+            Color glow = !filled ? Color.clear : maxed ? maxedColor : artifacts.CardColor;
+            string badge = !filled ? "" : maxed ? "MAX" : $"Lv {held[i].level}";
+            WeaponSlotsHud.SetSlot(slots[i], filled ? held[i].data.icon : null, glow, glowAlpha, emptyColor, badge);
         }
     }
 

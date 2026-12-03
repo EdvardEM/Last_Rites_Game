@@ -3,6 +3,13 @@
 Build order. Each milestone = playable. Deadline: [OPEN] — ask user.
 MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
+## Update 2026-12-03: item icons + slot frames
+
+23 grim 128 px pixel-art icons (8 weapons, 7 relics, 8 artifacts) drawn in code (menu Tools/Survivors/Bake Item
+Icons), HUD weapon + artifact rows as framed icon slots under the HP bar, icons on level-up cards and in the relic
+chest (menu Tools/Survivors/Build Item Slot UI). MCP-checked in play mode. Not hand-played: readability at small
+screen sizes, whether names are missed on the HUD.
+
 ## Update 2026-12-03: Archfiend model + boss animations
 
 Archfiend = red horned winged demon with chest hole, pulsing veins, eye fire (menu Tools/Survivors/Build Archfiend,

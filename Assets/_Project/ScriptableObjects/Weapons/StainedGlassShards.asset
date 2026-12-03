@@ -13,8 +13,10 @@ MonoBehaviour:
   m_Name: StainedGlassShards
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Stained-Glass Shards
+  icon: {fileID: 21300000, guid: 0bdeb05e447c0054cad9cc7755e48740, type: 3}
   description: Spray of 5 shards. Short reach.
   projectilePrefab: {fileID: 7830208695395445000, guid: 97334d00ab2ac0640bfe124b1687eb97, type: 3}
+  firePattern: 0
   baseStats:
     damage: 8
     projectileSpeed: 18
@@ -25,4 +27,5 @@ MonoBehaviour:
     range: 9
     size: 1
     knockback: 1
+    duration: 0
   upgradableStats: 000000000100000002000000030000000400000005000000i

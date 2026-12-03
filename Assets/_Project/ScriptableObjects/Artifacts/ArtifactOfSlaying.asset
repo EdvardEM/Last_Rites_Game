@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ArtifactOfSlaying
   m_EditorClassIdentifier: Assembly-CSharp::ArtifactData
   displayName: Artifact of Slaying
+  icon: {fileID: 21300000, guid: 5c85883f6a3e29648a3cffc30369bfe7, type: 3}
   kind: 6
   statLabel: Boss + elite damage
   amountPerLevel: 0.03

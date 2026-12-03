@@ -27,6 +27,8 @@ public enum RelicKind
 public class RelicData : ScriptableObject
 {
     public string displayName = "Relic";
+    [Tooltip("128 x 128 pixel-art icon (HUD slot, level-up card, relic reel). Baked by Tools/Survivors/Bake Item Icons.")]
+    public Sprite icon;
     [TextArea] public string description;
     public RelicKind kind;
     [Tooltip("Colour of the reel fluid + text (UpgradeSettings rarity colours).")]

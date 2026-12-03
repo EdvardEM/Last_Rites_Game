@@ -27,6 +27,8 @@ public class LevelUpController : MonoBehaviour
         public Text rarity;
         [Tooltip("Fluid column visuals (optional: else the button image is tinted).")]
         public UpgradeColumn column;
+        [Tooltip("Item pixel-art icon (weapon / artifact on the card). Optional.")]
+        public Image icon;
     }
 
     /// <summary>RarityUp = boss pick (slot + next rarity). BossUpgrade = one of the "all weapons" boss upgrades.</summary>
@@ -274,6 +276,23 @@ public class LevelUpController : MonoBehaviour
             EventSystem.current.SetSelectedGameObject(cards[0].button.gameObject);
     }
 
+    /// <summary>The item the card is about: new weapon, upgraded / multicast / rarity-up weapon, or artifact.</summary>
+    private Sprite OfferIcon(in Offer offer)
+    {
+        switch (offer.kind)
+        {
+            case OfferKind.Artifact:
+                return offer.artifact != null ? offer.artifact.icon : null;
+            case OfferKind.NewWeapon:
+                return offer.newWeapon != null ? offer.newWeapon.icon : null;
+            case OfferKind.RarityUp:
+            case OfferKind.Multicast:
+                return offer.slot >= 0 && offer.slot < weapons.Weapons.Count ? weapons.Weapons[offer.slot].Data.icon : null;
+            default:
+                return offer.weapon != null ? offer.weapon.Data.icon : null;
+        }
+    }
+
     private void FillCard(int index, in Offer offer)
     {
         Card card = cards[index];
@@ -335,6 +354,13 @@ public class LevelUpController : MonoBehaviour
             label = rarityName;
             card.title.text = offer.weapon.Data.displayName;
             card.description.text = $"{tag}{WeaponInstance.Describe(offer.stat, offer.amount)}";
+        }
+
+        if (card.icon != null)
+        {
+            Sprite icon = OfferIcon(offer);
+            card.icon.sprite = icon;
+            card.icon.enabled = icon != null;
         }
 
         if (card.rarity != null)

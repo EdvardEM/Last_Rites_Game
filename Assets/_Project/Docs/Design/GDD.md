@@ -132,7 +132,8 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
 ## 11. UI (HUD)
 
 - HP bar (near player or top-left), XP bar (top), timer (top center), kill count, level.
-- Weapon slots x3 with icons + rarity colour.
+- [DECIDED 2026-12-03] Under the HP bar: 4 weapon slots + 4 artifact slots as framed 128 px grim pixel-art icons
+  (rarity glow, "+2" / "Lv 3" badge). Level-up cards + relic chest show the item icon.
 - Level-up panel: 3 cards (name, icon, rarity colour, stats).
 - Pause menu, Game Over panel.
 

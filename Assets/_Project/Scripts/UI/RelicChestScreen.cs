@@ -17,6 +17,9 @@ public class RelicChestScreen : MonoBehaviour
     [SerializeField] private Text relicName;
     [SerializeField] private Text description;
     [SerializeField] private Text prompt;
+    [Tooltip("Big icon next to the name: dim while the reel spins (shows the relic in the centre), full on landing.")]
+    [SerializeField] private Image relicIcon;
+    [SerializeField] private Color spinningIconColor = new(0.45f, 0.42f, 0.45f, 1f);
     [Tooltip("Column button: skip the spin, then claim.")]
     [SerializeField] private Button columnButton;
     [SerializeField] private UpgradeColumn column;
@@ -32,6 +35,7 @@ public class RelicChestScreen : MonoBehaviour
     [SerializeField] private string unknownName = "? ? ?";
 
     private Text[] items;
+    private Image[] itemIcons;     // child "Icon" of each reel item (optional)
     private RelicData[] itemRelics;
     private RelicData target;
     private Action<RelicData> onClaim;
@@ -58,6 +62,12 @@ public class RelicChestScreen : MonoBehaviour
         items[0] = reelItemTemplate;
         for (int i = 1; i < n; i++)
             items[i] = Instantiate(reelItemTemplate, reelContent);
+        itemIcons = new Image[n];
+        for (int i = 0; i < n; i++)
+        {
+            Transform icon = items[i].transform.Find("Icon");
+            itemIcons[i] = icon != null ? icon.GetComponent<Image>() : null;
+        }
         if (columnButton != null)
             columnButton.onClick.AddListener(OnColumnClicked);
         if (panel != null)
@@ -83,6 +93,11 @@ public class RelicChestScreen : MonoBehaviour
             itemRelics[i] = r;
             items[i].text = r.displayName;
             items[i].color = reelTextColor; // rarity shows in the fluid; coloured text vanished on it
+            if (itemIcons[i] != null)
+            {
+                itemIcons[i].sprite = r.icon;
+                itemIcons[i].enabled = r.icon != null;
+            }
         }
 
         endOffset = (itemCount - 2) * itemHeight;
@@ -134,6 +149,7 @@ public class RelicChestScreen : MonoBehaviour
         centerIndex = center;
         if (column != null)
             column.SetRarityColor(RarityColor(itemRelics[center]));
+        ShowIcon(itemRelics[center], spinningIconColor);
         if (spinning && elapsed > 0f)
             Ticked?.Invoke();
     }
@@ -148,6 +164,7 @@ public class RelicChestScreen : MonoBehaviour
             column.SetRarityColor(c);
         relicName.text = target.displayName;
         relicName.color = Color.Lerp(c, Color.white, 0.3f);
+        ShowIcon(target, Color.white);
         description.text = target.description;
         prompt.text = claimPrompt;
         Landed?.Invoke(target);
@@ -167,6 +184,16 @@ public class RelicChestScreen : MonoBehaviour
         Action<RelicData> callback = onClaim;
         onClaim = null;
         callback?.Invoke(target);
+    }
+
+    private void ShowIcon(RelicData relic, Color tint)
+    {
+        if (relicIcon == null)
+            return;
+        Sprite s = relic != null ? relic.icon : null;
+        relicIcon.sprite = s;
+        relicIcon.enabled = s != null;
+        relicIcon.color = tint;
     }
 
     private Color RarityColor(RelicData relic) =>

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: GrimoireOfForbiddenKnowledge
   m_EditorClassIdentifier: Assembly-CSharp::RelicData
   displayName: Grimoire of Forbidden Knowledge
+  icon: {fileID: 21300000, guid: 4baca120a7e55284780089618cb1ef67, type: 3}
   description: '+5% damage per 100 kills.
 
     Max +25%.'
@@ -20,6 +21,16 @@ MonoBehaviour:
   rarity: 2
   extraCasts: 1
   recastDelay: 0.15
+  recastDamage: 0.5
   killsPerStep: 100
   damagePerStep: 0.05
   maxDamageBonus: 0.25
+  xpBonus: 0.1
+  extraProjectiles: 1
+  moveSpeedBonus: 0.25
+  markInterval: 10
+  markExplosionRadius: 4
+  markExplosionHealthFraction: 0.6
+  markExplosionMinDamage: 40
+  markExplosionKnockback: 6
+  rarityLuck: 0.35

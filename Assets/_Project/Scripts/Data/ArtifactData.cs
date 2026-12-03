@@ -29,6 +29,8 @@ public enum ArtifactKind
 public class ArtifactData : ScriptableObject
 {
     public string displayName = "Artifact";
+    [Tooltip("128 x 128 pixel-art icon (HUD slot, level-up card, relic reel). Baked by Tools/Survivors/Bake Item Icons.")]
+    public Sprite icon;
     public ArtifactKind kind;
     [Tooltip("Stat name on the card + HUD, e.g. \"Damage\".")]
     public string statLabel = "Damage";

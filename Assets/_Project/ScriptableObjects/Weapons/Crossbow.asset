@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Crossbow
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Reliquary Crossbow
+  icon: {fileID: 21300000, guid: 994286690c4bbba4db7c70e0d6fdc3db, type: 3}
   description: Fast bolt. Far reach.
   projectilePrefab: {fileID: 2857017487845880441, guid: aafeb75ba4448fc42915ceaf313508c4, type: 3}
   firePattern: 0

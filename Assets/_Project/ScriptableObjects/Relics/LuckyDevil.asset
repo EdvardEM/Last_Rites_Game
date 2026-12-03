@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: LuckyDevil
   m_EditorClassIdentifier: Assembly-CSharp::RelicData
   displayName: Lucky Devil
+  icon: {fileID: 21300000, guid: b8e4a693c72919546bc4632b1db594f0, type: 3}
   description: 'Higher rarity upgrades
 
     show up more often.'

@@ -13,11 +13,13 @@ MonoBehaviour:
   m_Name: UnlimitedPotential
   m_EditorClassIdentifier: Assembly-CSharp::RelicData
   displayName: Unlimited Potential
+  icon: {fileID: 21300000, guid: bd741c2bc88327a48b6f44d0e57819e9, type: 3}
   description: +10% EXP.
   kind: 2
   rarity: 1
   extraCasts: 1
   recastDelay: 0.15
+  recastDamage: 0.5
   killsPerStep: 100
   damagePerStep: 0.05
   maxDamageBonus: 0.25
@@ -25,7 +27,6 @@ MonoBehaviour:
   extraProjectiles: 2
   moveSpeedBonus: 0.25
   markInterval: 10
-  markRange: 18
   markExplosionRadius: 4
   markExplosionHealthFraction: 0.6
   markExplosionMinDamage: 40
