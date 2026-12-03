@@ -112,6 +112,9 @@ Built base stats (`ScriptableObjects/Weapons/*.asset`), **user-tuned 2026-12-01*
 
 Spread of speed/damage = clear trade-offs (fast + weak vs slow + strong).
 
+Candle Wisps look (user 2026-12-03): fire shaped like ghost faces (particles, soul-sand inspired, own art), small
+face flames shed behind, black aura trail. Tech: `CandleWispGenerator` (see CLAUDE.md Tech).
+
 Cursed Grimoire look (user 2026-12-03): detailed old, ruined, cracked evil book with an eye in the middle of the
 cover; foggy black + purple orbit trail. Tech: `GrimoireModelGenerator` (see CLAUDE.md Tech).
 

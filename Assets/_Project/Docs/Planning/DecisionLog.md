@@ -2,6 +2,15 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-03 — Candle Wisps look: ghost-face fire (from user)
+
+- [DECIDED] Wisps look like fire shaped like ghost faces, made as particles, inspired by the soul sand block
+  (Minecraft) — inspiration only, own pixel art. Black aura trail left behind.
+- [PROPOSAL] Built as: 2x2 flipbook of 32 px ghost faces made of flame (scream, wail, angry grin, hollow stare;
+  flame tongues on top, wavy ghost tail, dark soul-brown hollows + outline, banded amber core). One big face rides the
+  wisp (local particles, faces cross-fade), small face flames shed behind and rise (world particles), black fog trail
+  (FogTrail shader tuned dark brown -> black). The post grade pushes the orange toward red. Stats unchanged.
+
 ## 2026-12-03 — Cursed Grimoire look: ruined evil book with an eye (from user)
 
 - [DECIDED] Books get a proper model: way more detailed + shaded, old, ruined, cracked, evil + menacing, an **eye in
