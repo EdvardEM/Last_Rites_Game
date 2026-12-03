@@ -2,8 +2,8 @@ using UnityEngine;
 using UnityEngine.Pool;
 
 /// <summary>
-/// Pooled gold coin. Pops out of a dead enemy in a small hop, then spins upright around itself and
-/// bobs. Once the player's magnet touches it, it accelerates toward the player and is banked in the
+/// Pooled gold coin. Appears on the floor where the enemy died (no fall), spins upright around itself
+/// and bobs. Once the player's magnet touches it, it accelerates toward the player and is banked in the
 /// PlayerWallet on arrival. One coin object can carry several coins (Value): big drops are split
 /// over a capped number of objects (CoinDropper).
 /// </summary>
@@ -14,8 +14,6 @@ public class Coin : MonoBehaviour
     [SerializeField] private float spinSpeed = 220f;
     [SerializeField] private float bobHeight = 0.08f;
     [SerializeField] private float bobSpeed = 3.5f;
-    [SerializeField] private float hopTime = 0.4f;
-    [SerializeField] private float hopHeight = 0.6f;
     [SerializeField] private float startFlySpeed = 4f;
     [SerializeField] private float flyAcceleration = 40f;
     [SerializeField] private float collectDistance = 0.6f;
@@ -24,9 +22,6 @@ public class Coin : MonoBehaviour
 
     private IObjectPool<Coin> pool;
     private PlayerWallet collector;
-    private Vector3 hopFrom;
-    private Vector3 hopTo;
-    private float hopAge;
     private float flySpeed;
     private float bobOffset;
     private float spin;
@@ -42,21 +37,18 @@ public class Coin : MonoBehaviour
             baseVisualScale = visual.localScale;
     }
 
-    /// <summary>Activate at <paramref name="from"/> (the enemy) and hop to <paramref name="to"/> on the floor.</summary>
-    public void Drop(Vector3 from, Vector3 to, int value, IObjectPool<Coin> ownerPool)
+    /// <summary>Activate on the floor at <paramref name="position"/>.</summary>
+    public void Drop(Vector3 position, int value, IObjectPool<Coin> ownerPool)
     {
         pool = ownerPool;
         Value = value;
         collector = null;
         IsMerged = false;
-        hopFrom = from;
-        hopTo = to;
-        hopAge = 0f;
         bobOffset = Random.value * Mathf.PI * 2f;
         spin = Random.Range(0f, 360f);
         if (visual != null)
             visual.localScale = baseVisualScale;
-        transform.SetPositionAndRotation(from, Quaternion.identity);
+        transform.SetPositionAndRotation(position, Quaternion.identity);
         gameObject.SetActive(true);
     }
 
@@ -91,17 +83,7 @@ public class Coin : MonoBehaviour
         }
 
         if (collector == null)
-        {
-            if (hopAge < hopTime)
-            {
-                hopAge += dt;
-                float t = Mathf.Clamp01(hopAge / hopTime);
-                Vector3 p = Vector3.Lerp(hopFrom, hopTo, t);
-                p.y += 4f * hopHeight * t * (1f - t); // parabola, lands on hopTo
-                transform.position = p;
-            }
             return;
-        }
 
         Vector3 targetPos = collector.transform.position + Vector3.up * 0.8f;
         Vector3 toTarget = targetPos - transform.position;

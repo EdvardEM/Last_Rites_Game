@@ -12,10 +12,8 @@ public class CoinDropper : MonoBehaviour
 {
     [SerializeField] private EnemySpawner spawner;
     [SerializeField] private Coin coinPrefab;
-    [Tooltip("Height of the coin above the floor once it lands.")]
+    [Tooltip("Height of the coin above the floor (it appears there directly, no fall).")]
     [SerializeField] private float floorHeight = 0.4f;
-    [Tooltip("Height the hop starts from (the enemy's body).")]
-    [SerializeField] private float startHeight = 0.9f;
     [Tooltip("Scatter radius for one coin; grows with the number of coins in the drop.")]
     [SerializeField] private float baseScatter = 0.45f;
     [SerializeField] private float scatterPerCoin = 0.12f;
@@ -76,12 +74,11 @@ public class CoinDropper : MonoBehaviour
         {
             int value = each + (i < extra ? 1 : 0);
             Vector2 offset = objects == 1 ? Random.insideUnitCircle * 0.3f : Random.insideUnitCircle * scatter;
-            Vector3 from = new(center.x, center.y + startHeight, center.z);
-            Vector3 to = new(center.x + offset.x, center.y + floorHeight, center.z + offset.y);
+            Vector3 pos = new(center.x + offset.x, center.y + floorHeight, center.z + offset.y);
 
             if (pool.CountActive < maxCoins)
             {
-                pool.Get().Drop(from, to, value, pool);
+                pool.Get().Drop(pos, value, pool);
                 continue;
             }
 
@@ -89,7 +86,7 @@ public class CoinDropper : MonoBehaviour
             if (!IsOverflowTarget(overflowCoin))
             {
                 overflowCoin = pool.Get();
-                overflowCoin.Drop(from, to, 0, pool);
+                overflowCoin.Drop(pos, 0, pool);
             }
             overflowCoin.Merge(value);
         }

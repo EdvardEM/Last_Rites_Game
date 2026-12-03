@@ -2,6 +2,10 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-04 — Coins appear on the floor (from user)
+
+- [DECIDED] Coins spawn directly on the floor where the enemy died. No hop or fall from the body.
+
 ## 2026-12-04 — Gold coins (from user)
 
 - [DECIDED] Every kill drops gold coins on top of the XP: Imp 1, Bloater 2, Wax Abbess (Caster) 2, Hellknight 5,
