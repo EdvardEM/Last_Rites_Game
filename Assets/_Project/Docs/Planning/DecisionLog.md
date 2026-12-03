@@ -2,6 +2,17 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-03 — Reliquary Crossbow look: blessed golden arrow (from user)
+
+- [DECIDED] Crossbow shoots a modelled arrow inside a golden holy aura that looks blessed. Golden, not too bright.
+  Small trail behind the arrow.
+- [DECIDED] Post grade gets a **gold band** in Color Curves hue-vs-sat (hues 0.085-0.15 kept at 0.46, falls back to
+  0.12 by 0.2), like the XP soul band. Without it the grade drains yellow and the gold read salmon pink. User chose
+  this knowing other amber / yellow things (flames, candles) gain a bit of colour too.
+- [PROPOSAL] Built as: low-poly arrow (wood shaft, gold four-blade head, small gold cross guard, gold bands + nock,
+  ivory fletching), soft additive aura shell with streaming shimmer + faint rays (brighter toward the head), cross
+  glint at the head, 0.07 s golden trail, drifting gold motes. Hit radius + stats unchanged.
+
 ## 2026-12-03 — Blood Chalice look: rolling blood ball + floor trail (from user)
 
 - [DECIDED] Blood Chalice orb = ball of blood rolling across the floor, fluid sloshing + spinning around it, looks
