@@ -9,7 +9,9 @@ using UnityEngine.UI;
 /// - left: 4 weapon slots, 4 artifact slots (WeaponSlotsHud / ArtifactSlotsHud copies), 4 x 3 relic grid
 /// - centre: Continue / Restart / Quit
 /// - right: 4 rows of weapon icon + total damage / average DPS
-/// No headings or placeholder labels (user). Re-running is safe (finds or creates, rewires refs).
+/// No headings or placeholder labels (user). Every item box is one size (SlotSize). The damage table spans exactly
+/// from the top of Continue to the bottom of Quit. Buttons, row plates and the table frame use the grim stone art from
+/// PauseMenuArtGenerator (baked here). Re-running is safe (finds or creates, rewires refs).
 /// Run Tools/Survivors/Bake Item Icons first (slot frames). Menu: Tools/Survivors/Build Pause Menu.
 /// </summary>
 public static class PauseMenuBuilder
@@ -17,14 +19,16 @@ public static class PauseMenuBuilder
     private const float SlotSize = 104f, SlotGap = 24f, SlotIcon = 70f;
     private const float LeftX = 56f, WeaponRowY = -210f, ArtifactRowY = -380f;
     private const int RelicCols = 4, RelicRows = 3;
-    private const float RelicSize = 80f, RelicGap = 22f, RelicIcon = 58f, RelicX = 110f, RelicY = -575f;
+    private const float RelicSize = SlotSize, RelicGap = SlotGap, RelicIcon = SlotIcon, RelicX = LeftX, RelicY = -550f;
     private const float ButtonW = 560f, ButtonH = 100f;
     private static readonly float[] ButtonY = { -258f, -526f, -783f };
-    private const float TableRight = -40f, TableW = 570f, TableTop = -205f, RowH = 172f, RowGap = 12f, RowIcon = 140f;
+    // Table: top of Continue to bottom of Quit. Art T_PauseTable is 297 x 313 px shown 2x.
+    private const float TableRight = -40f, TableW = 594f;
+    private static float TableTop => ButtonY[0] + ButtonH * 0.5f;
+    private static float TableH => (ButtonY[0] + ButtonH * 0.5f) - (ButtonY[2] - ButtonH * 0.5f);
+    private const float TablePad = 38f, RowH = 132f, PlateH = 116f; // pad clears the 32 px stone border
 
     private static readonly Color Bone = new(0.93f, 0.86f, 0.72f);
-    private static readonly Color Crimson = new(0.24f, 0.04f, 0.05f, 0.96f);
-    private static readonly Color GoldEdge = new(0.72f, 0.52f, 0.24f, 0.9f);
 
     [MenuItem("Tools/Survivors/Build Pause Menu")]
     public static void Build()
@@ -44,6 +48,10 @@ public static class PauseMenuBuilder
             return;
         }
         Font font = GameFont.Load();
+        PauseMenuArtGenerator.Bake();
+        var buttonArt = AssetDatabase.LoadAssetAtPath<Sprite>(PauseMenuArtGenerator.ButtonPath);
+        var plateArt = AssetDatabase.LoadAssetAtPath<Sprite>(PauseMenuArtGenerator.PlatePath);
+        var tableArt = AssetDatabase.LoadAssetAtPath<Sprite>(PauseMenuArtGenerator.TablePath);
 
         var rootRt = Child<RectTransform>(hud.transform, "PauseMenu");
         Stretch(rootRt);
@@ -87,7 +95,7 @@ public static class PauseMenuBuilder
             Place(cell.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
                   new Vector2(col * (RelicSize + RelicGap), -row * (RelicSize + RelicGap)), new Vector2(RelicSize, RelicSize));
             cell.sprite = weaponFrame;
-            cell.color = new Color(0.8f, 0.75f, 0.75f, 0.9f);
+            cell.color = Color.white;
             cell.raycastTarget = false;
             var icon = Child<Image>(cell.transform, "Icon");
             Place(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), new Vector2(RelicIcon, RelicIcon));
@@ -98,9 +106,9 @@ public static class PauseMenuBuilder
         }
 
         // Centre: buttons.
-        var cont = MenuButton(p, "ContinueButton", "Continue", ButtonY[0], font);
-        var restart = MenuButton(p, "RestartButton", "Restart", ButtonY[1], font);
-        var quit = MenuButton(p, "QuitButton", "Quit", ButtonY[2], font);
+        var cont = MenuButton(p, "ContinueButton", "Continue", ButtonY[0], font, buttonArt);
+        var restart = MenuButton(p, "RestartButton", "Restart", ButtonY[1], font, buttonArt);
+        var quit = MenuButton(p, "QuitButton", "Quit", ButtonY[2], font, buttonArt);
         var nav = new Navigation { mode = Navigation.Mode.Explicit };
         nav.selectOnDown = restart; cont.navigation = nav;
         nav = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = cont, selectOnDown = quit }; restart.navigation = nav;
@@ -108,11 +116,13 @@ public static class PauseMenuBuilder
 
         // Right: damage table, one row per weapon slot.
         var table = Child<Image>(p, "DamageTable");
-        float tableH = 4 * RowH + 3 * RowGap + 24f;
-        Place(table.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(TableRight, TableTop + 12f), new Vector2(TableW + 24f, tableH));
-        table.color = new Color(0.05f, 0.02f, 0.03f, 0.7f);
+        Place(table.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(TableRight, TableTop), new Vector2(TableW, TableH));
+        table.sprite = tableArt;
+        table.color = Color.white;
         table.raycastTarget = false;
-        Edge(table.gameObject, new Color(0.45f, 0.1f, 0.1f, 0.9f), 2f);
+        NoEdge(table.gameObject);
+        float innerW = TableW - 2f * TablePad;
+        float rowStep = (TableH - 2f * TablePad - RowH) / (PlayerWeapons.MaxSlots - 1); // rows fill the frame evenly
 
         var so = new SerializedObject(menu);
         SerializedProperty rows = so.FindProperty("statRows");
@@ -120,23 +130,25 @@ public static class PauseMenuBuilder
         for (int i = 0; i < PlayerWeapons.MaxSlots; i++)
         {
             var row = Child<RectTransform>(table.transform, "Row" + i);
-            Place(row, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(12f, -12f - i * (RowH + RowGap)), new Vector2(TableW, RowH));
+            Place(row, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(TablePad, -TablePad - i * rowStep), new Vector2(innerW, RowH));
 
-            var slot = SlotCell(row, "Icon", weaponFrame, glow, font, RowIcon, RowIcon * 0.66f);
-            Place((RectTransform)slot.frame.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0f), new Vector2(RowIcon + 16f, RowIcon + 16f));
+            var slot = SlotCell(row, "Icon", weaponFrame, glow, font, SlotSize, SlotIcon);
+            Place((RectTransform)slot.frame.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(6f, 0f), new Vector2(SlotSize, SlotSize));
 
             var stats = Child<Image>(row, "Stats");
-            Place(stats.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(RowIcon + 32f, 0f), new Vector2(TableW - RowIcon - 32f, RowH - 12f));
-            stats.color = new Color(0.09f, 0.04f, 0.06f, 0.92f);
+            float plateX = SlotSize + 18f, plateW = innerW - plateX;
+            Place(stats.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(plateX, 0f), new Vector2(plateW, PlateH));
+            stats.sprite = plateArt;
+            stats.color = Color.white;
             stats.raycastTarget = false;
-            Edge(stats.gameObject, new Color(0.5f, 0.12f, 0.12f, 0.85f), 2f);
+            NoEdge(stats.gameObject);
 
-            var dmg = Label(stats.transform, "Damage", font, 40, TextAnchor.MiddleLeft, Bone);
-            Place(dmg.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(26f, 28f), new Vector2(TableW - RowIcon - 80f, 56f));
+            var dmg = Label(stats.transform, "Damage", font, 38, TextAnchor.MiddleLeft, Bone);
+            Place(dmg.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(30f, 22f), new Vector2(plateW - 110f, 50f));
             dmg.rectTransform.pivot = new Vector2(0f, 0.5f);
             dmg.text = "";
-            var dps = Label(stats.transform, "Dps", font, 32, TextAnchor.MiddleLeft, new Color(0.85f, 0.45f, 0.38f));
-            Place(dps.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(26f, -30f), new Vector2(TableW - RowIcon - 80f, 50f));
+            var dps = Label(stats.transform, "Dps", font, 30, TextAnchor.MiddleLeft, new Color(0.88f, 0.5f, 0.42f));
+            Place(dps.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(30f, -24f), new Vector2(plateW - 110f, 44f));
             dps.rectTransform.pivot = new Vector2(0f, 0.5f);
             dps.text = "";
 
@@ -165,7 +177,8 @@ public static class PauseMenuBuilder
         so.FindProperty("levelUp").objectReferenceValue = hud.GetComponentInChildren<LevelUpController>(true);
         so.FindProperty("upgradeSettings").objectReferenceValue = upgradeSettings;
         // Gameplay HUD under the menu rows: hidden while paused (the menu shows its own copies).
-        string[] hide = { "HealthBar", "CoinCounter", "WeaponSlots", "ArtifactSlots", "RelicList", "XpBar", "RunHud", "BossHud" };
+        // Health bar stays (dimmed under the veil, user 2026-12-05).
+        string[] hide = { "CoinCounter", "WeaponSlots", "ArtifactSlots", "RelicList", "XpBar", "RunHud", "BossHud" };
         SerializedProperty hideProp = so.FindProperty("hideWhileOpen");
         hideProp.arraySize = 0;
         foreach (string n in hide)
@@ -252,23 +265,24 @@ public static class PauseMenuBuilder
         return new WeaponSlotsHud.Slot { frame = frameImg, glow = glowImg, icon = icon, label = badge };
     }
 
-    private static Button MenuButton(Transform parent, string name, string text, float y, Font font)
+    /// <summary>Grey cracked stone slab with skulls (art), tinted brighter on hover / select.</summary>
+    private static Button MenuButton(Transform parent, string name, string text, float y, Font font, Sprite art)
     {
         var img = Child<Image>(parent, name);
         Place(img.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0f, y), new Vector2(ButtonW, ButtonH));
-        img.sprite = null;
+        img.sprite = art;
         img.color = Color.white; // Button tint below sets the colour
         img.raycastTarget = true;
-        Edge(img.gameObject, GoldEdge, 2.5f);
+        NoEdge(img.gameObject);
         var button = Comp<Button>(img.gameObject);
         button.targetGraphic = img;
         button.transition = Selectable.Transition.ColorTint;
         var colors = ColorBlock.defaultColorBlock;
-        colors.normalColor = Crimson;
-        colors.highlightedColor = new Color(0.48f, 0.08f, 0.09f, 1f);
-        colors.selectedColor = new Color(0.4f, 0.07f, 0.08f, 1f);
-        colors.pressedColor = new Color(0.62f, 0.12f, 0.12f, 1f);
-        colors.disabledColor = new Color(0.15f, 0.12f, 0.12f, 0.6f);
+        colors.normalColor = new Color(0.72f, 0.72f, 0.72f, 1f);
+        colors.highlightedColor = Color.white;
+        colors.selectedColor = new Color(0.9f, 0.88f, 0.88f, 1f);
+        colors.pressedColor = new Color(0.55f, 0.5f, 0.5f, 1f);
+        colors.disabledColor = new Color(0.35f, 0.35f, 0.35f, 0.6f);
         colors.colorMultiplier = 1f;
         colors.fadeDuration = 0.08f;
         button.colors = colors;
@@ -295,12 +309,12 @@ public static class PauseMenuBuilder
         return t;
     }
 
-    private static void Edge(GameObject go, Color color, float width)
+    /// <summary>Drops the flat outline of the old plain boxes (the stone art has its own edge).</summary>
+    private static void NoEdge(GameObject go)
     {
-        var o = Comp<Outline>(go.gameObject);
-        o.effectColor = color;
-        o.effectDistance = new Vector2(width, -width);
-        o.useGraphicAlpha = false;
+        var o = go.GetComponent<Outline>();
+        if (o != null)
+            Object.DestroyImmediate(o);
     }
 
     /// <summary>GetComponent or AddComponent. No "??": GetComponent can return Unity's fake null in the editor.</summary>

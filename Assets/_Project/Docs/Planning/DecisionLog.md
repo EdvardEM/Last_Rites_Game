@@ -2,6 +2,17 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-05 — Pause menu, round 2 (from user)
+
+- [DECIDED] Weapon and artifact boxes the same size: every item box in the menu is now 104 px (weapons, artifacts,
+  relic grid, damage-table icons). Health bar no longer hidden: it stays, dimmed under the veil. Damage table aligned
+  with the buttons (top of Continue to bottom of Quit).
+- [DECIDED] Continue / Restart / Quit and the damage table look grim + cracked, grey, with skulls. Built as pixel
+  art in code (`PauseMenuArtGenerator`, shown 2x, point filter): chipped grey stone slab with deep forked cracks and a
+  carved groove, skull + crossed bones at both button ends (ember eyes); damage-row plate with a skull on the right;
+  table = cracked stone frame with skulls in the corners and skull + bones at top / bottom centre.
+  [PROPOSAL] Buttons tint grey 0.72 -> white on hover.
+
 ## 2026-12-05 — Pause menu (from user, sketch)
 
 - [DECIDED] Escape opens a pause menu laid out per the user's sketch: timer top centre; weapons, artifacts, relics

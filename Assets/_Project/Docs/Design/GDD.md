@@ -152,7 +152,10 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
 - [DECIDED] (user 2026-12-05, user sketch) Pause menu on **Escape** (gamepad Start), Escape again = continue. Game
   freezes. Layout: run timer top centre; left = 4 weapon slots, 4 artifact slots, 4 x 3 relic grid; centre =
   Continue / Restart / Quit; right = per held weapon its icon + **total damage** + **average DPS**. No headings
-  (user). [PROPOSAL] Gameplay HUD hidden while open, music muffled (same low-pass as level-up), stats shown as
+  (user). [DECIDED] (user 2026-12-05, round 2) every item box the same size (weapons, artifacts, relics, table
+  icons); health bar stays visible, dimmed by the veil; damage table spans from the top of Continue to the bottom of
+  Quit; buttons + damage plates + table frame = grim cracked grey stone with skulls (pixel art in code).
+  [PROPOSAL] Rest of the gameplay HUD hidden while open, music muffled (same low-pass as level-up), stats shown as
   "4,321 dmg" / "38.2 DPS" (damage = HP actually removed, overkill not counted; DPS = damage / time since pickup,
   paused time not counted). Not openable during level-up, relic chest, boss reward or game over.
 
