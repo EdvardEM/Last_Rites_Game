@@ -2593,8 +2593,6 @@ MonoBehaviour:
   dashHitRadius: 1.1
   dashDamage: 25
   blockedFraction: 0.3
-  stompRadius: 2
-  stompDamage: 15
   recoverTime: 0.5
   telegraphGlow: {r: 2.5, g: 0.25, b: 0.08, a: 1}
   pulseRate: 8

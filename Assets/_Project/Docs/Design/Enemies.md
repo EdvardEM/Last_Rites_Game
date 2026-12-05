@@ -138,7 +138,7 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
 - Armoured demon knight. Strongest regular type.
 - Knockback resist 80%.
 - Charge: player within 7 m -> stops 0.6 s (telegraph, red glow) -> dash 12 m/s for 1 s. Hit = 25 damage.
-- Charge ends with fire stomp: small explosion radius 2 m.
+- [DECIDED] (user 2026-12-05) The dash is the Hellknight's only attack. No fire stomp / explosion at the end.
 - Joins normal waves once first boss is dead. Share of spawns rises over time.
 - First boss never killed -> Hellknights never spawn.
 - Look [DECIDED 2026-12-02]: evil knight in full silver armour, closed beaked helm, one bright red glowing eye in the
@@ -151,22 +151,22 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
   stats `ScriptableObjects/Enemies/Hellknight.asset` (HP 120, speed 4, contact 18, XP 10, knockback resist 0.8, prewarm 120).
   Charge: 1 s grace after spawn, then player <= 7 m and cooldown done -> stop + pulsing HDR red glow 0.6 s.
   Aim follows the player for the first 70% of the telegraph, then locks (dodge window).
-  Dash 12 m/s via `agent.Move` (walls + pillars stop it -> stomp at once). Dash hit = 25 x run damage mult, once per charge
+  Dash 12 m/s via `agent.Move` (walls + pillars stop it -> dash ends at once). Dash hit = 25 x run damage mult, once per charge
   (`ContactDamage` returns dash damage while dashing, so contact sensor + i-frames never swallow it).
 - [PROPOSAL, built] Dash length = distance to player's spot at aim lock + 1 m overshoot (max 12 m = 12 m/s x 1 s).
-  Full 12 m dash overshot a standing player, so the stomp never landed. Now stomp lands where player stood: side-step to dodge both.
+  (Was added so the old fire stomp landed on the player's spot; kept: the dash runs through where the player stood.)
   (2026-12-05: length is now really locked at aim lock, it was measured at dash start, ~0.18 s later; also cut where
   the NavMesh ends, like `agent.Move`.)
 - [DECIDED] (user 2026-12-05) Charge floor warning = expanding red line: lane from the knight to the dash end, red
   fill runs along it over the 0.6 s wind-up and reaches the end as the dash starts. Lane half-width = where the dash
   hits the player's centre: max(`dashHitRadius` 1.1, player hurtbox 0.8 + knight body 0.5) = 1.3 m (elite scale
-  widens it). Stomp circle (2 m) at the end, own border; during the dash the lane behind the knight clears and the
-  stomp circle fills, full when the stomp lands. Lane follows the aim, freezes at aim lock.
-- [PROPOSAL, built] Fire stomp 15 x run damage mult in 2 m (player only, no enemy damage), pooled explosion VFX.
-  Then 0.5 s recover, charge cooldown 3 s. Tuning on `HellknightEnemy` component of the prefab.
+  widens it). During the dash the lane behind the knight clears. Lane follows the aim, freezes at aim lock.
+  No end circle (user 2026-12-05).
+- After the dash: 0.5 s recover (stands still), charge cooldown 3 s. Tuning on `HellknightEnemy` component of the prefab.
+- Removed (user 2026-12-05): fire stomp (was [PROPOSAL]: 15 x run damage mult in 2 m + explosion VFX at the dash end).
 - MCP-tested: 0 of 200 spawns before boss kill. After kill: 15.6% / 24.5% / 41.3% of spawns at +0 / +5 / +20 min.
-  Standing player: telegraph 0.6 s, dash 12 m/s, hit 25, stops 1 m past player, stomp blocked by i-frames, then contact 18.
-  Side-step 1.6 m at dash start: dash misses, stomp hits 15 at 1.89 m. Archfiend IV at 50% HP summons 3 Hellknights.
+  Standing player: telegraph 0.6 s, dash 12 m/s, hit 25, stops 1 m past player, then contact 18.
+  (Stomp results from that test are void: stomp removed 2026-12-05.) Archfiend IV at 50% HP summons 3 Hellknights.
   Not tested: dash into pillar, 100 knights perf, hand-played feel.
 
 ### 4.6 Elites  [DECIDED 2026-12-01: elites drop relic chests; numbers = PROPOSAL]

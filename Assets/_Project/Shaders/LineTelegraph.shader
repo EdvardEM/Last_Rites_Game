@@ -1,11 +1,9 @@
 // Enemy dash warning on the floor (LineTelegraph, Hellknight charge). Same look as
-// Survivors/BlastTelegraph. Flat quad; LineTelegraph maps uv -> metres with _HalfWidth / _Length /
-// _EndRadius: local x across the lane, z along it, z = 0 at the dash start.
-// Shape = lane (capsule from z 0 to _Length, radius _HalfWidth: player centre inside = dash hit)
-// united with the end disc (radius _EndRadius at z = _Length: the fire stomp).
-// _Progress 0 -> 1 over the wind-up: red fill runs along the lane and reaches the end as the dash
-// starts. _Dash 0 -> 1 over the dash: lane behind the knight fades out, end disc fills from its
-// centre and is full when the stomp lands. Premultiplied transparent.
+// Survivors/BlastTelegraph. Flat quad; LineTelegraph maps uv -> metres with _HalfWidth / _Length:
+// local x across the lane, z along it, z = 0 at the dash start.
+// Shape = lane (capsule from z 0 to _Length, radius _HalfWidth): player centre inside = dash hit.
+// _Progress 0 -> 1 over the wind-up: red fill runs forward along the lane and reaches the end as the
+// dash starts. _Dash 0 -> 1 over the dash: the lane behind the knight clears. Premultiplied transparent.
 Shader "Survivors/LineTelegraph"
 {
     Properties
@@ -19,7 +17,6 @@ Shader "Survivors/LineTelegraph"
         _PulseRate ("Border Pulses / s (x1..x3 over the wind-up)", Float) = 5
         _HalfWidth ("Lane Half Width (m)", Float) = 1.3
         _Length ("Lane Length (m)", Float) = 6
-        _EndRadius ("End Disc Radius (m)", Float) = 2
         _Progress ("Wind-up Progress", Range(0, 1)) = 0
         _Dash ("Dash Progress", Range(0, 1)) = 0
         _Alpha ("Alpha", Range(0, 1)) = 1
@@ -45,7 +42,7 @@ Shader "Survivors/LineTelegraph"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color, _EdgeColor;
                 half _ZoneAlpha, _FillAlpha, _RimWidth, _FrontWidth, _PulseRate;
-                float _HalfWidth, _Length, _EndRadius, _Progress, _Dash, _Alpha;
+                float _HalfWidth, _Length, _Progress, _Dash, _Alpha;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
@@ -68,42 +65,34 @@ Shader "Survivors/LineTelegraph"
 
             half4 frag(Varyings i) : SV_Target
             {
-                // Quad covers x in [-W, W], z in [-_HalfWidth, _Length + R] (LineTelegraph.Layout).
-                float W = max(_HalfWidth, _EndRadius);
-                float total = _HalfWidth + _Length + _EndRadius;
-                float2 p = float2((i.uv.x - 0.5) * 2.0 * W, i.uv.y * total - _HalfWidth);
+                // Quad covers x in [-_HalfWidth, _HalfWidth], z in [-_HalfWidth, _Length + _HalfWidth].
+                float total = 2.0 * _HalfWidth + _Length;
+                float2 p = float2((i.uv.x - 0.5) * 2.0 * _HalfWidth, i.uv.y * total - _HalfWidth);
 
+                // Lane = capsule from the knight's current spot to the end: the part behind it is safe again.
                 float dash = saturate(_Dash);
                 float passed = dash * _Length;
-                // Lane = capsule from the knight's current spot to the end: the part behind it is safe again.
                 float dLane = Capsule(p, passed, _Length, _HalfWidth);
-                float dDisc = length(float2(p.x, p.y - _Length)) - _EndRadius;
-                float dShape = min(dLane, dDisc);
 
-                float aa = max(fwidth(dShape), 1e-4);
-                half inside = 1.0 - smoothstep(-aa, aa, dShape);
+                float aa = max(fwidth(dLane), 1e-4);
+                half inside = 1.0 - smoothstep(-aa, aa, dLane);
 
                 // Faint zone, a little stronger toward the border.
-                half zone = _ZoneAlpha * lerp(1.0, 0.6, saturate(-dShape / max(_HalfWidth, 0.01))) * inside;
+                half zone = _ZoneAlpha * lerp(1.0, 0.6, saturate(-dLane / max(_HalfWidth, 0.01))) * inside;
 
-                // Wind-up fill: runs along the lane (rounded front), then the end disc fills during the dash.
+                // Wind-up fill runs forward along the lane (rounded front).
                 float prog = saturate(_Progress);
                 float front = prog * _Length;
                 float dFill = Capsule(p, min(passed, front), front, _HalfWidth);
-                float dDiscFill = length(float2(p.x, p.y - _Length)) - dash * _EndRadius;
-                float dGrown = min(dFill, dDiscFill);
-                half grown = (1.0 - smoothstep(-aa, aa, dGrown)) * inside;
+                half grown = (1.0 - smoothstep(-aa, aa, dFill)) * inside;
                 half fill = _FillAlpha * grown;
-                half frontLine = (1.0 - smoothstep(_FrontWidth * 0.5 - aa, _FrontWidth * 0.5 + aa, abs(dGrown)))
+                half frontLine = (1.0 - smoothstep(_FrontWidth * 0.5 - aa, _FrontWidth * 0.5 + aa, abs(dFill)))
                                * inside * step(0.001, prog);
 
                 // Border = exact damage edge, drawn just inside it, pulses faster near the end of the wind-up.
                 float rate = _PulseRate * (1.0 + 2.0 * max(prog, dash));
                 half pulse = 0.7 + 0.3 * sin(_Time.y * rate * 6.2831853);
-                // Lane and stomp disc keep their own borders (they cross), so they read as two shapes.
-                half rimLane = 1.0 - smoothstep(_RimWidth * 0.5 - aa, _RimWidth * 0.5 + aa, abs(dLane + _RimWidth * 0.5));
-                half rimDisc = 1.0 - smoothstep(_RimWidth * 0.5 - aa, _RimWidth * 0.5 + aa, abs(dDisc + _RimWidth * 0.5));
-                half rim = max(rimLane, rimDisc);
+                half rim = 1.0 - smoothstep(_RimWidth * 0.5 - aa, _RimWidth * 0.5 + aa, abs(dLane + _RimWidth * 0.5));
 
                 half baseA = saturate(zone + fill);
                 half3 col = _Color.rgb * baseA;

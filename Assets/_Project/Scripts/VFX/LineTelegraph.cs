@@ -2,8 +2,8 @@ using UnityEngine;
 
 /// <summary>
 /// Red floor warning for an enemy dash (shader Survivors/LineTelegraph): a lane of radius halfWidth
-/// from the dash start to its end, plus an end disc (the stomp). Wind-up progress runs a red fill along
-/// the lane; dash progress clears the lane behind the dasher and fills the end disc.
+/// from the dash start to its end. Wind-up progress runs a red fill forward along the lane; dash
+/// progress clears the lane behind the dasher.
 /// Lives under the shared BlastWarnings root, never under the enemy (scale / glow blocks skip it).
 /// Made once by its owner at load. Property block only while shown, cleared on Hide.
 /// </summary>
@@ -12,7 +12,6 @@ public class LineTelegraph : MonoBehaviour
 {
     private static readonly int HalfWidthId = Shader.PropertyToID("_HalfWidth");
     private static readonly int LengthId = Shader.PropertyToID("_Length");
-    private static readonly int EndRadiusId = Shader.PropertyToID("_EndRadius");
     private static readonly int ProgressId = Shader.PropertyToID("_Progress");
     private static readonly int DashId = Shader.PropertyToID("_Dash");
     private static readonly int AlphaId = Shader.PropertyToID("_Alpha");
@@ -26,7 +25,7 @@ public class LineTelegraph : MonoBehaviour
     private MeshRenderer meshRenderer;
     private MaterialPropertyBlock block;
     private float shownTime;
-    private float halfWidth, length, endRadius, progress, dash;
+    private float halfWidth, length, progress, dash;
 
     /// <summary>Creates a hidden telegraph object with the given material.</summary>
     public static LineTelegraph Create(string name, Material material)
@@ -54,9 +53,9 @@ public class LineTelegraph : MonoBehaviour
 
     /// <summary>
     /// Places (or moves) the warning: lane from start along dir for laneLength (m), lane radius
-    /// halfWidth, end disc radius endRadius. First call shows it and starts the fade-in.
+    /// halfWidth. First call shows it and starts the fade-in.
     /// </summary>
-    public void Place(Vector3 start, Vector3 dir, float laneLength, float laneHalfWidth, float endDiscRadius)
+    public void Place(Vector3 start, Vector3 dir, float laneLength, float laneHalfWidth)
     {
         dir.y = 0f;
         if (dir.sqrMagnitude < 0.0001f)
@@ -64,13 +63,11 @@ public class LineTelegraph : MonoBehaviour
         dir.Normalize();
         halfWidth = Mathf.Max(0.05f, laneHalfWidth);
         length = Mathf.Max(0f, laneLength);
-        endRadius = Mathf.Max(0f, endDiscRadius);
-        float w = Mathf.Max(halfWidth, endRadius);
-        float total = halfWidth + length + endRadius;
+        float total = halfWidth * 2f + length;
 
         transform.SetPositionAndRotation(start - dir * halfWidth + Vector3.up * heightOffset,
                                          Quaternion.LookRotation(dir, Vector3.up));
-        transform.localScale = new Vector3(w * 2f, 1f, total);
+        transform.localScale = new Vector3(halfWidth * 2f, 1f, total);
         if (!gameObject.activeSelf)
         {
             shownTime = Time.time;
@@ -102,7 +99,6 @@ public class LineTelegraph : MonoBehaviour
     {
         block.SetFloat(HalfWidthId, halfWidth);
         block.SetFloat(LengthId, length);
-        block.SetFloat(EndRadiusId, endRadius);
         block.SetFloat(ProgressId, progress);
         block.SetFloat(DashId, dash);
         block.SetFloat(AlphaId, fadeIn > 0f ? Mathf.Clamp01((Time.time - shownTime) / fadeIn) : 1f);

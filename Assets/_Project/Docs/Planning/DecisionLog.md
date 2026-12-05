@@ -2,6 +2,12 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-05 — Hellknight: dash only, no fire stomp (from user)
+
+- [DECIDED] The Hellknight's only attack is the charge dash shown by the expanding red line. The fire stomp at the
+  end of the dash (explosion + 15 damage in 2 m, a Claude [PROPOSAL] from M5) is removed, and the stomp circle at the
+  end of the warning line with it. After the dash it stands still 0.5 s, then chases again (cooldown 3 s).
+
 ## 2026-12-05 — Hellknight charge warning line (from user)
 
 - [DECIDED] Same idea as the Bloater circle, but an expanding line: the Hellknight's charge shows a red line on the

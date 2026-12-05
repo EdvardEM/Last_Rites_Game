@@ -4,11 +4,11 @@ using UnityEngine.AI;
 /// <summary>
 /// Hellknight (Enemies.md 4.5): armoured post-boss elite. Chases like an Imp. Player within
 /// chargeTriggerRange -> stops and glows red (telegraph, aim follows the player, then locks) ->
-/// dashes in a straight line -> fire stomp where the dash ends. The dash hits the player once.
-/// The dash stops dashOvershoot past the locked aim point (or after dashTime), so the stomp lands
-/// where the player stood: side-step out of the line to dodge both.
-/// Floor warning (LineTelegraph): lane = where the dash hits, end disc = the stomp. Red fill runs
-/// along the lane over the telegraph; dash length is locked at aim lock, so the lane is exact.
+/// dashes in a straight line, then stands still for recoverTime. The dash is its only attack and
+/// hits the player once. The dash stops dashOvershoot past the locked aim point (or after dashTime):
+/// side-step out of the line to dodge. No stomp / explosion at the end (user 2026-12-05).
+/// Floor warning (LineTelegraph): lane = where the dash hits. Red fill runs forward along the lane
+/// over the telegraph; dash length is locked at aim lock, so the lane is exact.
 /// Spawns only after the first boss kill (EnemyData.requiresBossKill).
 /// </summary>
 public class HellknightEnemy : Enemy
@@ -34,7 +34,7 @@ public class HellknightEnemy : Enemy
     [SerializeField] private float dashSpeed = 12f;
     [Tooltip("Max dash time. Max dash length = dashSpeed x dashTime.")]
     [SerializeField] private float dashTime = 1f;
-    [Tooltip("Dash runs this far past the player's spot at aim lock, then stomps.")]
+    [Tooltip("Dash runs this far past the player's spot at aim lock.")]
     [SerializeField] private float dashOvershoot = 1f;
     [Tooltip("Flat distance from the knight centre that counts as a dash hit.")]
     [SerializeField] private float dashHitRadius = 1.1f;
@@ -43,11 +43,7 @@ public class HellknightEnemy : Enemy
     [Tooltip("Dash ends early when a frame moves less than this part of the planned step (wall, pillar).")]
     [Range(0f, 1f)] [SerializeField] private float blockedFraction = 0.3f;
 
-    [Header("Fire Stomp")]
-    [SerializeField] private float stompRadius = 2f;
-    [Tooltip("x run damage multiplier.")]
-    [SerializeField] private float stompDamage = 15f;
-    [Tooltip("Stand still after the stomp before chasing again.")]
+    [Tooltip("Stand still after the dash before chasing again.")]
     [SerializeField] private float recoverTime = 0.5f;
 
     [Header("Visuals")]
@@ -55,7 +51,7 @@ public class HellknightEnemy : Enemy
     [SerializeField] private float pulseRate = 8f;
 
     [Header("Warning")]
-    [Tooltip("Floor warning while charging (Survivors/LineTelegraph). Lane half-width = max(dashHitRadius, player hurtbox + knight body radius); end disc = stompRadius. Empty = no warning.")]
+    [Tooltip("Floor warning while charging (Survivors/LineTelegraph). Lane half-width = max(dashHitRadius, player hurtbox + knight body radius). Empty = no warning.")]
     [SerializeField] private Material telegraphMaterial;
 
     [Header("Model (HellknightModelGenerator)")]
@@ -242,7 +238,7 @@ public class HellknightEnemy : Enemy
         if (NavMesh.Raycast(start, start + dashDir * plannedLength, out NavMeshHit hit, NavMesh.AllAreas))
             plannedLength = hit.distance;
         if (telegraph != null)
-            telegraph.Place(start, dashDir, plannedLength, laneHalfWidth, stompRadius);
+            telegraph.Place(start, dashDir, plannedLength, laneHalfWidth);
     }
 
     /// <summary>
@@ -286,7 +282,7 @@ public class HellknightEnemy : Enemy
             moved.y = 0f;
             dashRemaining -= moved.magnitude;
             if (step.sqrMagnitude > 0.0001f && moved.sqrMagnitude < step.sqrMagnitude * blockedFraction * blockedFraction)
-                stateTimer = 0f; // blocked: stomp now
+                stateTimer = 0f; // blocked: dash ends here
         }
         if (dashRemaining <= 0.01f)
             stateTimer = 0f;
@@ -304,23 +300,14 @@ public class HellknightEnemy : Enemy
         }
 
         if (stateTimer <= 0f)
-            Stomp();
+            EndDash();
     }
 
-    private void Stomp()
+    /// <summary>Dash over: stand still for recoverTime, no stomp.</summary>
+    private void EndDash()
     {
         if (telegraph != null)
             telegraph.Hide();
-        Vector3 center = transform.position;
-        if (ExplosionPool.Instance != null)
-            ExplosionPool.Instance.Play(center + Vector3.up * 0.3f, stompRadius);
-        if (playerHealth != null)
-        {
-            Vector3 d = playerHealth.transform.position - center;
-            d.y = 0f;
-            if (d.sqrMagnitude <= stompRadius * stompRadius)
-                playerHealth.TakeDamage(stompDamage * damageMultiplier);
-        }
         state = State.Recover;
         stateTimer = recoverTime;
         SetGlow(false);
