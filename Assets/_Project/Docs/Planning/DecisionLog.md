@@ -2,6 +2,22 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-05 — Knockback + Duration: weapon stats and artifacts (from user)
+
+- [DECIDED] Unholy Pentagram and Cursed Grimoire push enemies slightly back on hit. Knockback is an upgradable stat on
+  both; Duration is an upgradable stat on the Cursed Grimoire. Both are also artifacts, each with its own icon.
+- [PROPOSAL] Knockback now really moves enemies: the old code added the push to the NavMeshAgent velocity and the agent
+  steered it away within a few frames (no visible push on any weapon). New: `Enemy` slides back with `agent.Move` over
+  0.2 s, slowing to 0 (distance = knockback x 0.1 m), and stops walking for that time. Applies to every knockback
+  source (all weapons, Bloater blast, Mark of the Abyss); values kept, e.g. scythe 3 = 0.3 m, Bloater blast 6 = 0.6 m.
+  Pentagram knockback 0.5 -> 3 (0.3 m per tick), Grimoire stays 3 (0.3 m, outward).
+- [PROPOSAL] Upgrade sizes: Knockback +15/25/40/60%, Duration +10/15/25/40% (Common..Legendary).
+- [PROPOSAL] Artifact of Force: +10% knockback per level (stat "Knockback"). Artifact of Eternity: +5% duration per
+  level (stat "Duration"), offered new only while a held weapon has a duration (else a dead pick). Both 5 upgrades.
+  Larger than the +3% of the others because +3% knockback / duration is not noticeable.
+- Icons: Force = spiked iron gauntlet fist with red shockwave arcs; Eternity = black ouroboros serpent (crimson
+  belly, iron spikes, fangs) around an undying soul flame.
+
 ## 2026-12-05 — Hellknight: dash only, no fire stomp (from user)
 
 - [DECIDED] The Hellknight's only attack is the charge dash shown by the expanding red line. The fire stomp at the

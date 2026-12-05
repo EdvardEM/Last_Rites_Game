@@ -8,6 +8,9 @@ using UnityEngine.Pool;
 /// player's PlayerContactSensor. Flashes white when hit.
 /// Subclasses (BloaterEnemy, ...) hook OnSpawned / Update / Die.
 /// Elites (EliteDirector): more HP + damage, bigger, glowing material variants; reset on next Spawn.
+/// Knockback: a hit's push (m/s) slides the enemy back along the NavMesh (agent.Move) over knockbackTime,
+/// slowing linearly to 0 (distance = push x knockbackTime / 2), and it stops walking meanwhile (stagger).
+/// x (1 - EnemyData.knockbackResist). Runs in Update, so states that skip base.Update (fuse, dash) ignore it.
 /// </summary>
 [RequireComponent(typeof(NavMeshAgent))]
 public class Enemy : MonoBehaviour
@@ -16,6 +19,10 @@ public class Enemy : MonoBehaviour
 
     [SerializeField] private Color hitFlashColor = Color.white;
     [SerializeField] private float hitFlashDuration = 0.08f;
+    [Tooltip("Seconds a knockback push lasts (slows to 0). Push distance = knockback (m/s) x this / 2.")]
+    [SerializeField] private float knockbackTime = 0.2f;
+    [Tooltip("Cap on stacked push speed (m/s), so many hits in one frame never fling an enemy.")]
+    [SerializeField] private float maxKnockbackSpeed = 14f;
 
     protected NavMeshAgent agent;
     protected Renderer[] renderers;
@@ -34,6 +41,8 @@ public class Enemy : MonoBehaviour
     private Vector3 spawnScale = Vector3.one;
     private Material[][] originalMaterials;
     private Material[][] eliteMaterials;
+    private Vector3 knockVelocity; // push speed at the start of the current push
+    private float knockTimer;
 
     /// <summary>Elite: drops a relic chest on death (EliteDirector).</summary>
     public bool IsElite { get; private set; }
@@ -82,6 +91,8 @@ public class Enemy : MonoBehaviour
 
         flashTimer = 0f;
         SetFlash(false);
+        knockTimer = 0f;
+        knockVelocity = Vector3.zero;
         ClearElite();
         OnSpawned();
     }
@@ -154,6 +165,8 @@ public class Enemy : MonoBehaviour
         if (!IsAlive || target == null)
             return;
 
+        TickKnockback();
+
         repathTimer -= Time.deltaTime;
         if (repathTimer <= 0f)
         {
@@ -179,11 +192,30 @@ public class Enemy : MonoBehaviour
         }
 
         float push = 1f - data.knockbackResist;
-        if (push > 0f && knockback.sqrMagnitude > 0f && agent.isOnNavMesh)
-            agent.velocity += new Vector3(knockback.x, 0f, knockback.z) * push;
+        if (push > 0f && knockback.sqrMagnitude > 0f)
+        {
+            // Stack onto what is left of the current push, then restart the slow-down.
+            Vector3 left = knockTimer > 0f ? knockVelocity * (knockTimer / knockbackTime) : Vector3.zero;
+            knockVelocity = Vector3.ClampMagnitude(left + new Vector3(knockback.x, 0f, knockback.z) * push, maxKnockbackSpeed);
+            knockTimer = knockbackTime;
+        }
 
         flashTimer = hitFlashDuration;
         SetFlash(true);
+    }
+
+    /// <summary>Slides the enemy back while a push lasts; walking stops meanwhile. Called from Update.</summary>
+    protected void TickKnockback()
+    {
+        if (knockTimer <= 0f)
+            return;
+        float dt = Time.deltaTime;
+        float k = knockTimer / knockbackTime; // 1 -> 0
+        knockTimer -= dt;
+        if (!agent.isOnNavMesh)
+            return;
+        agent.velocity = Vector3.zero;
+        agent.Move(knockVelocity * (k * dt)); // NavMesh bound: walls and pillars stop it
     }
 
     protected virtual void Die()

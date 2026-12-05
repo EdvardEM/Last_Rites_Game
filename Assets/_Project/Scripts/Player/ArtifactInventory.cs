@@ -8,7 +8,8 @@ using UnityEngine;
 /// Ruin -> PlayerWeapons.ArtifactDamageBonus, Knowledge -> PlayerExperience.XpMultiplier,
 /// Expansion -> PlayerWeapons.SizeMultiplier, Agility -> PlayerWeapons.FireRateMultiplier,
 /// Vitality -> PlayerHealth.MaxHealthMultiplier, Creation -> PlayerWeapons.ExtraProjectiles,
-/// Slaying -> PlayerWeapons.EliteDamageMultiplier, Haste -> PlayerWeapons.ProjectileSpeedMultiplier.
+/// Slaying -> PlayerWeapons.EliteDamageMultiplier, Haste -> PlayerWeapons.ProjectileSpeedMultiplier,
+/// Force -> PlayerWeapons.KnockbackMultiplier, Eternity -> PlayerWeapons.DurationMultiplier.
 /// Shared hooks (XP, extra projectiles) are changed by delta so relic bonuses stay.
 /// </summary>
 public class ArtifactInventory : MonoBehaviour
@@ -53,7 +54,20 @@ public class ArtifactInventory : MonoBehaviour
         int level = Level(artifact);
         if (level > 0)
             return level < artifact.MaxLevel;
-        return settings != null && held.Count < settings.maxHeld;
+        return settings != null && held.Count < settings.maxHeld && Useful(artifact);
+    }
+
+    /// <summary>Eternity only matters with a weapon that has a duration (Cursed Grimoire): no dead first pick.</summary>
+    private bool Useful(ArtifactData artifact)
+    {
+        if (artifact.kind != ArtifactKind.Eternity)
+            return true;
+        if (weapons == null)
+            return false;
+        foreach (WeaponInstance w in weapons.Weapons)
+            if (w.Stats.duration > 0f)
+                return true;
+        return false;
     }
 
     /// <summary>Random offerable artifact for the level-up card, or null (all slots full and maxed).</summary>
@@ -109,6 +123,8 @@ public class ArtifactInventory : MonoBehaviour
             weapons.FireRateMultiplier = 1f + Total(ArtifactKind.Agility);
             weapons.EliteDamageMultiplier = 1f + Total(ArtifactKind.Slaying);
             weapons.ProjectileSpeedMultiplier = 1f + Total(ArtifactKind.Haste);
+            weapons.KnockbackMultiplier = 1f + Total(ArtifactKind.Force);
+            weapons.DurationMultiplier = 1f + Total(ArtifactKind.Eternity);
             int projectiles = Mathf.RoundToInt(Total(ArtifactKind.Creation));
             weapons.ExtraProjectiles += projectiles - appliedProjectiles;
             appliedProjectiles = projectiles;

@@ -9,6 +9,10 @@ public enum WeaponStat
     Size,
     Pierce,
     ProjectileCount,
+    /// <summary>Push on hit (percent). Appended: enum values are serialized as ints.</summary>
+    Knockback,
+    /// <summary>Time the attack stays out (percent, orbiting books).</summary>
+    Duration,
 }
 
 /// <summary>How PlayerWeapons spawns a volley.</summary>
@@ -41,7 +45,7 @@ public struct WeaponStats
     public float range;
     [Tooltip("Projectile scale (hitbox + visual).")]
     public float size;
-    [Tooltip("Push applied to enemies on hit (m/s added to agent velocity).")]
+    [Tooltip("Push on hit (m/s at the start of the push). Enemy slides back knockback x 0.1 m (Enemy.knockbackTime 0.2 s) and staggers.")]
     public float knockback;
     [Tooltip("Seconds the attack stays out before the cooldown starts (orbiting books). 0 = instant.")]
     public float duration;

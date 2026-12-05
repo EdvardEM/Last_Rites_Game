@@ -39,6 +39,10 @@ public class PlayerWeapons : MonoBehaviour
     public float FireRateMultiplier { get; set; } = 1f;
     /// <summary>Artifact of Haste: projectile flight speed multiplier. Applied at fire time.</summary>
     public float ProjectileSpeedMultiplier { get; set; } = 1f;
+    /// <summary>Artifact of Force: x knockback on every weapon.</summary>
+    public float KnockbackMultiplier { get; set; } = 1f;
+    /// <summary>Artifact of Eternity: x duration (orbiting books stay out longer).</summary>
+    public float DurationMultiplier { get; set; } = 1f;
     /// <summary>Artifact of Slaying: weapon damage multiplier against bosses and elites.</summary>
     public float EliteDamageMultiplier { get; set; } = 1f;
 
@@ -167,7 +171,7 @@ public class PlayerWeapons : MonoBehaviour
             if (weapon.CooldownTimer > 0f)
                 continue;
             // Orbiting books: the cooldown starts once they are gone (duration), upgrades only shorten the rest.
-            weapon.CooldownTimer += Cooldown(weapon) + Mathf.Max(0f, weapon.Stats.duration);
+            weapon.CooldownTimer += Cooldown(weapon) + Mathf.Max(0f, weapon.Stats.duration * DurationMultiplier);
             Fire(weapon);
             WeaponFired?.Invoke(slot, weapon);
             if (weapon.Multicasts > 0)
@@ -198,6 +202,8 @@ public class PlayerWeapons : MonoBehaviour
         stats.damage *= TotalDamageMultiplier * damageScale;
         stats.size *= SizeMultiplier;
         stats.projectileSpeed *= ProjectileSpeedMultiplier;
+        stats.knockback *= KnockbackMultiplier;
+        stats.duration *= DurationMultiplier;
 
         if (weapon.Data.firePattern == WeaponFirePattern.Aura)
         {

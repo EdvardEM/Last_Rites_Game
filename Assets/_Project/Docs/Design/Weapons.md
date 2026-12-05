@@ -30,7 +30,8 @@ Store each weapon as ScriptableObject (`WeaponData`). Fields:
 | `pierce` | Enemies hit before projectile dies (0 = first hit). |
 | `lifetime` / `range` | Seconds or metres before despawn. |
 | `size` | Projectile scale (hitbox + visual). |
-| `knockback` | Force applied to enemy rigidbody on hit. |
+| `knockback` | Push on hit, m/s at the start of the push (2026-12-05). Enemy slides back along the NavMesh over 0.2 s, slowing to 0 (distance = knockback x 0.1 m), and stops walking meanwhile. x (1 - knockback resist). |
+| `duration` | Seconds the attack stays out (Cursed Grimoire books). The weapon cooldown starts after it. |
 | `targeting` | Set by projectile prefab component: `Projectile` = straight at aim, `LobProjectile` = arc onto cursor point, `HomingProjectile` = launch at aim then home. Radial not built (Bell cut). |
 
 ## 3. Rarity tiers  [DECIDED 2026-11-30]
@@ -71,6 +72,11 @@ Card = held weapon + one stat + rarity. Rarity sets boost size.
 | Size | +10% | +15% | +25% | +40% |
 | Pierce | — | +1 | +1 | +2 |
 | Projectile count | — | — | +1 | +2 |
+| Knockback (user 2026-12-05) | +15% | +25% | +40% | +60% |
+| Duration (user 2026-12-05) | +10% | +15% | +25% | +40% |
+
+- [DECIDED] (user 2026-12-05) Knockback is upgradable on Unholy Pentagram + Cursed Grimoire; Duration on Cursed
+  Grimoire. Sizes per rarity = [PROPOSAL].
 
 - Upgrades stack forever -> fits endless scaling.
 - Caps so game stays playable: cooldown min 0.15 s, projectile count max 12. Damage uncapped.
@@ -109,6 +115,9 @@ Built base stats (`ScriptableObjects/Weapons/*.asset`), **user-tuned 2026-12-01*
 | Wisps | 10 | 14 | 1.5 | 4 | 30 | 0 | 14 | 1 | 0.5 | — |
 | Censer | 20 burst + 25%/0.5 s cloud (1.5 s) | 10 | 2.4 | 1 | 20 | — | 9 | 1 (2 m blast) | 4 | Pierce |
 | Chalice | 30 | 6 | 2.0 | 1 | 25 | 999 | 12 | 2 | 2 | Pierce |
+
+Knock = m/s at push start: x 0.1 m pushed (scythe 3 = 0.3 m). Unholy Pentagram knockback 0.5 -> 3 (2026-12-05,
+user wants a slight push on each tick: 0.3 m); Cursed Grimoire 3 (0.3 m per book hit, pushed outward).
 
 Spread of speed/damage = clear trade-offs (fast + weak vs slow + strong).
 

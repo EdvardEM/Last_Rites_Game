@@ -4,7 +4,7 @@ using UnityEngine;
 
 /// <summary>
 /// Creates the artifact assets once (never overwrites: values may be hand-tuned):
-/// ScriptableObjects/Artifacts/*.asset (8 artifacts) + ArtifactSettings.asset (pool, max 4 held).
+/// ScriptableObjects/Artifacts/*.asset (10 artifacts) + ArtifactSettings.asset (pool, max 4 held).
 /// Missing artifacts are appended to an existing pool. Menu: Tools/Survivors/Build Artifact Assets.
 /// </summary>
 public static class ArtifactAssetsGenerator
@@ -27,6 +27,8 @@ public static class ArtifactAssetsGenerator
             Ensure("ArtifactOfCreation", "Artifact of Creation", ArtifactKind.Creation, "Projectiles", 1f, 1),
             Ensure("ArtifactOfSlaying", "Artifact of Slaying", ArtifactKind.Slaying, "Boss + elite damage", 0.03f, 5),
             Ensure("ArtifactOfHaste", "Artifact of Haste", ArtifactKind.Haste, "Projectile speed", 0.03f, 5),
+            Ensure("ArtifactOfForce", "Artifact of Force", ArtifactKind.Force, "Knockback", 0.10f, 5),
+            Ensure("ArtifactOfEternity", "Artifact of Eternity", ArtifactKind.Eternity, "Duration", 0.05f, 5),
         };
 
         string settingsPath = Folder + "/ArtifactSettings.asset";

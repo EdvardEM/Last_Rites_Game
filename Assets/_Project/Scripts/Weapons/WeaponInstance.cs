@@ -77,6 +77,12 @@ public class WeaponInstance
             case WeaponStat.ProjectileCount:
                 Stats.projectileCount = Mathf.Min(caps.maxProjectileCount, Stats.projectileCount + Mathf.RoundToInt(amount));
                 break;
+            case WeaponStat.Knockback:
+                Stats.knockback *= 1f + amount;
+                break;
+            case WeaponStat.Duration:
+                Stats.duration *= 1f + amount;
+                break;
         }
     }
 
@@ -89,6 +95,8 @@ public class WeaponInstance
         WeaponStat.Size => $"Size +{amount * 100f:0}%",
         WeaponStat.Pierce => $"Pierce +{Mathf.RoundToInt(amount)}",
         WeaponStat.ProjectileCount => $"Projectiles +{Mathf.RoundToInt(amount)}",
+        WeaponStat.Knockback => $"Knockback +{amount * 100f:0}%",
+        WeaponStat.Duration => $"Duration +{amount * 100f:0}%",
         _ => stat.ToString(),
     };
 }

@@ -69,5 +69,15 @@ MonoBehaviour:
     rare: 0
     epic: 0
     legendary: 1
+  - stat: 6
+    common: 0.15
+    rare: 0.25
+    epic: 0.4
+    legendary: 0.6
+  - stat: 7
+    common: 0.1
+    rare: 0.15
+    epic: 0.25
+    legendary: 0.4
   minCooldown: 0.15
   maxProjectileCount: 12

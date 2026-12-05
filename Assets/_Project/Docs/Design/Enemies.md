@@ -66,7 +66,8 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
   leaks smoke, stubby horns, arms, hoof feet, small censer on a chain. Waddles; during the fuse leans back, trembles,
   throws arms up while cracks and mouth flare (emission x4). Model: `BloaterModelGenerator` (menu Tools/Survivors/Build
   Bloater), assets in `Art/Characters/Bloater`.
-- Tech [DECIDED]: `Physics.OverlapSphere` + knockback through agent velocity (no `AddExplosionForce`: no physics step) + particle burst + short point-light flash.
+- Tech [DECIDED]: `Physics.OverlapSphere` + knockback through the NavMeshAgent (no `AddExplosionForce`: no physics step) + particle burst + short point-light flash.
+  (2026-12-05: knockback = `agent.Move` push over 0.2 s + stagger, see `Weapons.md` 2; the old velocity add was steered away at once.)
 
 ### 4.3 Hexfire Caster — ranged  [DECIDED: one type shoots]
 - Demon sorcerer. Walks in until 10 m from player, then holds. [DECIDED 2026-11-30] **Never backs off** (back-off removed by user).

@@ -21,5 +21,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c0f33845ad575b24a9476b51d2d0ac9f, type: 2}
   - {fileID: 11400000, guid: 9272645ae30ee564b8e1376119cf190c, type: 2}
   - {fileID: 11400000, guid: 55b3dc8c2d12c244abf24767a4c99929, type: 2}
+  - {fileID: 11400000, guid: 6f2edd1c9d238934e87045127230ef17, type: 2}
+  - {fileID: 11400000, guid: a1092d5c2686c574ebd0562d569fa137, type: 2}
   maxHeld: 4
   cardColor: {r: 0.2, g: 0.75, b: 0.7, a: 1}

@@ -41,6 +41,7 @@ public static class ItemIconGenerator
     {
         { "ArtifactOfRuin", Ruin }, { "ArtifactOfKnowledge", Knowledge }, { "ArtifactOfExpansion", Expansion }, { "ArtifactOfAgility", Agility },
         { "ArtifactOfVitality", Vitality }, { "ArtifactOfCreation", Creation }, { "ArtifactOfSlaying", Slaying }, { "ArtifactOfHaste", Haste },
+        { "ArtifactOfForce", Force }, { "ArtifactOfEternity", Eternity },
     };
 
     [MenuItem("Tools/Survivors/Bake Item Icons")]
@@ -744,6 +745,89 @@ public static class ItemIconGenerator
         c.Shape(c.Poly(56, 70, 44, 52, 54, 52, 62, 46, 66, 62), Membrane, 2f, 1.1f);
         c.Shape(c.Poly(68, 60, 78, 40, 76, 52, 88, 50, 74, 66), Membrane, 2f, 1.1f);
         c.Sparks(70, 4, 122, 50, 10, HellFire, 29);
+    }
+
+    private static void Force(PixelIconCanvas c)
+    {
+        c.Glow(92, 64, 40, 50, new Color(0.6f, 0.06f, 0.03f), 0.55f);
+        // Shockwave arcs bursting off the knuckles, fading outward (outer one dithered).
+        c.Shape(c.Curve(V(112, 22), V(130, 64), V(112, 106), 3f, 3f).Checker(), Rune, 1f, 0.8f, shadow: false);
+        c.Shape(c.Curve(V(102, 30), V(120, 64), V(102, 98), 3.6f, 3.6f), Rune, 1.5f, shadow: false);
+        c.Shape(c.Curve(V(94, 40), V(106, 64), V(94, 88), 3f, 3f), HellFire, 1.5f, shadow: false);
+        // Motion streaks behind the arm.
+        for (int k = 0; k < 4; k++)
+            c.Line(2, 52 + k * 8, 12 - (k & 1) * 4, 52 + k * 8, Iron, 3);
+        // Forearm cuff: blackened iron, gold bands, red gem.
+        c.Shape(c.Poly(10, 50, 42, 44, 46, 88, 12, 82), Iron, 4f);
+        c.Shape(c.Capsule(16, 50, 18, 82, 2.6f), Gold, 2f);
+        c.Shape(c.Capsule(36, 46, 39, 86, 2.6f), Gold, 2f);
+        c.Shape(c.Ellipse(27, 66, 5, 6), GlassRed, 2.5f);
+        c.Scratch(20, 58, 32, 56, -2);
+        // Clenched gauntlet: back plate, four knuckle plates with spikes, thumb wrapped under.
+        c.Shape(c.Poly(40, 42, 76, 38, 86, 46, 86, 86, 74, 94, 40, 90), Steel, 6f);
+        for (int k = 0; k < 4; k++)
+        {
+            float y = 46 + k * 12;
+            c.Shape(c.Poly(84, y - 3, 98, y + 1, 84, y + 5), Iron, 1.5f);
+            c.Shape(c.Ellipse(82, y + 1, 6.5f, 5.5f), Steel, 4f);
+            if (k < 3)
+                c.Scratch(58, y + 7, 80, y + 7, -2);
+        }
+        c.Shape(c.Capsule(48, 90, 74, 84, 6f, 5f), Steel, 4f);
+        c.Scratch(52, 86, 70, 82, +2);
+        c.Scratch(46, 48, 70, 44, +2);
+        c.Sparks(96, 14, 126, 112, 14, HellFire, 31);
+    }
+
+    private static void Eternity(PixelIconCanvas c)
+    {
+        c.Glow(64, 66, 56, 56, new Color(0.35f, 0.08f, 0.55f), 0.5f);
+        // Ouroboros: black serpent ring with a crimson belly and iron spine spikes, biting its own tail at the top.
+        for (int k = 0; k < 14; k++) // spine spikes on the outer edge
+        {
+            float a = (k / 14f) * Mathf.PI * 2f + 0.2f;
+            Vector2 d = V(Mathf.Cos(a), Mathf.Sin(a)), t = V(-d.y, d.x);
+            Vector2 b = V(64, 68) + d * 46;
+            if (b.y < 34 && b.x < 92)
+                continue; // no spikes under the head
+            Vector2 tip = b + d * 9, b0 = b - t * 4, b1 = b + t * 4;
+            c.Shape(c.Poly(tip.x, tip.y, b0.x, b0.y, b1.x, b1.y), Iron, 1.5f);
+        }
+        var body = c.Ring(64, 68, 40, 40, 11f).Minus(c.Rect(34, 14, 62, 38));
+        c.Shape(body, DarkLeather, 6f, 1.2f, 1.2f);
+        c.Shape(c.Ring(64, 68, 32, 32, 2.5f).Minus(c.Rect(34, 14, 66, 44)), Blood, 1.5f, shadow: false); // belly
+        for (int k = 0; k < 30; k++) // scale chevrons
+        {
+            float a = (k / 30f) * Mathf.PI * 2f;
+            Vector2 d = V(Mathf.Cos(a), Mathf.Sin(a)), t = V(-d.y, d.x);
+            Vector2 p = V(64, 68) + d * 41;
+            if (p.y < 40 && p.x < 64)
+                continue;
+            c.Scratch(p.x - t.x * 3 - d.x * 3, p.y - t.y * 3 - d.y * 3, p.x, p.y, +2);
+            c.Scratch(p.x, p.y, p.x + t.x * 3 - d.x * 3, p.y + t.y * 3 - d.y * 3, +2);
+        }
+        c.Shape(c.Capsule(36, 40, 50, 30, 5f, 2.2f), DarkLeather, 3f, 1.2f); // tail tip into the jaws
+        // Head: long snout pointing left, jaws open around the tail, burning eye, swept-back horns.
+        c.Shape(c.Curve(V(82, 16), V(92, 6), V(104, 8), 3f, 1f), Iron, 2f);
+        c.Shape(c.Curve(V(76, 14), V(80, 4), V(90, 0), 2.6f, 1f), Iron, 2f);
+        c.Shape(c.Poly(40, 22, 54, 14, 74, 10, 90, 16, 94, 30, 76, 30, 56, 28), DarkLeather, 5f, 1.2f);
+        c.Shape(c.Poly(42, 38, 58, 34, 80, 34, 92, 36, 82, 44, 58, 42), DarkLeather, 3f, 1f);
+        c.Flat(c.Poly(42, 30, 60, 29, 80, 32, 60, 35, 44, 36), Abyss, 1); // open mouth
+        for (int k = 0; k < 4; k++) // fangs
+        {
+            float x = 46 + k * 7;
+            c.Shape(c.Poly(x, 28, x + 3, 28, x + 1.5f, 33), Bone, 1f, 1.2f);
+            c.Shape(c.Poly(x + 2, 36, x + 5, 36, x + 3.5f, 31), Bone, 1f, 1.2f);
+        }
+        c.Scratch(52, 18, 74, 14, +2);
+        c.Shape(c.Ellipse(78, 20, 4f, 2.8f, -15f), HellFire, 2f, shadow: false);
+        // Undying soul flame in the middle, on a small iron dish.
+        c.Shape(c.Between(V(52, 92), V(46, 72), V(62, 46), V(76, 92), V(82, 70)), Soul, 8f, shadow: false);
+        c.Shape(c.Between(V(56, 90), V(54, 76), V(66, 58), V(72, 90), V(74, 76)), Soul, 5f, 1.3f, shadow: false);
+        c.Shape(c.Capsule(70, 60, 76, 50, 2f, 0.6f), Soul, 2f, shadow: false); // flicker tongue
+        c.Shape(c.Ellipse(64, 94, 14, 4.5f), Iron, 2.5f);
+        c.Shape(c.Capsule(64, 96, 64, 102, 2.4f, 3.6f), Iron, 2f);
+        c.Sparks(42, 44, 88, 76, 12, Soul, 33);
     }
 
     // ======================================================================================

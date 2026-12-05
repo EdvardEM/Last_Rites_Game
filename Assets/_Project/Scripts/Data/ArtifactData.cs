@@ -18,6 +18,10 @@ public enum ArtifactKind
     Slaying,
     /// <summary>+amount projectile flight speed per level.</summary>
     Haste,
+    /// <summary>+amount knockback per level on every weapon.</summary>
+    Force,
+    /// <summary>+amount weapon duration per level (orbiting books). Offered new only while a held weapon has a duration.</summary>
+    Eternity,
 }
 
 /// <summary>

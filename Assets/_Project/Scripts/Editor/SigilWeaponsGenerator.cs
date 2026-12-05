@@ -36,9 +36,9 @@ public static class SigilWeaponsGenerator
             w.baseStats = new WeaponStats
             {
                 damage = 8f, projectileSpeed = 0f, cooldown = 1f, projectileCount = 1, spreadAngle = 0f,
-                pierce = 0, range = 0f, size = 1f, knockback = 0.5f, duration = 0f,
+                pierce = 0, range = 0f, size = 1f, knockback = 3f, duration = 0f,
             };
-            w.upgradableStats = new[] { WeaponStat.Damage, WeaponStat.FireRate, WeaponStat.Size };
+            w.upgradableStats = new[] { WeaponStat.Damage, WeaponStat.FireRate, WeaponStat.Size, WeaponStat.Knockback };
         });
         WeaponData grimoireData = Weapon("CursedGrimoire", w =>
         {
@@ -54,6 +54,7 @@ public static class SigilWeaponsGenerator
             w.upgradableStats = new[]
             {
                 WeaponStat.Damage, WeaponStat.FireRate, WeaponStat.ProjectileSpeed, WeaponStat.Size, WeaponStat.ProjectileCount,
+                WeaponStat.Knockback, WeaponStat.Duration,
             };
         });
 

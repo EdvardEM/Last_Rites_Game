@@ -67,6 +67,8 @@ public class UpgradeSettings : ScriptableObject
         new() { stat = WeaponStat.Size,            common = 0.10f, rare = 0.15f, epic = 0.25f, legendary = 0.40f },
         new() { stat = WeaponStat.Pierce,          common = 0f,    rare = 1f,    epic = 1f,    legendary = 2f },
         new() { stat = WeaponStat.ProjectileCount, common = 0f,    rare = 0f,    epic = 1f,    legendary = 2f },
+        new() { stat = WeaponStat.Knockback,       common = 0.15f, rare = 0.25f, epic = 0.40f, legendary = 0.60f },
+        new() { stat = WeaponStat.Duration,        common = 0.10f, rare = 0.15f, epic = 0.25f, legendary = 0.40f },
     };
 
     [Header("Caps")]
