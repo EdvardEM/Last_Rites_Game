@@ -56,6 +56,9 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
   enemies take 12 x run HP mult [DECIDED: Imp needs **two blasts**], knockback 6, kill credit + XP.
   Every blast (fused or killed) sets off Bloaters in radius after 0.12 s.
   Fuse = stop, swell to 1.45x, pulsing red glow (property block only while fusing).
+  [DECIDED] (user 2026-12-05) Fuse floor warning: red disc = exact blast radius (3 m; player hurt when the
+  player's centre is inside at the blast), red fill grows from the centre and meets the border when the blast
+  lands; border pulses faster near the end. Chain + kill blasts (no fuse) show no warning.
   Tuning on `BloaterEnemy` component of `Prefabs/Enemies/Bloater.prefab`.
 - Balance note: two-blast rule tested at 5:00 with 200 packed enemies (~30% Bloaters): 172 of 200 still died (dense packs take 2+ blasts each). Was 206 of 210 with one-blast rule. Blast to player = 35 dmg at 5:00.
 - Look [DECIDED 2026-12-02]: **Hellfire Friar** — barrel-shaped demon monk, charred robe, three iron bands (rivets,

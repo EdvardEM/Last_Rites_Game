@@ -43,7 +43,12 @@ public class BloaterEnemy : Enemy
     [SerializeField] private float chainDelay = 0.12f;
     [SerializeField] private LayerMask enemyMask = 1 << 9;
 
+    [Header("Warning")]
+    [Tooltip("Floor warning while the fuse burns (Survivors/BlastTelegraph). Disc = blastRadius; the red fill grows to the border as the fuse runs out. Empty = no warning.")]
+    [SerializeField] private Material telegraphMaterial;
+
     private MaterialPropertyBlock glowBlock;
+    private BlastTelegraph telegraph;
     private Color bodyColor = Color.white;
     private Vector3 baseScale;
     private PlayerHealth playerHealth;
@@ -64,6 +69,21 @@ public class BloaterEnemy : Enemy
         animator = GetComponentInChildren<Animator>();
         if (renderers.Length > 0 && renderers[0].sharedMaterial != null && renderers[0].sharedMaterial.HasProperty(BaseColorProp))
             bodyColor = renderers[0].sharedMaterial.GetColor(BaseColorProp);
+        // Own scene object, made after base.Awake so the hit flash / glow never tint it.
+        if (telegraphMaterial != null)
+            telegraph = BlastTelegraph.Create(name + "_BlastWarning", telegraphMaterial);
+    }
+
+    private void OnDisable()
+    {
+        if (telegraph != null)
+            telegraph.Hide();
+    }
+
+    private void OnDestroy()
+    {
+        if (telegraph != null)
+            Destroy(telegraph.gameObject);
     }
 
     protected override void OnSpawned()
@@ -96,6 +116,8 @@ public class BloaterEnemy : Enemy
             fuseTimer += dt;
             float t = Mathf.Clamp01(fuseTimer / fuseTime);
             transform.localScale = baseScale * Mathf.Lerp(1f, swellScale, t * t);
+            if (telegraph != null)
+                telegraph.SetProgress(t);
             if (fuseTimer >= fuseTime)
                 DetonateOnPlayer();
             return;
@@ -126,6 +148,8 @@ public class BloaterEnemy : Enemy
         fusing = true;
         fuseTimer = 0f;
         SetFuseAnim(true);
+        if (telegraph != null)
+            telegraph.Show(transform.position, blastRadius);
         if (agent.isOnNavMesh)
         {
             agent.isStopped = true;
@@ -166,6 +190,8 @@ public class BloaterEnemy : Enemy
     /// <summary>Player in range always takes damage (i-frames still apply). Enemies only when killed first.</summary>
     private void Blast(Vector3 center, bool hurtEnemies)
     {
+        if (telegraph != null)
+            telegraph.Hide();
         if (ExplosionPool.Instance != null)
             ExplosionPool.Instance.Play(center + Vector3.up * 0.6f, blastRadius);
         Exploded?.Invoke(center);

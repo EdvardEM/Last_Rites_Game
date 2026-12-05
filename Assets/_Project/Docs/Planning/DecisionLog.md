@@ -2,6 +2,17 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-05 — Bloater fuse warning circle (from user)
+
+- [DECIDED] When a Bloater lights its fuse next to the player, a red circle on the floor shows where the blast hurts.
+  It expands with time.
+- [PROPOSAL] Built as: faint red disc + bright border at the exact `blastRadius` (3 m) from the first frame, plus a
+  red fill that grows from the centre to the border over the fuse (0.8 s): the blast lands when they meet. Border
+  pulses faster near the end. Damage rule unchanged: player hurt when the player's centre (not the hurtbox ring)
+  is inside the circle. Only the fuse shows it; chain blasts (0.12 s) and kill blasts are instant, no warning.
+- Shader `Survivors/BlastTelegraph` (`M_BlastTelegraph`), component `BlastTelegraph` (reusable for other enemy
+  blasts), one per Bloater, made at load, kept out of the enemy's glow / hit-flash renderers.
+
 ## 2026-12-05 — Ground ring shows the hurtbox (from user)
 
 - [DECIDED] The transparent ring under the player shows the player's real hurtbox, so the player can see when a hit
