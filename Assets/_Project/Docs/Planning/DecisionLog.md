@@ -2,6 +2,18 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-05 — Pause menu (from user, sketch)
+
+- [DECIDED] Escape opens a pause menu laid out per the user's sketch: timer top centre; weapons, artifacts, relics
+  (left); Continue / Restart / Quit (centre); per weapon icon + total damage + average DPS (right). Sketch text was
+  only a guide: no headings or placeholder labels.
+- [PROPOSAL] Escape (or gamepad Start) toggles it; timeScale 0 while open; blocked during level-up / relic chest /
+  boss reward / game over. Gameplay HUD (HP, coins, slot rows, relic row, XP bar, timer row, boss bar) hidden while
+  open and restored as it was. Music low-pass like the level-up screen. Relic grid holds 12 (pool has 7).
+- [PROPOSAL] Weapon stats: `Enemy.TakeDamage` returns the HP removed (overkill not counted); projectiles report it
+  to `PlayerWeapons.ReportDamage` -> `WeaponInstance.TotalDamage`. Average DPS = total / (Time.time since pickup),
+  so paused / reward-screen time does not count; at least 1 s.
+
 ## 2026-12-05 — Knockback only on Pentagram + Grimoire (from user)
 
 - [DECIDED] Only the Unholy Pentagram and Cursed Grimoire start with knockback. Every other weapon: knockback 0 and no

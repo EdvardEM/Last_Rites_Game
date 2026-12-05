@@ -119,7 +119,7 @@ public class GameAudio : MonoBehaviour
     {
         if (sounds == null || musicLowPass == null)
             return;
-        float target = levelUp != null && levelUp.IsOpen
+        float target = (levelUp != null && levelUp.IsOpen) || PauseMenu.IsPaused
             ? Mathf.Clamp(sounds.rewardLowPassCutoff, 10f, OpenCutoff)
             : OpenCutoff;
         if (cutoff == target)

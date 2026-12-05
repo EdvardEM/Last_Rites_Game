@@ -148,7 +148,13 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
   (no text) at the bottom middle of the screen.
 - [DECIDED 2026-12-04] Right of the HP bar: pixel-art coin icon + coins held.
 - Level-up panel: 3 cards (name, icon, rarity colour, stats).
-- Pause menu, Game Over panel.
+- Game Over panel.
+- [DECIDED] (user 2026-12-05, user sketch) Pause menu on **Escape** (gamepad Start), Escape again = continue. Game
+  freezes. Layout: run timer top centre; left = 4 weapon slots, 4 artifact slots, 4 x 3 relic grid; centre =
+  Continue / Restart / Quit; right = per held weapon its icon + **total damage** + **average DPS**. No headings
+  (user). [PROPOSAL] Gameplay HUD hidden while open, music muffled (same low-pass as level-up), stats shown as
+  "4,321 dmg" / "38.2 DPS" (damage = HP actually removed, overkill not counted; DPS = damage / time since pickup,
+  paused time not counted). Not openable during level-up, relic chest, boss reward or game over.
 
 ## 12. Audio  [STRETCH]
 

@@ -93,7 +93,7 @@ public class AuraProjectile : Projectile
             Vector3 away = enemy.transform.position - center;
             away.y = 0f;
             Vector3 kick = away.sqrMagnitude > 0.0001f ? away.normalized * knockback : Vector3.zero;
-            enemy.TakeDamage(DamageFor(enemy, damage), kick);
+            Hit(enemy, damage, kick);
             hit++;
         }
         if (hit > 0 && Launcher != null)

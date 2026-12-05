@@ -40,6 +40,14 @@ public class Projectile : MonoBehaviour
     /// <summary>Damage for a hit on <paramref name="enemy"/>: launcher bonus vs bosses / elites (Slaying).</summary>
     protected float DamageFor(Enemy enemy, float amount) => Launcher != null ? amount * Launcher.DamageAgainst(enemy) : amount;
 
+    /// <summary>Hurts <paramref name="enemy"/> (Slaying bonus applied) and books the HP removed on the firing weapon (pause menu stats).</summary>
+    protected void Hit(Enemy enemy, float amount, Vector3 kick)
+    {
+        float dealt = enemy.TakeDamage(DamageFor(enemy, amount), kick);
+        if (dealt > 0f && Launcher != null)
+            Launcher.ReportDamage(Source, dealt);
+    }
+
     protected virtual void Awake()
     {
         trails = GetComponentsInChildren<TrailRenderer>(true);
@@ -107,7 +115,7 @@ public class Projectile : MonoBehaviour
             if (!Overlaps[i].TryGetComponent(out Enemy enemy) || !enemy.IsAlive || !alreadyHit.Add(enemy))
                 continue;
 
-            enemy.TakeDamage(DamageFor(enemy, damage), direction * knockback);
+            Hit(enemy, damage, direction * knockback);
 
             if (pierceLeft <= 0)
             {

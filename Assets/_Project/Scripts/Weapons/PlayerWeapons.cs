@@ -66,6 +66,17 @@ public class PlayerWeapons : MonoBehaviour
     /// <summary>Called by aura / orbit projectiles after a tick or touch that hit something.</summary>
     public void ReportDamageTick(WeaponData source, int enemiesHit) => DamageTick?.Invoke(source, enemiesHit);
 
+    /// <summary>Called by projectiles per hit: books the HP removed on the held weapon that fired it (no duplicates held).</summary>
+    public void ReportDamage(WeaponData source, float dealt)
+    {
+        for (int i = 0; i < weapons.Count; i++)
+            if (weapons[i].Data == source)
+            {
+                weapons[i].AddDamage(dealt);
+                return;
+            }
+    }
+
     private void Awake()
     {
         poolRoot = new GameObject("ProjectilePool").transform;

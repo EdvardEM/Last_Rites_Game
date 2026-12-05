@@ -12,6 +12,15 @@ public class WeaponInstance
     public WeaponStats Stats;
     public float CooldownTimer;
 
+    /// <summary>HP removed from enemies by this weapon this run (overkill not counted). Pause menu.</summary>
+    public float TotalDamage { get; private set; }
+    /// <summary>Time.time (scaled: pauses and reward screens do not count) when the weapon was picked up.</summary>
+    public float AcquiredTime { get; }
+    /// <summary>Average damage per second since pickup.</summary>
+    public float AverageDps => TotalDamage / Mathf.Max(1f, Time.time - AcquiredTime);
+
+    internal void AddDamage(float amount) => TotalDamage += amount;
+
     /// <summary>Extra casts per attack (Multicast Madness relic). 0 = normal.</summary>
     public int Multicasts { get; private set; }
     /// <summary>Seconds between an attack and each repeat cast.</summary>
@@ -44,6 +53,7 @@ public class WeaponInstance
         Stats = data.baseStats;
         Stats.damage *= damageMultiplier;
         CooldownTimer = 0.2f; // short delay before first shot
+        AcquiredTime = Time.time;
     }
 
     /// <summary>False when the stat is capped, so a card for it would do nothing.</summary>

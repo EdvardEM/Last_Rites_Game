@@ -178,17 +178,19 @@ public class Enemy : MonoBehaviour
         }
     }
 
-    /// <param name="knockback">World-space push added to agent velocity (m/s).</param>
-    public void TakeDamage(float amount, Vector3 knockback = default)
+    /// <param name="knockback">World-space push (m/s at the start of the push, see knockbackTime).</param>
+    /// <returns>HP actually removed (overkill not counted). Weapon damage stats use it.</returns>
+    public float TakeDamage(float amount, Vector3 knockback = default)
     {
         if (!IsAlive || amount <= 0f)
-            return;
+            return 0f;
 
+        float dealt = Mathf.Min(amount, health);
         health -= amount;
         if (health <= 0f)
         {
             Die();
-            return;
+            return dealt;
         }
 
         float push = 1f - data.knockbackResist;
@@ -202,6 +204,7 @@ public class Enemy : MonoBehaviour
 
         flashTimer = hitFlashDuration;
         SetFlash(true);
+        return dealt;
     }
 
     /// <summary>Slides the enemy back while a push lasts; walking stops meanwhile. Called from Update.</summary>
