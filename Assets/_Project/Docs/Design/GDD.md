@@ -96,7 +96,7 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
 - Artifacts, per level: **Ruin** +3% damage, **Knowledge** +3% EXP, **Expansion** +3% size, **Agility** +3% fire
   rate, **Vitality** +3% max HP (extra max HP also heals), **Creation** +1 projectile on every weapon, **Slaying** +3%
   damage vs bosses and elites, **Haste** +3% projectile flight speed, **Force** +10% knockback (user 2026-12-05,
-  size [PROPOSAL]), **Eternity** +5% duration (user 2026-12-05, size [PROPOSAL]; offered new only while a held weapon
+  size [PROPOSAL]; only the Pentagram + Grimoire have knockback), **Eternity** +5% duration (user 2026-12-05, size [PROPOSAL]; offered new only while a held weapon
   has a duration, i.e. the Cursed Grimoire).
 - Global bonuses stack with relics and weapon upgrades. They are applied at fire time and can go past upgrade caps.
 - HUD: 4 artifact slots right under the 4 weapon slots (Megabonk-style 4 x 2 grid), same frame style as weapons.

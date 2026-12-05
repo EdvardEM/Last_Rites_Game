@@ -116,8 +116,9 @@ Built base stats (`ScriptableObjects/Weapons/*.asset`), **user-tuned 2026-12-01*
 | Censer | 20 burst + 25%/0.5 s cloud (1.5 s) | 10 | 2.4 | 1 | 20 | — | 9 | 1 (2 m blast) | 4 | Pierce |
 | Chalice | 30 | 6 | 2.0 | 1 | 25 | 999 | 12 | 2 | 2 | Pierce |
 
-Knock = m/s at push start: x 0.1 m pushed (scythe 3 = 0.3 m). Unholy Pentagram knockback 0.5 -> 3 (2026-12-05,
-user wants a slight push on each tick: 0.3 m); Cursed Grimoire 3 (0.3 m per book hit, pushed outward).
+Knock = m/s at push start: x 0.1 m pushed. [DECIDED] (user 2026-12-05) **Only Unholy Pentagram + Cursed Grimoire
+have knockback** (3 each = 0.3 m: per tick / per book hit, pushed outward). All other weapons: knockback **0** and no
+Knockback upgrade (Knock column above = old values, now 0).
 
 Spread of speed/damage = clear trade-offs (fast + weak vs slow + strong).
 

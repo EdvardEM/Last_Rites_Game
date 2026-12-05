@@ -26,6 +26,6 @@ MonoBehaviour:
     pierce: 999
     range: 12
     size: 2
-    knockback: 2
+    knockback: 0
     duration: 0
   upgradableStats: 0000000001000000020000000300000005000000i

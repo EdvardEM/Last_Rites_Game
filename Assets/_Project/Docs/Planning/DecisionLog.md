@@ -2,6 +2,13 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-05 — Knockback only on Pentagram + Grimoire (from user)
+
+- [DECIDED] Only the Unholy Pentagram and Cursed Grimoire start with knockback. Every other weapon: knockback 0 and no
+  Knockback upgrade. Old values set to 0: Scythe 3, Crossbow 2, Shards 1, Wisps 0.5, Censer 4, Chalice 2.
+  Artifact of Force multiplies knockback, so it only affects those two weapons. Non-weapon pushes stay (Bloater blast
+  6, Mark of the Abyss 6).
+
 ## 2026-12-05 — Knockback + Duration: weapon stats and artifacts (from user)
 
 - [DECIDED] Unholy Pentagram and Cursed Grimoire push enemies slightly back on hit. Knockback is an upgradable stat on
