@@ -3,7 +3,43 @@
 Build order. Each milestone = playable. Deadline: [OPEN] — ask user.
 MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
-## Handoff — session close 2026-12-04 (START HERE)
+## Handoff — session close 2026-12-05 (START HERE)
+
+Everything committed except `ProjectSettings/VersionControlSettings.asset` (still [OPEN]: Unity flips it to "Unity
+Version Control", project is git only, do not commit) and `.mcp.json` (user's local MCP config, never commit).
+Done this session (DecisionLog 2026-12-04 .. 12-05, newest on top there):
+- UI font: every uGUI Text = Metamorphous (SIL OFL, `UI/Fonts`), editor builders use `GameFont.Load()`. Best-fit
+  texts must use vertical overflow Truncate or they never shrink.
+- Player hurtbox: the ground ring under the player = `PlayerContactSensor` radius (0.8 m).
+- Enemy floor warnings: Bloater fuse = red circle at the exact blast radius, fill grows to the border
+  (`BlastTelegraph`); Hellknight charge = red lane that fills forward (`LineTelegraph`). Hellknight fire stomp
+  REMOVED (user): the dash is its only attack; dash length now locks with the aim.
+- Knockback is real now (`Enemy` agent.Move push 0.2 s + stagger, distance = knockback x 0.1 m). Only Unholy
+  Pentagram + Cursed Grimoire have weapon knockback (user); Bloater blast + Mark of the Abyss still push.
+  New upgrade stats Knockback (Pentagram, Grimoire) + Duration (Grimoire); new artifacts Force (+10% knockback/lvl)
+  and Eternity (+5% duration/lvl, offered only with a duration weapon) with icons. Sizes = [PROPOSAL].
+- Pause menu (Escape / Start), laid out after the user's sketch; built by Tools/Survivors/Build Pause Menu
+  (`PauseMenuBuilder`, art `PauseMenuArtGenerator`): timer, weapon / artifact boxes, unlimited relic grid (bare icons
+  on a dark disc, 96 px, clones cells, shrinks to fit), grim cracked stone Continue / Restart / Quit with skulls,
+  per-weapon total damage + average DPS table (stone frame) aligned with the buttons, hover tooltips for every item.
+  Health bar stays visible (dimmed); rest of the HUD hidden while open. Damage stats: `Enemy.TakeDamage` returns HP
+  removed -> `Projectile.Hit` -> `PlayerWeapons.ReportDamage` (new damage code must call `Hit`).
+- Wave banner text: user's Inspector tweak (white, shadow 4 px) committed at close.
+[OPEN] for the user: blast rule (player centre vs hurtbox ring touching the red circle, asked, not answered); what
+coins buy; Fire rate card meaning; Hellknight red glow; scythe 20 one-shots Imp; VersionControlSettings.
+Not hand-played: knockback feel, warning circles / lanes in real fights, pause menu with real Escape key + mouse
+(tooltips raycast-checked via EventSystem, opened from code), Restart / Quit buttons in the pause menu, elite
+Bloater swell (pre-existing bug: elite Bloater shrinks back to normal size when its fuse starts).
+MCP test tips (new): Unity in the background often stops drawing frames: `ScreenCapture.CaptureScreenshot` then
+`EditorApplication.isPaused = true; Step(); isPaused = false` in the same command writes the file. Enter play paused
+(`isPaused = true` before `isPlaying = true`) and `EnemySpawner.StopSpawning()`, or the idle player dies within
+seconds. UI raycasts right after `SetActive(true)` miss: test one frame later.
+Scene commits: when the scene holds someone else's uncommitted edits, stage only yours object by object (split the
+YAML on `--- !u!` blocks, take HEAD blocks for theirs, `git hash-object -w --path` + `git update-index --cacheinfo`,
+then plain `git commit` after checking `git diff --cached --name-only`). Reverse-applying a text patch hit the wrong
+object once (generic context lines), do not do that.
+
+## Handoff — session close 2026-12-04
 
 Everything committed except `ProjectSettings/VersionControlSettings.asset` (still [OPEN]: flips to "Unity Version
 Control", project is git only) and `.mcp.json` (user's local MCP config, never commit).
