@@ -28,7 +28,7 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 - All weapons ranged, projectiles with varying damage + speed.
 - New weapons offered at random on level-up, in **rarity tiers**. Max **4 weapons** held (was 3, changed 2026-12-01).
 - All 4 slots full -> level-up offers **only stat upgrades** for held weapons.
-- Pickups: **magnet** (pulls all XP + all hearts on map) + **heart** (heals 30, not pickable at full health) per enemy death. Decided 1% / 2%; user tuned asset to 0.8% / 0.8%, max 3 each on floor.
+- Pickups: **magnet** (pulls all XP + all hearts on map) + **heart** (heals 30, not pickable at full health) per enemy death. Decided 1% / 2%; user tuned asset to 0.8% / 0.8%, max 3 each on floor. Magnet + heart despawn after 60 s if not picked up (user 2026-12-05; `PickupSettings.magnetLifetime` / `heartLifetime`, blink last `despawnBlinkTime` 3 s, chests stay).
 - Enemies spawn in **waves**, endless. Enemies **chase** player. **Contact damage** to player.
 - Longer survival -> enemies spawn more often + deal more damage.
 - Enemies: **demons**. **3 regular types** (one shoots projectiles, explosions in roster) + **1 boss**.

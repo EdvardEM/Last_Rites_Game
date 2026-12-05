@@ -5,6 +5,7 @@ using UnityEngine.Pool;
 /// Rolls the rare drops on every enemy death (PickupSettings) and applies them on pickup:
 /// magnet = every XP gem, gold coin and heart on the map flies to the player, heart = heal.
 /// Hearts cannot be picked up at full health (they stay on the floor).
+/// Magnets + hearts vanish after PickupSettings.magnetLifetime / heartLifetime (blinking first); chests stay.
 /// Relic chests are not rolled here: EliteDirector calls DropChest when an elite dies.
 /// One pool per kind, prewarmed at load; drops past the pool size are skipped.
 /// </summary>
@@ -105,8 +106,19 @@ public class PickupDropper : MonoBehaviour
         if (pool == null || pool.CountInactive == 0 || playerHealth == null)
             return false; // floor full of this kind: skip rather than Instantiate mid-play
         float radius = playerData != null ? playerData.pickupRadius : 2f;
-        pool.Get().Drop(position, playerHealth.transform, radius, this, pool);
+        float lifetime = Lifetime(pool);
+        pool.Get().Drop(position, playerHealth.transform, radius, this, pool, lifetime, settings.despawnBlinkTime);
         return true;
+    }
+
+    /// <summary>Seconds a pickup of this pool lies on the floor before it vanishes (0 = never; chests never).</summary>
+    private float Lifetime(ObjectPool<Pickup> pool)
+    {
+        if (pool == magnetPool)
+            return settings.magnetLifetime;
+        if (pool == heartPool)
+            return settings.heartLifetime;
+        return 0f;
     }
 
     /// <summary>False while the player cannot use this kind (heart at full health, or dead).</summary>

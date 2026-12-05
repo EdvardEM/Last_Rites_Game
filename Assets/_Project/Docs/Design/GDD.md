@@ -66,6 +66,9 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
   - **Heart** (decided 2%, user-tuned to 0.8%): heals 30 HP, capped at max. Cannot be picked up at full health
     (stays on the floor; magnet-pulled hearts stop mid-way once health is full).
   Built: `PickupDropper` (scene, pooled per kind, user-tuned to max 3 on floor) + `Pickup` (spin, bob, pulse, flies in from 2 m).
+  - [DECIDED 2026-12-05] Magnets + hearts **despawn after 60 s** on the floor if not picked up
+    (`magnetLifetime` / `heartLifetime` in PickupSettings, 0 = never). [PROPOSAL] blink the last 3 s
+    (`despawnBlinkTime`); clock runs in game time and pauses while the pickup flies to the player. Chests stay.
 - [PROPOSAL] XP needed per level: `xpToNext = 5 + 10 * (level - 1)` (tune later).
 - On level up: game pauses, panel shows 3 random offers. Rules in `Weapons.md`.
 

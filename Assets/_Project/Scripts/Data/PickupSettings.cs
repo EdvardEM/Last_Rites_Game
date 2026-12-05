@@ -14,6 +14,14 @@ public class PickupSettings : ScriptableObject
     [Header("Effects")]
     [Min(0f)] public float heartHeal = 30f;
 
+    [Header("Despawn (seconds on the floor, 0 = never)")]
+    [Tooltip("Magnet vanishes after this long if not picked up. Clock runs in game time (paused menus stop it).")]
+    [Min(0f)] public float magnetLifetime = 60f;
+    [Tooltip("Heart vanishes after this long if not picked up. Clock runs in game time (paused menus stop it).")]
+    [Min(0f)] public float heartLifetime = 60f;
+    [Tooltip("Pickup blinks for this long before it vanishes.")]
+    [Min(0f)] public float despawnBlinkTime = 3f;
+
     [Header("Limits")]
     [Tooltip("Pooled per kind at load = most that can lie on the floor at once. Extra drops are skipped.")]
     [Min(1)] public int maxPerKind = 12;

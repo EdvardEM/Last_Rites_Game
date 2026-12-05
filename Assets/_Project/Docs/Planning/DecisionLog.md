@@ -2,6 +2,16 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-05 — Magnets + hearts despawn (from user)
+
+- [DECIDED] Magnets and hearts vanish after a minute if not picked up. Adjustable in PickupSettings:
+  `magnetLifetime`, `heartLifetime` (s, default 60, 0 = never).
+- [PROPOSAL] Pickup blinks for the last `despawnBlinkTime` (3 s) as a warning. Clock = game time (stops in
+  pause / level-up), frozen while the pickup flies to the player (magnet pull, pickup radius). Hearts waiting at
+  full health still count down. Relic chests never despawn.
+- [OPEN] PickupSettings `maxPerKind` is 999999999 in the Inspector (user, unsaved until this change saved the
+  asset). The pool prewarms that many per kind at load, so play mode would freeze. Ask user: meant "no limit"?
+
 ## 2026-12-05 — Start camera one zoom tick further out (from user)
 
 - [DECIDED] Start view was a bit too near: game starts one wheel tick more zoomed out. `IsoCameraRig.zoom`

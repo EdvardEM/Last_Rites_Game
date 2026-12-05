@@ -29,6 +29,8 @@ public class Pickup : MonoBehaviour
     [SerializeField] private float startFlySpeed = 4f;
     [SerializeField] private float flyAcceleration = 40f;
     [SerializeField] private float collectDistance = 0.7f;
+    [Tooltip("Blink flashes per second in the last seconds before despawn.")]
+    [SerializeField] private float blinkRate = 6f;
 
     private IObjectPool<Pickup> pool;
     private PickupDropper owner;
@@ -38,6 +40,9 @@ public class Pickup : MonoBehaviour
     private float flySpeed;
     private float phase;
     private Vector3 baseScale = Vector3.one;
+    private float lifeLeft;      // <= 0 at drop = never despawns
+    private bool expires;
+    private float blinkTime;
 
     public PickupKind Kind => kind;
 
@@ -47,13 +52,20 @@ public class Pickup : MonoBehaviour
             baseScale = visual.localScale;
     }
 
-    public void Drop(Vector3 position, Transform playerTarget, float attractRadius, PickupDropper dropper, IObjectPool<Pickup> ownerPool)
+    /// <param name="lifetime">Seconds on the floor before it vanishes; 0 = never.</param>
+    /// <param name="blinkSeconds">It blinks this long before vanishing.</param>
+    public void Drop(Vector3 position, Transform playerTarget, float attractRadius, PickupDropper dropper, IObjectPool<Pickup> ownerPool,
+                     float lifetime = 0f, float blinkSeconds = 0f)
     {
         pool = ownerPool;
         owner = dropper;
         player = playerTarget;
         attractRadiusSqr = attractRadius * attractRadius;
         attracted = false;
+        expires = lifetime > 0f;
+        lifeLeft = lifetime;
+        blinkTime = blinkSeconds;
+        SetVisible(true);
         phase = Random.value * Mathf.PI * 2f;
         transform.SetPositionAndRotation(position, Quaternion.identity);
         gameObject.SetActive(true);
@@ -67,6 +79,18 @@ public class Pickup : MonoBehaviour
             visual.Rotate(0f, spinSpeed * Time.deltaTime, 0f, Space.World);
             visual.localPosition = new Vector3(0f, Mathf.Sin(t * bobSpeed + phase) * bobHeight, 0f);
             visual.localScale = baseScale * (1f + Mathf.Sin(t * pulseSpeed + phase) * pulseAmount);
+        }
+
+        // Despawn clock: game time (stops in menus), frozen while flying to the player.
+        if (expires && !attracted)
+        {
+            lifeLeft -= Time.deltaTime;
+            if (lifeLeft <= 0f)
+            {
+                Release();
+                return;
+            }
+            SetVisible(lifeLeft > blinkTime || Mathf.Repeat(lifeLeft * blinkRate, 1f) > 0.35f);
         }
 
         if (player == null)
@@ -109,11 +133,19 @@ public class Pickup : MonoBehaviour
             return;
         attracted = true;
         flySpeed = startFlySpeed;
+        SetVisible(true);
+    }
+
+    private void SetVisible(bool on)
+    {
+        if (visual != null && visual.gameObject.activeSelf != on)
+            visual.gameObject.SetActive(on);
     }
 
     private void Release()
     {
         attracted = false;
+        SetVisible(true);
         if (pool != null)
             pool.Release(this);
         else
