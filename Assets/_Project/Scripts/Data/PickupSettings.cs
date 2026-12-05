@@ -23,6 +23,6 @@ public class PickupSettings : ScriptableObject
     [Min(0f)] public float despawnBlinkTime = 3f;
 
     [Header("Limits")]
-    [Tooltip("Pooled per kind at load = most that can lie on the floor at once. Extra drops are skipped.")]
+    [Tooltip("Pooled per kind at load = most that can lie on the floor at once. Extra drops are skipped. Capped at 64 (PickupDropper.MaxPoolSize).")]
     [Min(1)] public int maxPerKind = 12;
 }

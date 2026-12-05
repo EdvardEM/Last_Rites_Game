@@ -2,6 +2,15 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-05 — Fix: elites dropped no relic chests (from user)
+
+- Cause: PickupSettings `maxPerKind` 999999999 (user Inspector value). `PickupDropper.Awake` built the magnet pool
+  with that size first; the huge pool alloc threw, so the heart + chest pools were never built and
+  `DropChest` silently did nothing (magnets + hearts were gone too).
+- Fix: pool size capped at `PickupDropper.MaxPoolSize` 64 (warning in the console when capped), chest pool built
+  first. User value kept. Tested in play: elite kill drops a chest, pickup opens the relic reel.
+- [OPEN] still: is `maxPerKind` 999999999 meant as "no limit"? Now it acts as 64 per kind.
+
 ## 2026-12-05 — Magnets + hearts despawn (from user)
 
 - [DECIDED] Magnets and hearts vanish after a minute if not picked up. Adjustable in PickupSettings:

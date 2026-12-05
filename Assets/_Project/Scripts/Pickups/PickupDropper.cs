@@ -36,20 +36,28 @@ public class PickupDropper : MonoBehaviour
     /// <summary>Fired when a pickup is collected (HUD / SFX hooks).</summary>
     public event System.Action<PickupKind> Collected;
 
+    /// <summary>Most pickups of one kind made at load. Huge maxPerKind values (e.g. 999999999 for "no limit")
+    /// would try to allocate and prewarm that many objects, throw, and leave the later pools unbuilt.</summary>
+    public const int MaxPoolSize = 64;
+
     private void Awake()
     {
         poolRoot = new GameObject("PickupPool").transform;
         poolRoot.SetParent(transform, false);
+        // Chests first: relic rewards must never depend on the magnet / heart settings.
+        chestPool = CreatePool(chestPrefab, maxChests);
         magnetPool = CreatePool(magnetPrefab);
         heartPool = CreatePool(heartPrefab);
-        chestPool = CreatePool(chestPrefab, maxChests);
     }
 
     private ObjectPool<Pickup> CreatePool(Pickup prefab, int poolSize = 0)
     {
         if (prefab == null)
             return null;
-        int size = Mathf.Max(1, poolSize > 0 ? poolSize : settings.maxPerKind);
+        int wanted = poolSize > 0 ? poolSize : (settings != null ? settings.maxPerKind : 3);
+        int size = Mathf.Clamp(wanted, 1, MaxPoolSize);
+        if (wanted > MaxPoolSize)
+            Debug.LogWarning($"PickupDropper: {prefab.name} pool capped at {MaxPoolSize} (asked {wanted}).", this);
         var pool = new ObjectPool<Pickup>(
             createFunc: () =>
             {
