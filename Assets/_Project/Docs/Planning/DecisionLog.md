@@ -2,6 +2,13 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-05 — Fix: run timer missing from the HUD (from user)
+
+- Cause: `HUD/RunHud/Timer` box was 50 px tall, Metamorphous at size 40 needs 50.14 px per line, vertical
+  overflow Truncate drops a line that does not fit, so the text drew nothing (since the font switch, 12-04).
+  Pause menu timer box is 100 px, so it still showed.
+- Fix: box 64 px, vertical overflow Overflow. Scan of all scene texts: no other one clipped this way.
+
 ## 2026-12-05 — Fix: elites dropped no relic chests (from user)
 
 - Cause: PickupSettings `maxPerKind` 999999999 (user Inspector value). `PickupDropper.Awake` built the magnet pool
