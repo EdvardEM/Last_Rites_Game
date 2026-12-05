@@ -9,6 +9,8 @@ Newest on top. Format: date — decision — source.
 - [PROPOSAL] Cells exist only for owned relics (no empty slots). 12 cells are pre-made; more are cloned from the
   first when the menu opens (game frozen, so no hitch). When the rows would pass 40 px above the screen bottom the
   grid scales down to fit (30 relics = 8 rows at 0.49x, MCP-checked).
+- [DECIDED] (user, follow-up) Relic icons as big as the weapon / artifact boxes (104 px, was 84) and in the same
+  columns as those boxes. Shadow disc 1.2x the icon.
 
 ## 2026-12-05 — Pause menu, round 2 (from user)
 

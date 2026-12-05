@@ -19,7 +19,7 @@ public static class PauseMenuBuilder
     private const float SlotSize = 104f, SlotGap = 24f, SlotIcon = 70f;
     private const float LeftX = 56f, WeaponRowY = -210f, ArtifactRowY = -380f;
     private const int RelicCols = 4, RelicRows = 3;
-    private const float RelicSize = SlotSize, RelicGap = SlotGap, RelicIcon = 84f, RelicX = LeftX, RelicY = -550f;
+    private const float RelicSize = SlotSize, RelicGap = SlotGap, RelicIcon = SlotSize, RelicX = LeftX, RelicY = -550f;
     private const float ButtonW = 560f, ButtonH = 100f;
     private static readonly float[] ButtonY = { -258f, -526f, -783f };
     // Table: top of Continue to bottom of Quit. Art T_PauseTable is 297 x 313 px shown 2x.
@@ -106,7 +106,7 @@ public static class PauseMenuBuilder
                 Object.DestroyImmediate(oldFrame);
             cell.localScale = Vector3.one;
             var shadow = Child<Image>(cell, "Shadow");
-            Place(shadow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -3f), new Vector2(RelicIcon * 1.3f, RelicIcon * 1.3f));
+            Place(shadow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -3f), new Vector2(RelicIcon * 1.2f, RelicIcon * 1.2f));
             shadow.sprite = shadowSprite;
             shadow.color = Color.white;
             shadow.raycastTarget = false;
