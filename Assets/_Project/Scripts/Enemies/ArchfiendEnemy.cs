@@ -129,7 +129,10 @@ public class ArchfiendEnemy : Enemy
     {
         // The eruption stays where it burst while the boss walks on: own root object.
         if (lava != null && lava.transform.parent != null)
+        {
             lava.transform.SetParent(null, true);
+            lava.transform.localScale = Vector3.one; // sized by Play(radius), not by the boss scale
+        }
         base.Awake();
         eyeBlock = new MaterialPropertyBlock();
         animator = GetComponentInChildren<Animator>();
@@ -426,7 +429,9 @@ public class ArchfiendEnemy : Enemy
         {
             slamMarker.position = slamCenter;
             slamMarker.rotation = Quaternion.identity;
-            slamMarker.localScale = Vector3.one; // marker children are modelled at slamRadius
+            // Marker children are modelled at slamRadius: cancel the boss scale so world size = slamRadius.
+            Vector3 s = transform.lossyScale;
+            slamMarker.localScale = new Vector3(1f / s.x, 1f / s.y, 1f / s.z);
             if (slamFill != null)
                 slamFill.localScale = new Vector3(0f, 1f, 0f);
         }

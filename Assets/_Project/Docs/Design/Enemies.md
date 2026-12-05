@@ -99,7 +99,7 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
 - [DECIDED] Boss still alive at next 5-min mark -> next boss waits, spawns 30 s after current one dies. Never two bosses at once.
 
 **Base kit** [DECIDED]
-- Big (3x scale), slow, tanky. Boss HP bar top of screen with appearance number ("Archfiend II").
+- Big (prefab root x1.5 since 2026-12-05: ~7.5 m wings up), slow, tanky. Boss HP bar top of screen with appearance number ("Archfiend II").
 - **Hellfire Nova** — ring of 12 fireballs outward, every 6 s.
 - **Ground Slam** — red circle telegraph 1.2 s, then explosion radius 5 m.
 - **Summon** — at 50% HP calls 6 Imps.
@@ -160,7 +160,7 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
   the NavMesh ends, like `agent.Move`.)
 - [DECIDED] (user 2026-12-05) Charge floor warning = expanding red line: lane from the knight to the dash end, red
   fill runs along it over the 0.6 s wind-up and reaches the end as the dash starts. Lane half-width = where the dash
-  hits the player's centre: max(`dashHitRadius` 1.1, player hurtbox 0.8 + knight body 0.5) = 1.3 m (elite scale
+  hits the player's centre: max(`dashHitRadius` 1.1, player hurtbox 0.8 + knight body 0.5 x 1.15) = 1.375 m (elite scale
   widens it). During the dash the lane behind the knight clears. Lane follows the aim, freezes at aim lock.
   No end circle (user 2026-12-05).
 - After the dash: 0.5 s recover (stands still), charge cooldown 3 s. Tuning on `HellknightEnemy` component of the prefab.

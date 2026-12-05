@@ -2,6 +2,18 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-05 — Bigger enemies (from user)
+
+- [DECIDED] Enemies were too small: every enemy as big as the player, except the Imp (stays). Archfiend x1.5 of
+  its old size.
+- [PROPOSAL] "As big" = same on-screen silhouette as the reaper (body, no scythe / lance / wings), judged in the
+  iso camera: Bloater x1.3, Wax Abbess (Caster) x1.2, Hellknight x1.15. Old bind-pose sizes: Bloater 1.5 m tall
+  and wide, Abbess 2.07 m but thin, Hellknight 2.1 m but thin, reaper 2.08 m and bulky.
+- Done as prefab root scale, so colliders (hit + contact) and NavMeshAgent radius grow with the look. Model
+  generators reset only `Model` scale, so the root scale survives a rebuild. Elite scale multiplies on top.
+- Archfiend: Ground Slam marker + lava eruption keep their world size (= `slamRadius`); code cancels the root
+  scale. Gameplay radii (blast, slam, nova) unchanged.
+
 ## 2026-12-05 — Pause menu, round 4: hover tooltips (from user)
 
 - [DECIDED] Relic icons a tiny bit smaller than the boxes (96 px in 104 px cells).

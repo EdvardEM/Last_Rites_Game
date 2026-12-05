@@ -2511,7 +2511,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.3, y: 1.3, z: 1.3}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8657580120854521704}
@@ -2603,6 +2603,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BloaterEnemy
   hitFlashColor: {r: 4, g: 4, b: 4, a: 1}
   hitFlashDuration: 0.08
+  knockbackTime: 0.2
+  maxKnockbackSpeed: 14
   fuseRange: 2
   fuseTime: 0.8
   swellScale: 1.45
