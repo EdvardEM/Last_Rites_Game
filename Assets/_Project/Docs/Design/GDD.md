@@ -33,6 +33,8 @@ Main inspiration: Vampire Survivors (genre). Tone/art: dark gothic, cathedral in
 - [DECIDED] Player aims with mouse. Weapons fire automatically. Player only aims, never presses fire.
 - Move + aim independent (twin-stick feel). Character body turns to face cursor.
 - [DECIDED] Aim indicator: faint transparent ring under player + arrow pointing at aim direction (`AimIndicator`).
+- [DECIDED] (2026-12-05) The ring = the player's hurtbox: its rim follows the `PlayerContactSensor` radius (0.8 m).
+  An enemy body that crosses the rim hurts the player. Rim drawn clearer than before.
 - [PROPOSAL] Custom crosshair cursor. Gamepad: right stick aims.
 
 ## 5. Core loop

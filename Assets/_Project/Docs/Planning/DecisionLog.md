@@ -2,6 +2,15 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-05 — Ground ring shows the hurtbox (from user)
+
+- [DECIDED] The transparent ring under the player shows the player's real hurtbox, so the player can see when a hit
+  lands. Rim radius = `PlayerContactSensor` radius (0.8 m; old ring was 1.1 m, 0.3 m too big).
+- Why a circle is exact: the hurtbox is a sphere (r 0.8) at 1 m height, and every enemy capsule (Imp, Bloater,
+  Abbess, Hellknight, Archfiend) reaches 1 m, so the sphere's widest slice decides contact. Contact = an enemy's
+  collider edge crosses the rim (enemy collider radius: Imp / Abbess 0.35, Bloater / Hellknight 0.5, Archfiend 1).
+- [PROPOSAL] Rim alpha 0.22 -> 0.4, disc 0.05 -> 0.07 so the edge reads in a crowd. Arrow unchanged.
+
 ## 2026-12-04 — Gothic UI font: Metamorphous (from user)
 
 - [DECIDED] Every piece of UI text uses one gothic, evil font inspired by Diablo: **Metamorphous** (user pick from

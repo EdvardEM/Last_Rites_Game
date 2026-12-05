@@ -104,14 +104,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AimIndicator
   aim: {fileID: 3504265823133578525}
+  hurtbox: {fileID: 7218144505947245618}
   radius: 1.1
   rimWidth: 0.08
   arrowGap: 0.12
   arrowLength: 0.45
   arrowWidth: 0.5
   heightOffset: -0.05
-  discAlpha: 0.05
-  rimAlpha: 0.22
+  discAlpha: 0.07
+  rimAlpha: 0.4
   arrowAlpha: 0.45
 --- !u!1 &7411210007468165367
 GameObject:

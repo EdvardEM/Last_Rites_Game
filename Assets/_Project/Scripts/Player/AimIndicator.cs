@@ -1,8 +1,11 @@
 using UnityEngine;
 
 /// <summary>
-/// Faint ground ring under the player with an arrow that points at the aim direction.
-/// Procedural mesh with vertex alpha (faint disc, softer rim, brighter arrow).
+/// Ground ring under the player with an arrow that points at the aim direction.
+/// The ring's outer edge = the player's hurtbox (PlayerContactSensor radius): an enemy
+/// body that crosses the rim deals contact damage. All enemy capsules reach the
+/// hurtbox centre height, so the sphere's widest slice is the true footprint.
+/// Procedural mesh with vertex alpha (faint disc, clear rim, brighter arrow).
 /// Snaps to PlayerAim.AimDirection every frame, independent of the body's turn speed.
 /// </summary>
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
@@ -11,8 +14,11 @@ public class AimIndicator : MonoBehaviour
     private const int Segments = 64;
 
     [SerializeField] private PlayerAim aim;
+    [Tooltip("Ring radius follows this hurtbox. Empty = found in parents; none = fallback radius below.")]
+    [SerializeField] private PlayerContactSensor hurtbox;
 
     [Header("Shape (m)")]
+    [Tooltip("Fallback ring radius, used only without a hurtbox.")]
     [SerializeField] private float radius = 1.1f;
     [SerializeField] private float rimWidth = 0.08f;
     [SerializeField] private float arrowGap = 0.12f;
@@ -30,6 +36,8 @@ public class AimIndicator : MonoBehaviour
 
     private void Awake()
     {
+        if (hurtbox == null)
+            hurtbox = GetComponentInParent<PlayerContactSensor>();
         mesh = BuildMesh();
         GetComponent<MeshFilter>().sharedMesh = mesh;
     }
@@ -50,6 +58,7 @@ public class AimIndicator : MonoBehaviour
 
     private Mesh BuildMesh()
     {
+        float radius = hurtbox != null ? hurtbox.Radius : this.radius;
         float rimInner = radius - rimWidth;
         var disc = new Color(1f, 1f, 1f, discAlpha);
         var rim = new Color(1f, 1f, 1f, rimAlpha);

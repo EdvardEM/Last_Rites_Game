@@ -15,6 +15,9 @@ public class PlayerContactSensor : MonoBehaviour
     private readonly Collider[] hits = new Collider[32];
     private PlayerHealth health;
 
+    /// <summary>Hurtbox sphere radius (m). Enemies touching this sphere deal contact damage.</summary>
+    public float Radius => radius;
+
     private void Awake()
     {
         health = GetComponent<PlayerHealth>();

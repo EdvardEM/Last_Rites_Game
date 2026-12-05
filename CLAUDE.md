@@ -22,7 +22,7 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 
 - 3D world, isometric top-down camera, **orthographic**. Vampire Survivors-inspired.
 - One playable character. Moves in all directions.
-- **Player aims with mouse. Weapons fire automatically.** Player only aims. Faint ground ring + arrow under player shows aim direction.
+- **Player aims with mouse. Weapons fire automatically.** Player only aims. Faint ground ring + arrow under player shows aim direction. Ring rim = player hurtbox (follows `PlayerContactSensor.Radius`, 0.8 m, user 2026-12-05).
 - Imp dies in **two scythe hits** (Imp HP 20, scythe damage 18 after user tuning 12-02; user then set scythe 20 = one hit, [OPEN] see DecisionLog "Session close (2)"). Imp speed 4, contact damage 15.
 - Starts with unique weapon: **scythe that shoots projectiles**. Scythe can **never be replaced** (slot 1).
 - All weapons ranged, projectiles with varying damage + speed.
