@@ -24,7 +24,7 @@ public class IsoCameraRig : MonoBehaviour
     [SerializeField] private float yaw = 45f;
 
     [Header("Zoom (visible half-height in metres)")]
-    [SerializeField] private float zoom = 9f;
+    [SerializeField] private float zoom = 10f;
     [SerializeField] private float minZoom = 6f;
     [SerializeField] private float maxZoom = 14f;
     [Tooltip("Metres per wheel notch / d-pad press.")]

@@ -2,6 +2,11 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-05 — Start camera one zoom tick further out (from user)
+
+- [DECIDED] Start view was a bit too near: game starts one wheel tick more zoomed out. `IsoCameraRig.zoom`
+  9 -> 10 (visible half-height, m). Range 6-14 and step 1 unchanged.
+
 ## 2026-12-05 — Bigger enemies (from user)
 
 - [DECIDED] Enemies were too small: every enemy as big as the player, except the Imp (stays). Archfiend x1.5 of

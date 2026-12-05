@@ -22,7 +22,7 @@ Main inspiration: Vampire Survivors (genre). Tone/art: dark gothic, cathedral in
 - 3D world, isometric top-down view.
 - [DECIDED] Orthographic camera (classic iso look). Cinemachine. Pitch 50 deg, yaw 45 deg, follows player with damping.
   Perspective stays as F2 debug toggle.
-- [DECIDED] Mouse wheel / d-pad zoom, ortho size 6-14 (covers "interactive camera" requirement).
+- [DECIDED] Mouse wheel / d-pad zoom, ortho size 6-14, start 10 (one wheel tick out from 9, user 2026-12-05) (covers "interactive camera" requirement).
 - Camera never rotates during play -> controls stay predictable.
 
 ## 4. Controls
