@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -5,7 +6,8 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Pause menu (user 2026-12-05), toggled with Escape (gamepad Start too). Freezes the run (timeScale 0) and shows:
-/// run timer at the top, held weapons / artifacts / relics on the left (the weapon + artifact rows reuse
+/// run timer at the top, held weapons / artifacts / relics on the left (relics: bare icons on a soft dark disc, 4-column
+/// grid, no limit: more cells are cloned from the first one when needed, the grid shrinks to stay on screen) (the weapon + artifact rows reuse
 /// WeaponSlotsHud / ArtifactSlotsHud, which refresh on enable), Continue / Restart / Quit in the middle, and per held
 /// weapon its total damage + average DPS on the right (WeaponInstance.TotalDamage / AverageDps).
 /// Lives on HUD/PauseMenu (always active, reads the key); the visible part is the "Panel" child.
@@ -30,8 +32,12 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private Button continueButton;
     [SerializeField] private Button restartButton;
     [SerializeField] private Button quitButton;
-    [Tooltip("Relic grid icons (pickup order). Frames stay visible; an empty cell shows the bare frame.")]
+    [Tooltip("Relic grid (GridLayoutGroup, 4 columns). Cells = children with a Shadow disc + Icon, shown in pickup order.")]
+    [SerializeField] private RectTransform relicGrid;
+    [Tooltip("Pre-made relic cell icons. Owning more relics clones the first cell (only while paused, so no hitch).")]
     [SerializeField] private Image[] relicIcons = new Image[0];
+    [Tooltip("Most height (canvas px) the relic grid may take; more rows scale the grid down to fit.")]
+    [SerializeField] private float relicMaxHeight = 490f;
     [SerializeField] private StatRow[] statRows = new StatRow[PlayerWeapons.MaxSlots];
     [Tooltip("Gameplay HUD parts hidden while the menu is open (they sit under the menu rows). Restored as they were.")]
     [SerializeField] private GameObject[] hideWhileOpen = new GameObject[0];
@@ -48,6 +54,7 @@ public class PauseMenu : MonoBehaviour
     [Range(0f, 1f)] [SerializeField] private float glowAlpha = 0.85f;
 
     private float resumeTimeScale = 1f;
+    private readonly List<Image> relicCells = new();
     private bool[] hiddenWasActive;
 
     public bool IsOpen => panel != null && panel.activeSelf;
@@ -55,6 +62,9 @@ public class PauseMenu : MonoBehaviour
     private void Awake()
     {
         IsPaused = false; // domain reload is off: statics survive play sessions
+        foreach (Image icon in relicIcons)
+            if (icon != null)
+                relicCells.Add(icon);
         if (panel != null)
             panel.SetActive(false);
         if (continueButton != null)
@@ -139,24 +149,51 @@ public class PauseMenu : MonoBehaviour
             EventSystem.current.SetSelectedGameObject(null);
     }
 
+    /// <summary>One cell per owned relic (no empty cells), extra cells cloned on demand, grid scaled to fit.</summary>
+    private void RefreshRelics()
+    {
+        int shown = 0;
+        if (relics != null && relicCells.Count > 0)
+            foreach (RelicData relic in relics.Owned)
+            {
+                if (relic == null || relic.icon == null)
+                    continue;
+                if (shown >= relicCells.Count)
+                {
+                    GameObject proto = Cell(relicCells[0]);
+                    GameObject copy = Instantiate(proto, proto.transform.parent);
+                    copy.name = "Relic" + relicCells.Count;
+                    relicCells.Add(copy.transform.Find("Icon").GetComponent<Image>());
+                }
+                relicCells[shown].sprite = relic.icon;
+                relicCells[shown].enabled = true;
+                Cell(relicCells[shown]).SetActive(true);
+                shown++;
+            }
+        for (int i = shown; i < relicCells.Count; i++)
+            Cell(relicCells[i]).SetActive(false);
+
+        if (relicGrid == null)
+            return;
+        var layout = relicGrid.GetComponent<GridLayoutGroup>();
+        if (layout == null)
+            return;
+        int cols = Mathf.Max(1, layout.constraintCount);
+        int rows = Mathf.CeilToInt(shown / (float)cols);
+        float height = rows * layout.cellSize.y + Mathf.Max(0, rows - 1) * layout.spacing.y;
+        float scale = height > relicMaxHeight && height > 0f ? relicMaxHeight / height : 1f;
+        relicGrid.localScale = new Vector3(scale, scale, 1f);
+    }
+
+    private static GameObject Cell(Image icon) =>
+        icon.transform.parent != null ? icon.transform.parent.gameObject : icon.gameObject;
+
     private void Refresh()
     {
         if (timerText != null && game != null)
             timerText.text = GameOverPanel.FormatTime(game.ElapsedTime);
 
-        int shown = 0;
-        if (relics != null)
-            foreach (RelicData relic in relics.Owned)
-            {
-                if (relic == null || shown >= relicIcons.Length)
-                    continue;
-                relicIcons[shown].sprite = relic.icon;
-                relicIcons[shown].enabled = relic.icon != null;
-                shown++;
-            }
-        for (int i = shown; i < relicIcons.Length; i++)
-            if (relicIcons[i] != null)
-                relicIcons[i].enabled = false;
+        RefreshRelics();
 
         var held = weapons != null ? weapons.Weapons : null;
         for (int i = 0; i < statRows.Length; i++)

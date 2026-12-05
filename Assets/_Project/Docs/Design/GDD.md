@@ -155,6 +155,8 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
   (user). [DECIDED] (user 2026-12-05, round 2) every item box the same size (weapons, artifacts, relics, table
   icons); health bar stays visible, dimmed by the veil; damage table spans from the top of Continue to the bottom of
   Quit; buttons + damage plates + table frame = grim cracked grey stone with skulls (pixel art in code).
+  [DECIDED] (user 2026-12-05, round 3) relics: no boxes, just the icons on a slight dark disc (like the in-game relic
+  row), same 4-column grid, no limit: the grid grows with the relics held (scales down to stay on screen).
   [PROPOSAL] Rest of the gameplay HUD hidden while open, music muffled (same low-pass as level-up), stats shown as
   "4,321 dmg" / "38.2 DPS" (damage = HP actually removed, overkill not counted; DPS = damage / time since pickup,
   paused time not counted). Not openable during level-up, relic chest, boss reward or game over.

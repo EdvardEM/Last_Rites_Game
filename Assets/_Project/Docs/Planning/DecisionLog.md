@@ -2,6 +2,14 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-05 — Pause menu, round 3: relic grid (from user)
+
+- [DECIDED] Relics in the pause menu: no boxes, only the icons, each on a slight dark disc like the in-game relic
+  row. Same 4-column grid. No limit on how many it shows: it grows with the relics held.
+- [PROPOSAL] Cells exist only for owned relics (no empty slots). 12 cells are pre-made; more are cloned from the
+  first when the menu opens (game frozen, so no hitch). When the rows would pass 40 px above the screen bottom the
+  grid scales down to fit (30 relics = 8 rows at 0.49x, MCP-checked).
+
 ## 2026-12-05 — Pause menu, round 2 (from user)
 
 - [DECIDED] Weapon and artifact boxes the same size: every item box in the menu is now 104 px (weapons, artifacts,

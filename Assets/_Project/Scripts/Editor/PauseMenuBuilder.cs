@@ -19,7 +19,7 @@ public static class PauseMenuBuilder
     private const float SlotSize = 104f, SlotGap = 24f, SlotIcon = 70f;
     private const float LeftX = 56f, WeaponRowY = -210f, ArtifactRowY = -380f;
     private const int RelicCols = 4, RelicRows = 3;
-    private const float RelicSize = SlotSize, RelicGap = SlotGap, RelicIcon = SlotIcon, RelicX = LeftX, RelicY = -550f;
+    private const float RelicSize = SlotSize, RelicGap = SlotGap, RelicIcon = 84f, RelicX = LeftX, RelicY = -550f;
     private const float ButtonW = 560f, ButtonH = 100f;
     private static readonly float[] ButtonY = { -258f, -526f, -783f };
     // Table: top of Continue to bottom of Quit. Art T_PauseTable is 297 x 313 px shown 2x.
@@ -83,25 +83,41 @@ public static class PauseMenuBuilder
         SetRef(weaponsHud, "upgradeSettings", upgradeSettings);
         SetRef(artifactsHud, "artifacts", artifactInv);
 
-        // Left: relic grid, frames always shown.
+        // Left: relic grid = bare icons on a soft dark disc (like the in-game relic row), 4 columns, no frames,
+        // no empty cells. PauseMenu clones more cells when needed and shrinks the grid to fit.
         var grid = Child<RectTransform>(p, "Relics");
         Place(grid, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(RelicX, RelicY),
               new Vector2(RelicCols * RelicSize + (RelicCols - 1) * RelicGap, RelicRows * RelicSize + (RelicRows - 1) * RelicGap));
+        var layout = Comp<GridLayoutGroup>(grid.gameObject);
+        layout.cellSize = new Vector2(RelicSize, RelicSize);
+        layout.spacing = new Vector2(RelicGap, RelicGap);
+        layout.startCorner = GridLayoutGroup.Corner.UpperLeft;
+        layout.startAxis = GridLayoutGroup.Axis.Horizontal;
+        layout.childAlignment = TextAnchor.UpperLeft;
+        layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        layout.constraintCount = RelicCols;
+        var shadowSprite = AssetDatabase.LoadAssetAtPath<Sprite>(ItemIconGenerator.IconShadowPath);
         var relicIcons = new Image[RelicCols * RelicRows];
         for (int i = 0; i < relicIcons.Length; i++)
         {
-            int col = i % RelicCols, row = i / RelicCols;
-            var cell = Child<Image>(grid, "Relic" + i);
-            Place(cell.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                  new Vector2(col * (RelicSize + RelicGap), -row * (RelicSize + RelicGap)), new Vector2(RelicSize, RelicSize));
-            cell.sprite = weaponFrame;
-            cell.color = Color.white;
-            cell.raycastTarget = false;
-            var icon = Child<Image>(cell.transform, "Icon");
-            Place(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), new Vector2(RelicIcon, RelicIcon));
+            var cell = Child<RectTransform>(grid, "Relic" + i);
+            var oldFrame = cell.GetComponent<Image>(); // earlier version: framed cell
+            if (oldFrame != null)
+                Object.DestroyImmediate(oldFrame);
+            cell.localScale = Vector3.one;
+            var shadow = Child<Image>(cell, "Shadow");
+            Place(shadow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -3f), new Vector2(RelicIcon * 1.3f, RelicIcon * 1.3f));
+            shadow.sprite = shadowSprite;
+            shadow.color = Color.white;
+            shadow.raycastTarget = false;
+            var icon = Child<Image>(cell, "Icon");
+            Place(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(RelicIcon, RelicIcon));
             icon.preserveAspect = true;
             icon.raycastTarget = false;
-            icon.enabled = false;
+            icon.enabled = true;
+            shadow.transform.SetSiblingIndex(0);
+            icon.transform.SetSiblingIndex(1);
+            cell.gameObject.SetActive(false);
             relicIcons[i] = icon;
         }
 
@@ -167,6 +183,8 @@ public static class PauseMenuBuilder
         so.FindProperty("continueButton").objectReferenceValue = cont;
         so.FindProperty("restartButton").objectReferenceValue = restart;
         so.FindProperty("quitButton").objectReferenceValue = quit;
+        so.FindProperty("relicGrid").objectReferenceValue = grid;
+        so.FindProperty("relicMaxHeight").floatValue = 1080f + RelicY - 40f; // to 40 px above the bottom
         SerializedProperty icons = so.FindProperty("relicIcons");
         icons.arraySize = relicIcons.Length;
         for (int i = 0; i < relicIcons.Length; i++)
