@@ -12,6 +12,8 @@ using UnityEngine.UI;
 /// weapon its total damage + average DPS on the right (WeaponInstance.TotalDamage / AverageDps).
 /// Lives on HUD/PauseMenu (always active, reads the key); the visible part is the "Panel" child.
 /// Not opened during game over, level-up, relic chest or boss reward (those pause the game themselves).
+/// Hovering a weapon, artifact or relic (PauseTooltipTarget) shows a small tooltip beside it: name (rarity colour),
+/// a short line (rarity + upgrades / level) and what it does (WeaponData / RelicData description, artifact bonus).
 /// Built by Tools/Survivors/Build Pause Menu (PauseMenuBuilder). Texts are written only when the menu opens.
 /// </summary>
 public class PauseMenu : MonoBehaviour
@@ -42,10 +44,19 @@ public class PauseMenu : MonoBehaviour
     [Tooltip("Gameplay HUD parts hidden while the menu is open (they sit under the menu rows). Restored as they were.")]
     [SerializeField] private GameObject[] hideWhileOpen = new GameObject[0];
 
+    [Header("Tooltip")]
+    [SerializeField] private RectTransform tooltip;
+    [SerializeField] private Text tooltipTitle;
+    [SerializeField] private Text tooltipSub;
+    [SerializeField] private Text tooltipBody;
+    [Tooltip("Gap (canvas px) between the hovered box and the tooltip.")]
+    [SerializeField] private float tooltipGap = 14f;
+
     [Header("Refs")]
     [SerializeField] private GameManager game;
     [SerializeField] private PlayerWeapons weapons;
     [SerializeField] private RelicInventory relics;
+    [SerializeField] private ArtifactInventory artifacts;
     [SerializeField] private LevelUpController levelUp;
     [SerializeField] private UpgradeSettings upgradeSettings;
 
@@ -55,6 +66,8 @@ public class PauseMenu : MonoBehaviour
 
     private float resumeTimeScale = 1f;
     private readonly List<Image> relicCells = new();
+    private readonly List<RelicData> shownRelics = new();
+    private PauseTooltipTarget tooltipOwner;
     private bool[] hiddenWasActive;
 
     public bool IsOpen => panel != null && panel.activeSelf;
@@ -139,6 +152,7 @@ public class PauseMenu : MonoBehaviour
 
     private void Close()
     {
+        HideTooltip(null);
         panel.SetActive(false);
         IsPaused = false;
         if (hiddenWasActive != null)
@@ -153,6 +167,7 @@ public class PauseMenu : MonoBehaviour
     private void RefreshRelics()
     {
         int shown = 0;
+        shownRelics.Clear();
         if (relics != null && relicCells.Count > 0)
             foreach (RelicData relic in relics.Owned)
             {
@@ -167,7 +182,15 @@ public class PauseMenu : MonoBehaviour
                 }
                 relicCells[shown].sprite = relic.icon;
                 relicCells[shown].enabled = true;
-                Cell(relicCells[shown]).SetActive(true);
+                GameObject cell = Cell(relicCells[shown]);
+                cell.SetActive(true);
+                if (cell.TryGetComponent(out PauseTooltipTarget target))
+                {
+                    target.menu = this;
+                    target.kind = PauseTooltipTarget.Kind.Relic;
+                    target.index = shown;
+                }
+                shownRelics.Add(relic);
                 shown++;
             }
         for (int i = shown; i < relicCells.Count; i++)
@@ -183,6 +206,92 @@ public class PauseMenu : MonoBehaviour
         float height = rows * layout.cellSize.y + Mathf.Max(0, rows - 1) * layout.spacing.y;
         float scale = height > relicMaxHeight && height > 0f ? relicMaxHeight / height : 1f;
         relicGrid.localScale = new Vector3(scale, scale, 1f);
+    }
+
+    // ---------- tooltip ----------
+
+    /// <summary>Shows the tooltip for the hovered item beside its box. Empty slots show nothing.</summary>
+    public void ShowTooltip(PauseTooltipTarget target)
+    {
+        if (tooltip == null || target == null || !IsOpen || !Describe(target, out string title, out Color titleColor, out string sub, out string body))
+        {
+            HideTooltip(null);
+            return;
+        }
+        tooltipOwner = target;
+        tooltipTitle.text = title;
+        tooltipTitle.color = titleColor;
+        tooltipSub.text = sub;
+        tooltipSub.gameObject.SetActive(!string.IsNullOrEmpty(sub));
+        tooltipBody.text = body;
+        tooltipBody.gameObject.SetActive(!string.IsNullOrEmpty(body));
+        tooltip.gameObject.SetActive(true);
+        LayoutRebuilder.ForceRebuildLayoutImmediate(tooltip);
+        Place((RectTransform)target.transform);
+    }
+
+    /// <summary>Hides the tooltip if <paramref name="target"/> owns it (null = always).</summary>
+    public void HideTooltip(PauseTooltipTarget target)
+    {
+        if (target != null && target != tooltipOwner)
+            return;
+        tooltipOwner = null;
+        if (tooltip != null)
+            tooltip.gameObject.SetActive(false);
+    }
+
+    private bool Describe(PauseTooltipTarget t, out string title, out Color titleColor, out string sub, out string body)
+    {
+        title = sub = body = "";
+        titleColor = new Color(0.93f, 0.86f, 0.72f);
+        switch (t.kind)
+        {
+            case PauseTooltipTarget.Kind.Weapon:
+                if (weapons == null || t.index >= weapons.Weapons.Count)
+                    return false;
+                WeaponInstance w = weapons.Weapons[t.index];
+                title = WeaponSlotsHud.Describe(w);
+                if (upgradeSettings != null)
+                    titleColor = upgradeSettings.RarityColor(w.Rarity);
+                sub = w.Rarity.ToString();
+                body = w.Data.description;
+                return true;
+            case PauseTooltipTarget.Kind.Artifact:
+                if (artifacts == null || t.index >= artifacts.Owned.Count)
+                    return false;
+                ArtifactInventory.Held a = artifacts.Owned[t.index];
+                title = a.data.displayName;
+                titleColor = artifacts.CardColor;
+                sub = a.level >= a.data.MaxLevel ? "MAX" : $"Lv {a.level} / {a.data.MaxLevel}";
+                body = $"{a.data.statLabel} {a.data.BonusText(a.level)}";
+                return true;
+            default:
+                if (t.index >= shownRelics.Count)
+                    return false;
+                RelicData r = shownRelics[t.index];
+                title = r.displayName;
+                if (upgradeSettings != null)
+                    titleColor = upgradeSettings.RarityColor(r.rarity);
+                body = r.description;
+                return true;
+        }
+    }
+
+    /// <summary>Right of the box for the left column, left of it for the damage table; kept inside the screen.</summary>
+    private void Place(RectTransform box)
+    {
+        var corners = new Vector3[4]; // bl, tl, tr, br (world = screen px on an overlay canvas)
+        box.GetWorldCorners(corners);
+        float scale = tooltip.lossyScale.x;
+        bool toRight = corners[0].x < Screen.width * 0.5f;
+        tooltip.pivot = new Vector2(toRight ? 0f : 1f, 1f);
+        Vector3 anchor = toRight ? corners[2] : corners[1];
+        tooltip.position = anchor + new Vector3((toRight ? 1f : -1f) * tooltipGap * scale, 0f, 0f);
+
+        tooltip.GetWorldCorners(corners);
+        float below = -corners[0].y + 8f * scale;
+        if (below > 0f)
+            tooltip.position += new Vector3(0f, below, 0f);
     }
 
     private static GameObject Cell(Image icon) =>

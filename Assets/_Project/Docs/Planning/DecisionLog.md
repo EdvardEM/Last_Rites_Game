@@ -2,6 +2,18 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-05 — Pause menu, round 4: hover tooltips (from user)
+
+- [DECIDED] Relic icons a tiny bit smaller than the boxes (96 px in 104 px cells).
+- [DECIDED] Hovering a weapon, artifact or relic shows a small description of what it does.
+- [PROPOSAL] Pause menu only (in play the mouse aims, so HUD hovers would fire all the time). Covers the weapon +
+  artifact slots, relic icons and the damage-table weapon icons. Tooltip = dark card with a grey edge beside the box
+  (right of it on the left side, left of it for the table): name in rarity colour (artifacts: artifact colour), a
+  short grey line (weapon rarity / artifact "Lv 2 / 6" or "MAX"; none for relics), then the description
+  (WeaponData / RelicData `description`; artifacts: "Knockback +20%" total bonus). Empty slots show nothing.
+- Cursed Grimoire description "for 3 s" was stale (books stay 5 s, user-tuned, and Duration grows it): now
+  "Two books circle you. Hit all they touch."
+
 ## 2026-12-05 — Pause menu, round 3: relic grid (from user)
 
 - [DECIDED] Relics in the pause menu: no boxes, only the icons, each on a slight dark disc like the in-game relic

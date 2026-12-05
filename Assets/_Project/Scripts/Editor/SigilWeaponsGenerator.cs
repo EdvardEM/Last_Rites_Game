@@ -43,7 +43,7 @@ public static class SigilWeaponsGenerator
         WeaponData grimoireData = Weapon("CursedGrimoire", w =>
         {
             w.displayName = "Cursed Grimoire";
-            w.description = "Two books circle you\nfor 3 s. Hit all they touch.";
+            w.description = "Two books circle you.\nHit all they touch.";
             w.projectilePrefab = book;
             w.firePattern = WeaponFirePattern.Orbit;
             w.baseStats = new WeaponStats

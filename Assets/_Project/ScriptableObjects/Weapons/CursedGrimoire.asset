@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Cursed Grimoire
   icon: {fileID: 21300000, guid: 30d45fda1b447584eac96196d05effd4, type: 3}
-  description: 'Two books circle you
+  description: 'Two books circle you.
 
-    for 3 s. Hit all they touch.'
+    Hit all they touch.'
   projectilePrefab: {fileID: 3033100059939398126, guid: 4d36b3a70489aaf40b9d0d6251e86191, type: 3}
   firePattern: 1
   baseStats:

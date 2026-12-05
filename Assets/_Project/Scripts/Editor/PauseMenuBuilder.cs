@@ -19,7 +19,7 @@ public static class PauseMenuBuilder
     private const float SlotSize = 104f, SlotGap = 24f, SlotIcon = 70f;
     private const float LeftX = 56f, WeaponRowY = -210f, ArtifactRowY = -380f;
     private const int RelicCols = 4, RelicRows = 3;
-    private const float RelicSize = SlotSize, RelicGap = SlotGap, RelicIcon = SlotSize, RelicX = LeftX, RelicY = -550f;
+    private const float RelicSize = SlotSize, RelicGap = SlotGap, RelicIcon = SlotSize - 8f, RelicX = LeftX, RelicY = -550f;
     private const float ButtonW = 560f, ButtonH = 100f;
     private static readonly float[] ButtonY = { -258f, -526f, -783f };
     // Table: top of Continue to bottom of Quit. Art T_PauseTable is 297 x 313 px shown 2x.
@@ -71,8 +71,8 @@ public static class PauseMenuBuilder
         timer.text = "00:00";
 
         // Left: weapon + artifact rows (same components as the HUD rows, own slots).
-        var weaponsHud = Row<WeaponSlotsHud>(p, "Weapons", WeaponRowY, weaponFrame, glow, font);
-        var artifactsHud = Row<ArtifactSlotsHud>(p, "Artifacts", ArtifactRowY, artifactFrame, glow, font);
+        var weaponsHud = Row<WeaponSlotsHud>(p, "Weapons", WeaponRowY, weaponFrame, glow, font, menu, PauseTooltipTarget.Kind.Weapon);
+        var artifactsHud = Row<ArtifactSlotsHud>(p, "Artifacts", ArtifactRowY, artifactFrame, glow, font, menu, PauseTooltipTarget.Kind.Artifact);
         var hudWeapons = hud.GetComponentInChildren<WeaponSlotsHud>(true);
         var upgradeSettings = hudWeapons != null
             ? new SerializedObject(hudWeapons).FindProperty("upgradeSettings").objectReferenceValue as UpgradeSettings
@@ -113,8 +113,9 @@ public static class PauseMenuBuilder
             var icon = Child<Image>(cell, "Icon");
             Place(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(RelicIcon, RelicIcon));
             icon.preserveAspect = true;
-            icon.raycastTarget = false;
+            icon.raycastTarget = true; // hover -> tooltip
             icon.enabled = true;
+            Target(cell.gameObject, menu, PauseTooltipTarget.Kind.Relic, i);
             shadow.transform.SetSiblingIndex(0);
             icon.transform.SetSiblingIndex(1);
             cell.gameObject.SetActive(false);
@@ -150,6 +151,8 @@ public static class PauseMenuBuilder
 
             var slot = SlotCell(row, "Icon", weaponFrame, glow, font, SlotSize, SlotIcon);
             Place((RectTransform)slot.frame.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(6f, 0f), new Vector2(SlotSize, SlotSize));
+            slot.frame.raycastTarget = true;
+            Target(slot.frame.gameObject, menu, PauseTooltipTarget.Kind.Weapon, i);
 
             var stats = Child<Image>(row, "Stats");
             float plateX = SlotSize + 18f, plateW = innerW - plateX;
@@ -177,6 +180,43 @@ public static class PauseMenuBuilder
             r.FindPropertyRelative("damage").objectReferenceValue = dmg;
             r.FindPropertyRelative("dps").objectReferenceValue = dps;
         }
+
+        // Tooltip: dark grim card beside the hovered item, sized to its text, never catches the pointer.
+        var tip = Child<Image>(p, "Tooltip");
+        tip.rectTransform.anchorMin = tip.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        tip.rectTransform.pivot = new Vector2(0f, 1f);
+        tip.rectTransform.sizeDelta = new Vector2(TooltipW, 0f);
+        tip.rectTransform.localScale = Vector3.one;
+        tip.sprite = null;
+        tip.color = new Color(0.06f, 0.05f, 0.06f, 0.97f);
+        tip.raycastTarget = false;
+        var tipEdge = Comp<Outline>(tip.gameObject);
+        tipEdge.effectColor = new Color(0.5f, 0.5f, 0.53f, 0.95f);
+        tipEdge.effectDistance = new Vector2(2f, -2f);
+        tipEdge.useGraphicAlpha = false;
+        var vlg = Comp<VerticalLayoutGroup>(tip.gameObject);
+        vlg.padding = new RectOffset(18, 18, 14, 16);
+        vlg.spacing = 4f;
+        vlg.childAlignment = TextAnchor.UpperLeft;
+        vlg.childControlWidth = vlg.childControlHeight = true;
+        vlg.childForceExpandWidth = true;
+        vlg.childForceExpandHeight = false;
+        var fit = Comp<ContentSizeFitter>(tip.gameObject);
+        fit.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+        fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        var tipTitle = TipText(tip.transform, "Title", font, 30, Bone);
+        var tipSub = TipText(tip.transform, "Sub", font, 20, new Color(0.62f, 0.62f, 0.66f));
+        var tipBody = TipText(tip.transform, "Body", font, 24, new Color(0.86f, 0.82f, 0.74f));
+        tipTitle.transform.SetSiblingIndex(0);
+        tipSub.transform.SetSiblingIndex(1);
+        tipBody.transform.SetSiblingIndex(2);
+        tip.transform.SetAsLastSibling();
+        tip.gameObject.SetActive(false);
+        so.FindProperty("tooltip").objectReferenceValue = tip.rectTransform;
+        so.FindProperty("tooltipTitle").objectReferenceValue = tipTitle;
+        so.FindProperty("tooltipSub").objectReferenceValue = tipSub;
+        so.FindProperty("tooltipBody").objectReferenceValue = tipBody;
+        so.FindProperty("artifacts").objectReferenceValue = artifactInv;
 
         so.FindProperty("panel").objectReferenceValue = panel.gameObject;
         so.FindProperty("timerText").objectReferenceValue = timer;
@@ -216,7 +256,8 @@ public static class PauseMenuBuilder
 
     // ---------- pieces ----------
 
-    private static T Row<T>(Transform parent, string name, float y, Sprite frame, Sprite glow, Font font) where T : MonoBehaviour
+    private static T Row<T>(Transform parent, string name, float y, Sprite frame, Sprite glow, Font font,
+                            PauseMenu menu, PauseTooltipTarget.Kind kind) where T : MonoBehaviour
     {
         var row = Child<RectTransform>(parent, name);
         Place(row, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(LeftX, y), new Vector2(4 * SlotSize + 3 * SlotGap, SlotSize));
@@ -228,6 +269,8 @@ public static class PauseMenuBuilder
         {
             var slot = SlotCell(row, "Slot" + i, frame, glow, font, SlotSize, SlotIcon);
             Place((RectTransform)slot.frame.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(i * (SlotSize + SlotGap), 0f), new Vector2(SlotSize, SlotSize));
+            slot.frame.raycastTarget = true; // hover -> tooltip
+            Target(slot.frame.gameObject, menu, kind, i);
             SerializedProperty s = slots.GetArrayElementAtIndex(i);
             s.FindPropertyRelative("frame").objectReferenceValue = slot.frame;
             s.FindPropertyRelative("label").objectReferenceValue = slot.label;
@@ -324,6 +367,35 @@ public static class PauseMenuBuilder
         var shadow = Comp<Shadow>(t.gameObject);
         shadow.effectColor = new Color(0f, 0f, 0f, 0.9f);
         shadow.effectDistance = new Vector2(2f, -2f);
+        return t;
+    }
+
+    private const float TooltipW = 400f;
+
+    private static void Target(GameObject go, PauseMenu menu, PauseTooltipTarget.Kind kind, int index)
+    {
+        var t = Comp<PauseTooltipTarget>(go);
+        t.menu = menu;
+        t.kind = kind;
+        t.index = index;
+        EditorUtility.SetDirty(t);
+    }
+
+    private static Text TipText(Transform parent, string name, Font font, int size, Color color)
+    {
+        var t = Child<Text>(parent, name);
+        t.font = font;
+        t.fontSize = size;
+        t.alignment = TextAnchor.UpperLeft;
+        t.color = color;
+        t.horizontalOverflow = HorizontalWrapMode.Wrap;
+        t.verticalOverflow = VerticalWrapMode.Overflow;
+        t.lineSpacing = 0.95f;
+        t.raycastTarget = false;
+        t.text = "";
+        var shadow = Comp<Shadow>(t.gameObject);
+        shadow.effectColor = new Color(0f, 0f, 0f, 0.9f);
+        shadow.effectDistance = new Vector2(1.5f, -1.5f);
         return t;
     }
 
