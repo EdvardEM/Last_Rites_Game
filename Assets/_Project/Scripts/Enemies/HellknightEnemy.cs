@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.AI;
 
 /// <summary>
 /// Hellknight (Enemies.md 4.5): armoured post-boss elite. Chases like an Imp. Player within
@@ -6,6 +7,8 @@ using UnityEngine;
 /// dashes in a straight line -> fire stomp where the dash ends. The dash hits the player once.
 /// The dash stops dashOvershoot past the locked aim point (or after dashTime), so the stomp lands
 /// where the player stood: side-step out of the line to dodge both.
+/// Floor warning (LineTelegraph): lane = where the dash hits, end disc = the stomp. Red fill runs
+/// along the lane over the telegraph; dash length is locked at aim lock, so the lane is exact.
 /// Spawns only after the first boss kill (EnemyData.requiresBossKill).
 /// </summary>
 public class HellknightEnemy : Enemy
@@ -51,6 +54,10 @@ public class HellknightEnemy : Enemy
     [ColorUsage(false, true)] [SerializeField] private Color telegraphGlow = new(2.5f, 0.25f, 0.08f);
     [SerializeField] private float pulseRate = 8f;
 
+    [Header("Warning")]
+    [Tooltip("Floor warning while charging (Survivors/LineTelegraph). Lane half-width = max(dashHitRadius, player hurtbox + knight body radius); end disc = stompRadius. Empty = no warning.")]
+    [SerializeField] private Material telegraphMaterial;
+
     [Header("Model (HellknightModelGenerator)")]
     [Tooltip("The red eye behind the visor slit. Flashes brighter when the charge starts. Optional.")]
     [SerializeField] private Renderer eye;
@@ -77,6 +84,12 @@ public class HellknightEnemy : Enemy
     private Animator animator;
     private MaterialPropertyBlock eyeBlock;
     private float eyeFlashTimer;
+    private LineTelegraph telegraph;
+    private CapsuleCollider body;
+    private PlayerContactSensor playerHurtbox;
+    private float plannedLength;
+    private float laneHalfWidth;
+    private Vector3 dashStart;
 
     public bool IsCharging => state == State.Telegraph || state == State.Dash;
 
@@ -92,6 +105,22 @@ public class HellknightEnemy : Enemy
         animator = GetComponentInChildren<Animator>();
         if (renderers.Length > 0 && renderers[0].sharedMaterial != null && renderers[0].sharedMaterial.HasProperty(BaseColorProp))
             bodyColor = renderers[0].sharedMaterial.GetColor(BaseColorProp);
+        body = GetComponent<CapsuleCollider>();
+        // Own scene object, made after base.Awake so the glow / hit flash never tint it.
+        if (telegraphMaterial != null)
+            telegraph = LineTelegraph.Create(name + "_DashWarning", telegraphMaterial);
+    }
+
+    private void OnDisable()
+    {
+        if (telegraph != null)
+            telegraph.Hide();
+    }
+
+    private void OnDestroy()
+    {
+        if (telegraph != null)
+            Destroy(telegraph.gameObject);
     }
 
     protected override void OnSpawned()
@@ -103,6 +132,10 @@ public class HellknightEnemy : Enemy
         StopEyeFlash();
         if (playerHealth == null || playerHealth.transform != target)
             playerHealth = target != null ? target.GetComponent<PlayerHealth>() : null;
+        if (playerHurtbox == null || playerHurtbox.transform != target)
+            playerHurtbox = target != null ? target.GetComponent<PlayerContactSensor>() : null;
+        if (telegraph != null)
+            telegraph.Hide();
     }
 
     protected override void Update()
@@ -126,7 +159,12 @@ public class HellknightEnemy : Enemy
                 TickFlash();
                 stateTimer -= dt;
                 if (stateTimer > telegraphTime * (1f - aimTrackFraction))
+                {
                     AimAtTarget();
+                    PlanDash(); // lane follows the aim until it locks
+                }
+                if (telegraph != null)
+                    telegraph.SetProgress(1f - Mathf.Clamp01(stateTimer / telegraphTime), 0f);
                 if (stateTimer <= 0f)
                     StartDash();
                 break;
@@ -187,6 +225,40 @@ public class HellknightEnemy : Enemy
             agent.isStopped = true;
             agent.velocity = Vector3.zero;
         }
+        laneHalfWidth = LaneHalfWidth();
+        PlanDash();
+    }
+
+    /// <summary>
+    /// Dash length from the current aim: player's spot along the line + overshoot, capped at
+    /// dashSpeed x dashTime, cut short where the NavMesh ends (wall, pillar), like agent.Move does.
+    /// Moves the floor warning to match.
+    /// </summary>
+    private void PlanDash()
+    {
+        Vector3 start = transform.position;
+        float toTarget = Vector3.Dot(FlatToTarget(), dashDir);
+        plannedLength = Mathf.Min(dashSpeed * dashTime, Mathf.Max(0f, toTarget) + dashOvershoot);
+        if (NavMesh.Raycast(start, start + dashDir * plannedLength, out NavMeshHit hit, NavMesh.AllAreas))
+            plannedLength = hit.distance;
+        if (telegraph != null)
+            telegraph.Place(start, dashDir, plannedLength, laneHalfWidth, stompRadius);
+    }
+
+    /// <summary>
+    /// Flat distance from the dash line that gets hit: the dash check (dashHitRadius) or body contact
+    /// (player hurtbox + knight capsule; contact counts as the dash hit), whichever reaches further.
+    /// </summary>
+    private float LaneHalfWidth()
+    {
+        float knightRadius = 0.5f;
+        if (body != null)
+        {
+            Vector3 s = body.transform.lossyScale;
+            knightRadius = body.radius * Mathf.Max(Mathf.Abs(s.x), Mathf.Abs(s.z));
+        }
+        float contact = playerHurtbox != null ? playerHurtbox.Radius + knightRadius : 0f;
+        return Mathf.Max(dashHitRadius, contact);
     }
 
     private void StartDash()
@@ -194,9 +266,11 @@ public class HellknightEnemy : Enemy
         state = State.Dash;
         stateTimer = dashTime;
         dashHit = false;
-        // Aim is locked now: run to the player's current spot + overshoot.
-        float toTarget = Vector3.Dot(FlatToTarget(), dashDir);
-        dashRemaining = Mathf.Min(dashSpeed * dashTime, Mathf.Max(0f, toTarget) + dashOvershoot);
+        // Length was locked with the aim (PlanDash), so the dash matches the floor warning.
+        dashRemaining = plannedLength;
+        dashStart = transform.position;
+        if (telegraph != null)
+            telegraph.SetProgress(1f, 0f);
     }
 
     private void TickDash(float dt)
@@ -216,6 +290,12 @@ public class HellknightEnemy : Enemy
         }
         if (dashRemaining <= 0.01f)
             stateTimer = 0f;
+        if (telegraph != null)
+        {
+            Vector3 travelled = transform.position - dashStart;
+            travelled.y = 0f;
+            telegraph.SetProgress(1f, travelled.magnitude / Mathf.Max(0.01f, plannedLength));
+        }
 
         if (!dashHit && playerHealth != null && FlatToTarget().sqrMagnitude <= dashHitRadius * dashHitRadius)
         {
@@ -229,6 +309,8 @@ public class HellknightEnemy : Enemy
 
     private void Stomp()
     {
+        if (telegraph != null)
+            telegraph.Hide();
         Vector3 center = transform.position;
         if (ExplosionPool.Instance != null)
             ExplosionPool.Instance.Play(center + Vector3.up * 0.3f, stompRadius);
@@ -265,6 +347,8 @@ public class HellknightEnemy : Enemy
         SetGlow(false);
         SetChargeAnim(false);
         StopEyeFlash();
+        if (telegraph != null)
+            telegraph.Hide();
         base.Die();
     }
 

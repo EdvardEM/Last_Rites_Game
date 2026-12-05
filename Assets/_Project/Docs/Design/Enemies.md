@@ -155,6 +155,13 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
   (`ContactDamage` returns dash damage while dashing, so contact sensor + i-frames never swallow it).
 - [PROPOSAL, built] Dash length = distance to player's spot at aim lock + 1 m overshoot (max 12 m = 12 m/s x 1 s).
   Full 12 m dash overshot a standing player, so the stomp never landed. Now stomp lands where player stood: side-step to dodge both.
+  (2026-12-05: length is now really locked at aim lock, it was measured at dash start, ~0.18 s later; also cut where
+  the NavMesh ends, like `agent.Move`.)
+- [DECIDED] (user 2026-12-05) Charge floor warning = expanding red line: lane from the knight to the dash end, red
+  fill runs along it over the 0.6 s wind-up and reaches the end as the dash starts. Lane half-width = where the dash
+  hits the player's centre: max(`dashHitRadius` 1.1, player hurtbox 0.8 + knight body 0.5) = 1.3 m (elite scale
+  widens it). Stomp circle (2 m) at the end, own border; during the dash the lane behind the knight clears and the
+  stomp circle fills, full when the stomp lands. Lane follows the aim, freezes at aim lock.
 - [PROPOSAL, built] Fire stomp 15 x run damage mult in 2 m (player only, no enemy damage), pooled explosion VFX.
   Then 0.5 s recover, charge cooldown 3 s. Tuning on `HellknightEnemy` component of the prefab.
 - MCP-tested: 0 of 200 spawns before boss kill. After kill: 15.6% / 24.5% / 41.3% of spawns at +0 / +5 / +20 min.

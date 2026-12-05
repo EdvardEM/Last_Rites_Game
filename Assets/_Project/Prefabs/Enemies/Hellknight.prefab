@@ -2598,6 +2598,7 @@ MonoBehaviour:
   recoverTime: 0.5
   telegraphGlow: {r: 2.5, g: 0.25, b: 0.08, a: 1}
   pulseRate: 8
+  telegraphMaterial: {fileID: 2100000, guid: 3e6569aad11e4b6498580ceeb4b476cf, type: 2}
   eye: {fileID: 4861733499769660728}
   eyeTrail: {fileID: 5506299236354370189}
   eyeColor: {r: 6, g: 0.45, b: 0.25, a: 1}

@@ -28,14 +28,20 @@ public class BlastTelegraph : MonoBehaviour
     /// <summary>Creates a hidden telegraph object with the given material.</summary>
     public static BlastTelegraph Create(string name, Material material)
     {
-        if (container == null)
-            container = new GameObject("BlastWarnings").transform;
         var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
-        go.transform.SetParent(container, false);
+        go.transform.SetParent(WarningRoot(), false);
         var telegraph = go.AddComponent<BlastTelegraph>();
         telegraph.meshRenderer.sharedMaterial = material;
         go.SetActive(false);
         return telegraph;
+    }
+
+    /// <summary>Shared scene root for all enemy floor warnings (keeps the hierarchy tidy).</summary>
+    public static Transform WarningRoot()
+    {
+        if (container == null)
+            container = new GameObject("BlastWarnings").transform;
+        return container;
     }
 
     private void Awake()

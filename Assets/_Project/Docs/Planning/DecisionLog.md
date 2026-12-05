@@ -2,6 +2,17 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-05 — Hellknight charge warning line (from user)
+
+- [DECIDED] Same idea as the Bloater circle, but an expanding line: the Hellknight's charge shows a red line on the
+  floor where the dash will hit.
+- [PROPOSAL] Lane = capsule from the knight to the dash end, half-width 1.3 m (the dash hits within 1.1 m of the
+  player's centre, but body contact during the dash also deals dash damage: hurtbox 0.8 + knight 0.5). Red fill runs
+  along it over the wind-up. The 2 m stomp circle at the end has its own border, fills during the dash. Lane behind
+  the dashing knight clears.
+- [PROPOSAL] To keep the line honest the dash length now locks with the aim (as its tooltip already said) and is cut
+  where the NavMesh ends. Shader `Survivors/LineTelegraph` (`M_LineTelegraph`), component `LineTelegraph`.
+
 ## 2026-12-05 — Bloater fuse warning circle (from user)
 
 - [DECIDED] When a Bloater lights its fuse next to the player, a red circle on the floor shows where the blast hurts.
