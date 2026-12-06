@@ -9,11 +9,12 @@ using static ProceduralNoise;
 /// Prefabs/Weapons/CandleWisp.prefab in place (HomingProjectile, hit radius and the WeaponData
 /// reference stay):
 ///  - T_SoulFlameFaces: 64 x 64 point-filtered 2x2 flipbook, four 32 px ghost faces made of flame
-///    (flame tongues on top, wavy ghost tail below, dark brown eye + mouth hollows, brown outline,
-///    banded amber -> pale yellow core). Faces: scream, wail, grin, hollow stare.
+///    (flame tongues on top, wavy ghost tail below, dark navy eye + mouth hollows, deep blue outline,
+///    banded azure -> icy white core; blue since user 2026-12-06, was amber). Azure, not pure blue:
+///    the grade's split toning pushes blue toward violet. Faces: scream, wail, grin, hollow stare.
 ///  - "Face": local-space particles, one big face riding the wisp, faces cross-fade and rise a little.
 ///  - "Flames": world-space small face flames shed behind, rising and shrinking (the fire trail).
-///  - Root TrailRenderer -> M_WispTrail (Survivors/FogTrail tuned black: dark aura left behind).
+///  - Root TrailRenderer -> M_WispTrail (Survivors/FogTrail, dark azure head -> black: dark aura left behind).
 ///  - Old sphere "Visual" removed. Materials made once.
 /// Menu: Tools/Survivors/Build Candle Wisp.
 /// </summary>
@@ -33,7 +34,7 @@ public static class CandleWispGenerator
         var flame = MatOnce("M_SoulFlame", "Survivors/SoulFlameParticle", m => m.SetTexture("_MainTex", sheet));
         var trail = MatOnce("M_WispTrail", "Survivors/FogTrail", m =>
         {
-            m.SetColor("_HeadColor", new Color(0.16f, 0.06f, 0.05f, 1f)); // smouldering dark brown at the wisp
+            m.SetColor("_HeadColor", new Color(0.04f, 0.08f, 0.18f, 1f)); // dark azure smoulder at the wisp (user 2026-12-06: blue)
             m.SetColor("_TailColor", new Color(0f, 0f, 0f, 1f));
             m.SetFloat("_Opacity", 1f);
             m.SetFloat("_NoiseScale", 3f);
@@ -111,7 +112,7 @@ public static class CandleWispGenerator
         main.startSpeed = 0f;
         main.startSize = new ParticleSystem.MinMaxCurve(0.7f, 0.85f);
         main.startRotation = 0f; // faces stay upright
-        main.startColor = new ParticleSystem.MinMaxGradient(Color.white, new Color(1f, 0.85f, 0.75f));
+        main.startColor = new ParticleSystem.MinMaxGradient(Color.white, new Color(0.75f, 0.87f, 1f));
         main.simulationSpace = ParticleSystemSimulationSpace.Local;
         main.scalingMode = ParticleSystemScalingMode.Hierarchy;
         main.maxParticles = 12;
@@ -139,7 +140,7 @@ public static class CandleWispGenerator
         var col = ps.colorOverLifetime;
         col.enabled = true;
         var g = new Gradient();
-        g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(0.85f, 0.7f, 0.6f), 1f) },
+        g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(0.6f, 0.74f, 0.92f), 1f) },
                   new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.25f), new GradientAlphaKey(0.9f, 0.6f), new GradientAlphaKey(0f, 1f) });
         col.color = g;
 
@@ -191,7 +192,7 @@ public static class CandleWispGenerator
         var col = ps.colorOverLifetime;
         col.enabled = true;
         var g = new Gradient();
-        g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(0.55f, 0.3f, 0.22f), 1f) },
+        g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(0.22f, 0.33f, 0.56f), 1f) },
                   new[] { new GradientAlphaKey(0.9f, 0f), new GradientAlphaKey(0.7f, 0.5f), new GradientAlphaKey(0f, 1f) });
         col.color = g;
 
@@ -337,19 +338,19 @@ public static class CandleWispGenerator
 
             Color c;
             if (hole[x, y])
-                c = new Color(0.1f, 0.05f, 0.035f, 1f); // dark soul-brown hollow
+                c = new Color(0.025f, 0.04f, 0.09f, 1f); // dark navy hollow
             else if (edge)
-                c = new Color(0.32f, 0.13f, 0.06f, 0.92f); // brown outline
+                c = new Color(0.06f, 0.15f, 0.34f, 0.92f); // deep blue outline
             else
             {
                 // Heat: hottest low in the face, cooler toward the flame tips; pixel noise for texture.
                 float dx = (u - 0.5f) / 0.3f, dy = (v - 0.36f) / 0.45f;
                 float heat = 1f - Mathf.Sqrt(dx * dx + dy * dy);
                 heat += (Hash(x, y, 1501 + f) - 0.5f) * 0.25f + (Fbm(u, v * 0.6f, 4, 2, 1511 + f) - 0.5f) * 0.3f;
-                if (heat > 0.62f) c = new Color(1f, 0.86f, 0.52f);
-                else if (heat > 0.38f) c = new Color(1f, 0.6f, 0.17f);
-                else if (heat > 0.15f) c = new Color(0.86f, 0.33f, 0.07f);
-                else c = new Color(0.55f, 0.2f, 0.06f);
+                if (heat > 0.62f) c = new Color(0.82f, 0.95f, 1f);
+                else if (heat > 0.38f) c = new Color(0.36f, 0.76f, 1f);
+                else if (heat > 0.15f) c = new Color(0.12f, 0.46f, 0.9f);
+                else c = new Color(0.06f, 0.22f, 0.56f);
                 if (holeRim)
                     c *= 0.6f; // carved edge round the hollows
                 c.a = 1f;

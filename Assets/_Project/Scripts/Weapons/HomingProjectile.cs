@@ -1,8 +1,11 @@
 using UnityEngine;
 
 /// <summary>
-/// Flies toward the aim for a moment, then turns toward the nearest enemy it has not hit yet.
-/// Re-picks the target on a timer (cheap overlap query), not every frame.
+/// Flies toward the aim for a moment, then locks onto the nearest enemy it has not hit yet.
+/// Lock-on (default, user 2026-12-06): once an enemy is in seek range the projectile points straight at it
+/// every frame and keeps that target until it dies or is hit, so it never circles a close enemy.
+/// Without lock-on it turns at turnRate and re-picks the nearest target on a timer (old behaviour).
+/// Searches are a cheap overlap query on a timer, not every frame.
 /// </summary>
 public class HomingProjectile : Projectile
 {
@@ -10,7 +13,9 @@ public class HomingProjectile : Projectile
     [SerializeField] private float homingDelay = 0.2f;
     [Tooltip("Search radius for targets (m).")]
     [SerializeField] private float seekRadius = 9f;
-    [Tooltip("Max turn speed (degrees per second).")]
+    [Tooltip("Lock onto the first target in range and fly straight at it (no turn limit, no target switching).")]
+    [SerializeField] private bool lockOn = true;
+    [Tooltip("Max turn speed (degrees per second). Only used without lock-on.")]
     [SerializeField] private float turnRate = 300f;
     [SerializeField] private float retargetInterval = 0.15f;
 
@@ -34,8 +39,13 @@ public class HomingProjectile : Projectile
             return;
         }
 
+        bool lost = target == null || !target.IsAlive || alreadyHit.Contains(target);
+        if (lost)
+            target = null;
         retargetTimer -= dt;
-        if (retargetTimer <= 0f || target == null || !target.IsAlive || alreadyHit.Contains(target))
+        // Locked: search only while there is no target (every frame until one is found: lock-on must be instant).
+        // Unlocked: re-pick the nearest on the timer.
+        if (lockOn ? target == null : (retargetTimer <= 0f || lost))
         {
             retargetTimer = retargetInterval;
             target = FindNearest();
@@ -48,9 +58,14 @@ public class HomingProjectile : Projectile
         if (to.sqrMagnitude < 0.0001f)
             return;
 
-        direction = Vector3.RotateTowards(direction, to.normalized, turnRate * Mathf.Deg2Rad * dt, 0f);
-        direction.y = 0f;
-        direction.Normalize();
+        if (lockOn)
+            direction = to.normalized;
+        else
+        {
+            direction = Vector3.RotateTowards(direction, to.normalized, turnRate * Mathf.Deg2Rad * dt, 0f);
+            direction.y = 0f;
+            direction.Normalize();
+        }
         transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
     }
 

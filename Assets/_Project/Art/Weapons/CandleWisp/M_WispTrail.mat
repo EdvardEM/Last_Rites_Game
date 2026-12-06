@@ -30,7 +30,7 @@ Material:
     - _NoiseScale: 3
     - _Opacity: 1
     m_Colors:
-    - _HeadColor: {r: 0.16, g: 0.06, b: 0.05, a: 1}
+    - _HeadColor: {r: 0.04, g: 0.08, b: 0.18, a: 1}
     - _TailColor: {r: 0, g: 0, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -2,6 +2,17 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-06 — Candle Wisps: blue fire + lock-on homing (from user)
+
+- [DECIDED] Wisp fire is blue instead of red; everything else of the look stays. Done as an azure palette in
+  `CandleWispGenerator` (flipbook core icy white -> azure -> deep blue, navy hollows + outline, cool particle
+  tints, dark-azure trail head on `M_WispTrail`). Azure because the grade's split toning turns pure blue violet.
+- [DECIDED] Wisps lock onto an enemy as soon as one is in range and fly straight at it. Cause of the misses: turn
+  limit 300 deg/s at 14 m/s = 2.7 m turning circle, plus re-picking the nearest target every 0.15 s, so a wisp
+  circled close enemies until its 14 m range ran out. `HomingProjectile.lockOn` (default on): direction = straight
+  at the target each frame, target kept until it dies or is hit, search every frame while none. 0.2 s straight
+  launch (`homingDelay`) kept so volleys still fan out.
+
 ## 2026-12-05 — Fix: run timer missing from the HUD (from user)
 
 - Cause: `HUD/RunHud/Timer` box was 50 px tall, Metamorphous at size 40 needs 50.14 px per line, vertical

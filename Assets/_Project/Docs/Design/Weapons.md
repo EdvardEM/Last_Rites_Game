@@ -124,6 +124,10 @@ Spread of speed/damage = clear trade-offs (fast + weak vs slow + strong).
 
 Candle Wisps look (user 2026-12-03): fire shaped like ghost faces (particles, soul-sand inspired, own art), small
 face flames shed behind, black aura trail. Tech: `CandleWispGenerator` (see CLAUDE.md Tech).
+[DECIDED] (user 2026-12-06) Fire is **blue** (azure palette, was amber/red); everything else unchanged.
+[DECIDED] (user 2026-12-06) Homing **locks on**: once an enemy is in seek range (9 m, after the 0.2 s straight
+launch) the wisp targets it instantly and flies straight at it, no turn limit, no target switching until it dies
+or is hit. Old 300 deg/s turn limit = 2.7 m turning circle at 14 m/s, so wisps circled close enemies.
 
 Cursed Grimoire look (user 2026-12-03): detailed old, ruined, cracked evil book with an eye in the middle of the
 cover; foggy black + purple orbit trail. Tech: `GrimoireModelGenerator` (see CLAUDE.md Tech).
