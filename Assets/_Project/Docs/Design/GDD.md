@@ -83,6 +83,8 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
 - **Grimoire of Forbidden Knowledge** (Epic): +5% total weapon damage per 100 kills after pickup, max +25%.
 - **Unlimited Potential** (Rare): +10% EXP. **Enhanced Weaponry** (Legendary): +1 projectile on every weapon.
 - **Boots of Swiftness** (Rare): +25% move speed. **Lucky Devil** (Epic): higher rarity level-up cards more often.
+  **Vitality's Embrace** (Rare): regenerates 0.5 HP per second. **Gilded Fortune** (Rare): +25% gold gain
+  (user 2026-12-06).
 - **Mark of the Abyss** (Epic) [DECIDED 2026-12-06]: every weapon hit has a **5% chance** to make the hit enemy
   explode with the **Brimstone Bloater blast** (same look + sound). Hurts enemies within 4 m, the hit one included
   (60% of its max HP, min 40; bosses + elites use the min). Blast damage never rolls another blast. (Was: every
@@ -97,7 +99,8 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
   All 4 slots used -> only upgrades of held artifacts.
 - First pick = level 1. Each artifact can be **upgraded 5 times** (max level 6 = +18%). Creation: 1 upgrade (max +2).
 - **No rarity.** Flat value per level. Card + HUD use one artifact colour (`ArtifactSettings.cardColor`).
-- Nothing left to offer (4 held, all max) -> no 4th card.
+- Nothing left to offer (4 held, all max) -> a 4th weapon card instead: a level-up always shows 4 cards
+  (user 2026-12-06).
 - Artifacts, per level: **Ruin** +3% damage, **Knowledge** +3% EXP, **Expansion** +3% size, **Agility** +3% fire
   rate, **Vitality** +3% max HP (extra max HP also heals), **Creation** +1 projectile on every weapon, **Slaying** +3%
   damage vs bosses and elites, **Haste** +3% projectile flight speed, **Force** +10% knockback (user 2026-12-05,

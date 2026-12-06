@@ -99,8 +99,8 @@ All original, gothic themed, all ranged:
 | Weapon | Behaviour | Speed | Damage |
 |---|---|---|---|
 | Reliquary Crossbow | Single fast bolt toward cursor. | Very fast | Medium |
-| Stained-Glass Shards | Shotgun spread of 5 shards toward cursor. | Fast | Low each |
-| Censer Bomb | Lobbed arc onto cursor point, explodes in incense AoE cloud. | Slow | High (AoE) |
+| Stained-Glass Shards | Shotgun spread of 5 shards toward cursor. REMOVED from the pool (user 2026-12-06, assets kept). | Fast | Low each |
+| Censer Bomb | Lobbed arc onto cursor point, explodes in incense AoE cloud. REMOVED from the pool (user 2026-12-06, assets kept). | Slow | High (AoE) |
 | Candle Wisps | Launch toward cursor, then home on nearest enemy. | Medium | Low |
 | ~~Bell of Vespers~~ | Cut (user, M4). | — | — |
 | Blood Chalice | Big slow orb toward cursor, pierces everything. | Very slow | Very high |

@@ -3,7 +3,38 @@
 Build order. Each milestone = playable. Deadline: [OPEN] — ask user.
 MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
-## Handoff — session close 2026-12-06 (START HERE)
+## Handoff — session close 2026-12-06 evening (START HERE)
+
+Everything committed except `ProjectSettings/VersionControlSettings.asset` ([OPEN], Unity flips it to "Unity
+Version Control", project is git only, do not commit) and `.mcp.json` (user's local MCP config, never commit).
+`Poster/` (repo root, outside Assets) = 3 poster renders 3300 x 5100 (LFS), committed at close.
+User's tuning committed at close (DecisionLog "Session close (evening)"). The Docs folder had been dragged into
+`Audio/Docs` by accident: moved back (same GUIDs), paths in CLAUDE.md are right again.
+Done since the 12-06 morning close (DecisionLog 2026-12-06, newest on top):
+- Relic chest = hell slot machine (click the machine, icons rush right -> left, name + effect under it; magma,
+  embers, glow; `RelicMachineBuilder` / `RelicMachineArtGenerator`, shaders `HellMachine/MagmaPool/HellAura/
+  ReelWindow` + `HellLava.cginc`). Reward sound `Reliaquary_soundeffect.wav` on landing.
+- Boss HP bar = magma crust outline + fluid magma fill (`BossBarBuilder`, `Survivors/UI/BossMagmaBar`); stays in
+  place and dims in the pause menu (no longer moves over the veil). Wave banner moved to y -178 under it.
+- HP bar skull with animated magma eyes; weapon / artifact slot frames re-baked in the bar's lit iron + brass style
+  (`GothicUiGenerator`, Tools/Survivors/Bake Gothic UI; Bake Item Icons calls it for the slot frames).
+- Sounds: magnet + heart pickup, Archfiend slam lava (`ArchfiendEnemy.LavaErupted`), Hellknight charge offset
+  0.8 s into the clip so it fills the build-up.
+- Relics: Vitality's Embrace (0.5 HP/s regen), Gilded Fortune (+25% gold). Mark of the Abyss text updated.
+- Level-ups always show 4 cards. Censer Bomb + Stained-Glass Shards removed from the weapon pool (assets kept).
+- Start menu built then scrapped (Reaper head icon kept). Poster renders in `Poster/`.
+[OPEN] for the user: boss-slain + boss-death sounds are now empty in `GameSounds` (on purpose?); older items from the morning handoff below (maxPerKind, Exocet licence, blast rule, what coins buy...).
+Not hand-played: slot machine lever pull / shake / motion trail at real frame rate (editor was throttled), magma
+eyes + boss bar damage trail in a real fight, regen + gold relics over a full run, 4-card fallback paths beyond
+"artifacts maxed + slots full".
+MCP test tips (new): Unity in the background stalls play mode: `EditorApplication.isPaused = true;
+EditorApplication.Step();` = one frame per command (several Steps in one command -> recursive PlayerLoop errors).
+HUD renders: switch the HUD canvas to ScreenSpaceCamera with a temp camera, render the world with `Camera.main`
+first, then the HUD with post off (overlay UI gets no grade). Never call UI `Show` methods in edit mode (they
+instantiate pooled items into the scene). Edit-mode render tricks that toggle components must restore the exact
+saved state (16 slot glow images got flipped once); check `git diff` of the scene before saving.
+
+## Handoff — session close 2026-12-06 (morning)
 
 Everything committed except `ProjectSettings/VersionControlSettings.asset` ([OPEN], Unity flips it to "Unity
 Version Control", project is git only, do not commit) and `.mcp.json` (user's local MCP config, never commit).

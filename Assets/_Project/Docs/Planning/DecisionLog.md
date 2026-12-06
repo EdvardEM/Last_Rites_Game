@@ -2,6 +2,52 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-06 — Session close (evening, from user)
+
+- User: save all uncommitted progress. Committed the user's own tuning: waves harder (`waveSizeBase` 19,
+  `waveIntervalStart` 30, `healthPerMinute` 0.7, `maxAliveEnemies` 2000), Archfiend 1800 HP / speed 3 / contact 35,
+  Candle Wisps 3 projectiles, Shards damage 15 (weapon not obtainable anyway), soundtrack = `Soundtrack3.flac`,
+  boss-slain + boss-death sounds cleared (clip none, volume 0: [OPEN] on purpose?), heart pickup volume 0.4, one
+  weapon sound 0.1, re-exported `Hellknight_charge.wav` + `Reliaquary_soundeffect.wav`, editor define symbols.
+  The Docs folder had been dragged into `Audio/Docs` by accident (pure move, same GUIDs): moved back.
+
+## 2026-12-06 — Start menu: added, then scrapped (from user)
+
+- A "Pick your character" start menu with a Reaper card was built, then the user scrapped it: [DECIDED] play mode
+  starts the run straight away, no start menu. Kept: the Reaper head icon (`Art/UI/Icons/Characters/Icon_Reaper.png`,
+  hooded head close-up, black void, thin burning red eye slits; `ItemIconGenerator.BakeCharacters`) for later use.
+
+## 2026-12-06 — HP bar skull + matching slots, boss bar in pause (from user)
+
+- [DECIDED] HP bar left end = a skull with red magma eyes (was a flower medallion with a gem). Weapon + artifact
+  slots in the same style as the HP bar. Built: `GothicUiGenerator` (one lit SDF renderer for the bar + slot frames),
+  `Survivors/UI/MagmaEyes` overlay (`HealthBar/SkullEyes`).
+- [DECIDED] Pause menu: no extra boss bar. The gameplay boss bar stays in place, dimmed under the veil like the rest.
+
+## 2026-12-06 — Weapons removed from the pool (from user)
+
+- [DECIDED] Censer Bomb and Stained-Glass Shards can no longer be obtained (removed from `UpgradeSettings.weaponPool`).
+  Assets, prefabs, icons + code stay in the project. Pool now: Crossbow, Candle Wisps, Blood Chalice, Unholy
+  Pentagram, Cursed Grimoire (+ Scythe at start).
+
+## 2026-12-06 — Level-up always 4 cards (from user)
+
+- [DECIDED] Every level-up shows 4 cards, also when all artifacts are maxed. No artifact to offer -> a 4th weapon
+  card; still short -> other artifacts, then an upgrade stat already on a card (last resort).
+
+## 2026-12-06 — New relics: Vitality's Embrace + Gilded Fortune (from user)
+
+- [DECIDED] Vitality's Embrace: regenerates 0.5 HP per second. Gilded Fortune: +25% gold gain. Both with icons.
+- [PROPOSAL] Both Rare. Regen healed in 0.5 s ticks; gold uses a fractional carry (4 Imp coins -> 5). HUD relic row
+  clones extra cells at load (9 relics, 8 scene cells).
+- [DECIDED] Mark of the Abyss description: "5% chance for enemies to explode on hit".
+
+## 2026-12-06 — Sounds: relic reward, Hellknight build-up (from user)
+
+- [DECIDED] `Reliaquary_soundeffect.wav` plays when the relic reel lands (`GameSounds.relicReward`, with the reveal).
+- [DECIDED] Hellknight charge sound must play during the build-up, not the dash: the clip starts
+  `GameSounds.hellknightChargeStartTime` (0.8 s) in, skipping its quiet lead-in.
+
 ## 2026-12-06 — Pickup + boss lava sounds (from user)
 
 - [DECIDED] User-made sounds: `Magnet_pickup.wav` plays when the player picks up a magnet, `Healing_sound.wav` when
