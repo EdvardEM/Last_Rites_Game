@@ -2,6 +2,12 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-06 — Session close (from user)
+
+- User: save all uncommitted progress. Committed the user's PickupSettings Inspector tuning (magnet 0.3%, heart
+  0.4%, heal 35, maxPerKind 999999999 = [OPEN], acts as 64). `VersionControlSettings.asset` + `.mcp.json` left out
+  (see Roadmap handoff). Handoff written: Roadmap "Handoff — session close 2026-12-06".
+
 ## 2026-12-06 — Mark of the Abyss: chance per hit (from user)
 
 - [DECIDED] Mark of the Abyss is a chance, not a timer: **5% per weapon hit**, the hit enemy explodes with the

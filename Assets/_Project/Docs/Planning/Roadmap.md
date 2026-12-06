@@ -3,7 +3,46 @@
 Build order. Each milestone = playable. Deadline: [OPEN] — ask user.
 MVP = M0-M5. M6-M7 = make it pretty + course extras.
 
-## Handoff — session close 2026-12-05 (START HERE)
+## Handoff — session close 2026-12-06 (START HERE)
+
+Everything committed except `ProjectSettings/VersionControlSettings.asset` ([OPEN], Unity flips it to "Unity
+Version Control", project is git only, do not commit) and `.mcp.json` (user's local MCP config, never commit).
+User's PickupSettings Inspector tuning committed at close (chances 0.003 / 0.004, heal 35, maxPerKind 999999999).
+Done this session (DecisionLog 2026-12-05 .. 12-06, newest on top there):
+- Enemies as big as the player (prefab root scale: Bloater 1.3, Caster 1.2, Hellknight 1.15), Imp unchanged,
+  Archfiend x1.5. Colliders + agents grow too; Archfiend slam marker + lava cancel the root scale in code.
+- Camera starts one zoom tick further out (`IsoCameraRig.zoom` 10).
+- Magnets + hearts despawn after 60 s (`PickupSettings.magnetLifetime` / `heartLifetime`, blink last 3 s).
+- Fix: elites dropped no relic chests. `maxPerKind` 999999999 made the pickup pool alloc throw before the chest
+  pool existed; pools now capped at 64, chest pool built first.
+- Fix: HUD timer was invisible (50 px box, font needed 50.14 px, Truncate dropped the line). Now 64 px + Overflow.
+- Candle Wisps: blue fire (azure palette), homing locks on (straight at the target, no turn limit).
+- Boss bar: name "Archfiend I / II / III" above it; stays visible in the pause menu (drawn over the veil, moved
+  under the menu timer).
+- Brimstone Bloater: real explosion (`BloaterExplosionVfx`, Tools/Survivors/Build Bloater Explosion): flash,
+  fire billows, upward jet, smoke, hot shards, sparks, scorch + embers, plus an orange/red see-through pressure
+  dome (shader `Survivors/ShockDome`). Pool of 40, oldest restarts, max 4 lights. Other explosion users (Archfiend
+  slam, fireball impacts) still use the old yellow shell.
+- UI font = Exocet Heavy (user's files in `Assets/_Project/Font`). All screens checked; relic reel names fixed.
+- Level-up header "Upgrade your arsenal"; weapon cards tagged "WEAPON · ..." (one-line best-fit tag).
+- Mark of the Abyss: 5% per weapon hit (`PlayerWeapons.EnemyHit`), hit enemy explodes with the Bloater blast + sound,
+  4 m AoE (60% of its max HP, min 40; bosses + elites use the min), no chains.
+[OPEN] for the user: PickupSettings `maxPerKind` 999999999 (acts as 64 now; meant "no limit"?); Exocet licence
+(files from wfonts.com, commercial Emigre font: fine for uni, check before shipping); Mark of the Abyss boss/elite
+min-damage rule [PROPOSAL]; enemy size factors [PROPOSAL]; Candle Wisp icon still warm-coloured (offered blue,
+no answer); Archfiend slam / fireball impacts could get the new explosion style (offered, no answer); older items
+below (blast rule, what coins buy, Fire rate card meaning, Hellknight red glow, scythe one-shots Imp).
+Not hand-played: Mark of the Abyss AoE on the enemies around the centre (code does it, only the centre kill was
+checked), dome + explosion in a real long run, wisp lock-on feel, pickup despawn blink in a real run.
+MCP test tips (new): when Unity is in the background, play mode stalls at frame 2. In play mode run one command
+with `Application.runInBackground = true` and an `EditorApplication.update` callback that calls
+`EditorApplication.QueuePlayerLoopUpdate()` (remove itself when `!isPlaying`): the game then runs at full speed.
+Game view screenshots (`ScreenCapture`) need a frame after the call. Camera renders for VFX: temp camera
+`CopyFrom(Camera.main)` + `UniversalAdditionalCameraData.renderPostProcessing = true` shows the real grade; edit-mode
+`ParticleSystem.Simulate(t)` per system gives contact sheets. Writing a script mid-play makes Unity leave play mode
+to recompile. Count events across commands with `SessionState` (each command compiles to a new assembly).
+
+## Handoff — session close 2026-12-05
 
 Everything committed except `ProjectSettings/VersionControlSettings.asset` (still [OPEN]: Unity flips it to "Unity
 Version Control", project is git only, do not commit) and `.mcp.json` (user's local MCP config, never commit).
