@@ -16,7 +16,7 @@ using static ProceduralNoise;
 ///  - Shards:  9 tumbling low-poly iron chunks (BlastShard mesh), glowing hot then cooling dark, gravity,
 ///             bounce on a floor collision plane (no physics bodies).
 ///  - Sparks:  10 short stretched sparks.
-///  - Dome:    see-through white/grey pressure dome (half sphere, BlastDome mesh, Survivors/ShockDome fresnel
+///  - Dome:    see-through orange/red pressure dome (half sphere, BlastDome mesh, Survivors/ShockDome fresnel
 ///             shader) that expands from the Bloater out to the blast radius in ~0.35 s and fades, user 2026-12-06.
 ///  - Scorch:  flat burn mark (T_BlastScorch) on the floor, fades out over ~2.6 s.
 ///  - Embers:  flat glowing speckles (T_BlastEmbers) in the scorch, cooling over ~1.2 s.
@@ -450,8 +450,9 @@ public static class BloaterExplosionGenerator
         shape.enabled = false;
         // Ease-out: bursts out fast, then slows near the edge of the blast, like a real pressure wave.
         SizeOverLife(ps, new AnimationCurve(new Keyframe(0f, 0.1f, 0f, 5.5f), new Keyframe(0.3f, 0.78f, 1.2f, 1.2f), new Keyframe(1f, 1f, 0.12f, 0f)));
-        // White at the burst, greying as it thins out; strong early, gone by the end.
-        ColorOverLife(ps, Grad(new[] { (Color.white, 0f), (new Color(0.78f, 0.76f, 0.74f), 1f) }, new[] { (1f, 0f), (0.85f, 0.3f), (0f, 1f) }));
+        // Hot orange at the burst, deepening to blood red as it thins out (user 2026-12-06: orange/red, was white).
+        ColorOverLife(ps, Grad(new[] { (new Color(1f, 0.85f, 0.6f), 0f), (new Color(1f, 0.55f, 0.3f), 0.35f), (new Color(0.75f, 0.2f, 0.12f), 1f) },
+                               new[] { (1f, 0f), (0.85f, 0.3f), (0f, 1f) }));
         var r = Renderer(ps, mat, ParticleSystemRenderMode.Mesh, 6f);
         r.mesh = mesh;
         r.alignment = ParticleSystemRenderSpace.Local; // dome stays upright
@@ -530,6 +531,7 @@ public static class BloaterExplosionGenerator
             return m;
         m = new Material(Shader.Find("Survivors/ShockDome")) { name = "M_BlastDome" };
         AssetDatabase.CreateAsset(m, path);
+        m.SetColor("_Color", new Color(1f, 0.5f, 0.2f, 1f)); // orange/red pulse (user 2026-12-06)
         m.SetFloat("_RimStrength", 1.15f); // crisp bright outline, little face haze (tuned 2026-12-06)
         m.SetFloat("_Fill", 0.04f);
         m.SetFloat("_RimPower", 2.2f);

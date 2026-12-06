@@ -31,6 +31,6 @@ Material:
     - _RimStrength: 1.15
     - _Ripple: 0.25
     m_Colors:
-    - _Color: {r: 0.95, g: 0.94, b: 0.92, a: 1}
+    - _Color: {r: 1, g: 0.5, b: 0.2, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

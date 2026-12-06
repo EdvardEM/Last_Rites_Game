@@ -2,6 +2,11 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-06 — Bloater blast dome: orange/red (from user)
+
+- [DECIDED] The pressure dome is orange/red instead of white. `M_BlastDome` tint (1, 0.5, 0.2); over its life
+  pale orange -> orange -> blood red as it thins out. Shape, size and timing unchanged.
+
 ## 2026-12-06 — Bloater blast: pressure dome (from user)
 
 - [DECIDED] Keep the explosion as is, add a white/grey wave from the force of the blast, a bit more intense.

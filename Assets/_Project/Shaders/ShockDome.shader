@@ -7,7 +7,7 @@ Shader "Survivors/ShockDome"
 {
     Properties
     {
-        _Color ("Tint", Color) = (0.95, 0.94, 0.92, 1)
+        _Color ("Tint", Color) = (1, 0.5, 0.2, 1)
         _RimPower ("Rim Power", Range(0.5, 8)) = 2.6
         _RimStrength ("Rim Strength", Range(0, 2)) = 0.9
         _Fill ("Face Haze", Range(0, 1)) = 0.07
