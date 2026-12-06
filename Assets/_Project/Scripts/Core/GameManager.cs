@@ -69,6 +69,7 @@ public class GameManager : MonoBehaviour
     public void Restart()
     {
         Time.timeScale = 1f;
+        CharacterSelectScreen.SkipNextOpen = true; // same character: straight back into a run
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 

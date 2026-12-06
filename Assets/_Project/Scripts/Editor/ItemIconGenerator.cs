@@ -51,6 +51,7 @@ public static class ItemIconGenerator
         Bake<WeaponData>("Assets/_Project/ScriptableObjects/Weapons", "Weapons", Weapons, (d, s) => d.icon = s);
         Bake<RelicData>("Assets/_Project/ScriptableObjects/Relics", "Relics", Relics, (d, s) => d.icon = s);
         Bake<ArtifactData>("Assets/_Project/ScriptableObjects/Artifacts", "Artifacts", Artifacts, (d, s) => d.icon = s);
+        BakeCharacters();
         BakeFrames();
         AssetDatabase.SaveAssets();
         Debug.Log("Item icons baked: " + Root);
@@ -80,6 +81,18 @@ public static class ItemIconGenerator
             assign(data, sprite);
             EditorUtility.SetDirty(data);
         }
+    }
+
+    public const string ReaperIconPath = Root + "/Characters/Icon_Reaper.png";
+
+    /// <summary>Playable characters (character select screen). No data asset yet: just the sprite.</summary>
+    public static void BakeCharacters()
+    {
+        EnsureFolders(Root + "/Characters");
+        var c = new PixelIconCanvas(Size, Size, 4242);
+        Reaper(c);
+        Write(ReaperIconPath, c.ToTexturePixels(), Size, Size);
+        ImportSprite(ReaperIconPath, true);
     }
 
     public static void EnsureFolders(string folder)
@@ -635,6 +648,58 @@ public static class ItemIconGenerator
         Coin(30, 104, 15, 15, 0f, true);
         Coin(60, 118, 11, 5, 8f, false);
         c.Sparks(10, 6, 118, 60, 10, Flame, 29);
+    }
+
+    // ======================================================================================
+    // Characters
+    // ======================================================================================
+
+    /// <summary>
+    /// The Reaper (user 2026-12-06): floating hooded wraith in a black robe with crimson trim, glowing red eyes in a
+    /// dark hood, bony hands on a two-handed scythe, tattered hem with no legs, dark wisps under it.
+    /// </summary>
+    private static void Reaper(PixelIconCanvas c)
+    {
+        c.Glow(62, 60, 60, 58, new Color(0.55f, 0.03f, 0.04f), 0.55f);
+        c.Glow(60, 120, 34, 7, new Color(0.08f, 0.02f, 0.05f), 0.6f); // floating shadow
+
+        // Scythe shaft behind the right hand, blade at the top right sweeping left.
+        c.Shape(c.Capsule(30, 122, 98, 12, 2.6f, 2.2f), Wood, 2f, 1.05f);
+        c.Scratch(34, 116, 94, 18, +1);
+        c.Shape(c.Capsule(96, 16, 100, 8, 4f), Iron, 2f, 1.1f);                       // collar
+        c.Shape(c.Between(V(98, 8), V(80, -4), V(40, 18), V(98, 18), V(78, 10), 40), Steel, 3f, 1.1f);
+        c.Shape(c.Between(V(96, 16), V(78, 9), V(40, 18), V(98, 19), V(78, 13), 30), Blood, 1.5f, 1.15f, 0.3f, shadow: false); // bloody edge
+        c.Scratch(92, 8, 52, 14, +2);                                                   // edge glint
+
+        // Robe: hood peak, shoulders, body tapering to a tattered hem (no legs).
+        var robe = c.Poly(60, 18, 76, 30, 88, 52, 96, 66, 92, 84, 86, 100, 82, 112, 74, 106, 68, 116, 60, 108,
+                          52, 116, 46, 106, 38, 112, 34, 98, 28, 82, 26, 66, 34, 52, 44, 30);
+        c.Shape(robe, BlackWax, 9f, 1.1f, 1.2f);
+        c.Scratch(48, 70, 42, 104, -1);                                                 // folds
+        c.Scratch(70, 72, 76, 104, -1);
+        c.Scratch(60, 74, 60, 108, -1);
+        // Crimson trim: hood rim + sash.
+        c.Shape(c.Ring(60, 44, 17, 19, 3f), Blood, 1.5f, 1f);                       // hood rim
+        c.Shape(c.Curve(V(34, 84), V(60, 92), V(90, 82), 2.6f, 2.6f), Blood, 1.5f, 0.95f);
+        c.Shape(c.Poly(60, 90, 66, 92, 64, 110, 58, 106), Blood, 1.2f, 0.9f);           // sash tail
+        // Hood opening: deep shadow, burning eyes.
+        c.Flat(c.Ellipse(60, 44, 13, 15), Abyss, 0);
+        c.Flat(c.Ellipse(60, 40, 10, 9), Abyss, 1);
+        c.Flat(c.Ellipse(54.5f, 44, 3.4f, 2f, -18f), Rune, 3);                         // deep red eyes
+        c.Flat(c.Ellipse(65.5f, 44, 3.4f, 2f, 18f), Rune, 3);
+        c.Dot(54, 44, Rune, 4);
+        c.Dot(66, 44, Rune, 4);
+        // Sleeves + bony hands on the shaft.
+        c.Shape(c.Capsule(36, 66, 44, 96, 7f, 6f), BlackWax, 5f, 1f);
+        c.Shape(c.Capsule(86, 64, 78, 50, 6.5f, 5.5f), BlackWax, 5f, 1.05f);
+        c.Shape(c.Curve(V(38, 92), V(44, 96), V(50, 92), 3.4f, 3f), Bone, 2.5f, 1f);   // lower hand
+        c.Shape(c.Curve(V(72, 50), V(78, 52), V(82, 46), 3.2f, 2.8f), Bone, 2.5f, 1.05f); // upper hand
+        c.Scratch(41, 92, 47, 94, -2);
+        c.Scratch(75, 49, 80, 48, -2);
+        // Dark wisps under the hem + soul embers.
+        foreach (var (x, y) in new[] { (40f, 118f), (54f, 122f), (68f, 120f), (82f, 116f) })
+            c.Shape(c.Capsule(x, y - 6, x + 2, y + 4, 2.4f, 0.8f), Abyss, 2f, 1.2f, shadow: false);
+        c.Sparks(16, 8, 110, 50, 8, HellFire, 37);
     }
 
     // ======================================================================================
