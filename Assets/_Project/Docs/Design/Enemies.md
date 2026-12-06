@@ -99,7 +99,8 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
 - [DECIDED] Boss still alive at next 5-min mark -> next boss waits, spawns 30 s after current one dies. Never two bosses at once.
 
 **Base kit** [DECIDED]
-- Big (prefab root x1.5 since 2026-12-05: ~7.5 m wings up), slow, tanky. Boss HP bar top of screen with appearance number ("Archfiend II").
+- Big (prefab root x1.5 since 2026-12-05: ~7.5 m wings up), slow, tanky. Boss HP bar top of screen, name above it with appearance number ("Archfiend I", "Archfiend II", ...; user
+  2026-12-06, first was "The Archfiend"). Bar stays visible in the pause menu, over the veil, under the menu timer.
 - **Hellfire Nova** — ring of 12 fireballs outward, every 6 s.
 - **Ground Slam** — red circle telegraph 1.2 s, then explosion radius 5 m.
 - **Summon** — at 50% HP calls 6 Imps.

@@ -2,8 +2,10 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Top-of-screen boss HP bar with name ("The Archfiend", "Archfiend II", ...). Hidden when no
+/// Top-of-screen boss HP bar with the boss name above it ("Archfiend I", "Archfiend II", ...). Hidden when no
 /// boss lives. The name string is built once per boss; the fill only moves an anchor each frame.
+/// Pause menu (user 2026-12-06): the bar stays visible. While paused it draws over the menu veil (nested
+/// Canvas, sorting override on) and slides down by pausedOffset so it sits under the menu timer.
 /// </summary>
 public class BossHealthBar : MonoBehaviour
 {
@@ -11,13 +13,30 @@ public class BossHealthBar : MonoBehaviour
     [SerializeField] private GameObject root;
     [SerializeField] private Text nameLabel;
     [SerializeField] private RectTransform fill;
+    [SerializeField] private string bossName = "Archfiend";
+    [Tooltip("Moves the bar by this while the pause menu is open (clear of the menu timer).")]
+    [SerializeField] private Vector2 pausedOffset = new Vector2(0f, -52f);
+    [Tooltip("Sorting order over the HUD canvas while paused, so the menu veil does not cover the bar.")]
+    [SerializeField] private int pausedSortingOrder = 50;
 
     private ArchfiendEnemy boss;
+    private RectTransform rootRect;
+    private Vector2 basePosition;
+    private Canvas layer;
+    private bool shownPaused;
 
     private void Awake()
     {
-        if (root != null)
-            root.SetActive(false);
+        if (root == null)
+            return;
+        rootRect = root.transform as RectTransform;
+        if (rootRect != null)
+            basePosition = rootRect.anchoredPosition;
+        // Own canvas: off = drawn with the HUD as before; on while paused = over the pause veil.
+        if (!root.TryGetComponent(out layer))
+            layer = root.AddComponent<Canvas>();
+        layer.overrideSorting = false;
+        root.SetActive(false);
     }
 
     private void OnEnable()
@@ -36,9 +55,10 @@ public class BossHealthBar : MonoBehaviour
     {
         boss = spawned;
         if (nameLabel != null)
-            nameLabel.text = spawned.Appearance <= 1 ? "The Archfiend" : $"Archfiend {Roman(spawned.Appearance)}";
+            nameLabel.text = $"{bossName} {Roman(Mathf.Max(1, spawned.Appearance))}";
         if (root != null)
             root.SetActive(true);
+        shownPaused = !PauseMenu.IsPaused; // force the layout pass below
     }
 
     private void Update()
@@ -52,6 +72,21 @@ public class BossHealthBar : MonoBehaviour
                 root.SetActive(false);
             return;
         }
+
+        bool paused = PauseMenu.IsPaused;
+        if (paused != shownPaused)
+        {
+            shownPaused = paused;
+            if (rootRect != null)
+                rootRect.anchoredPosition = paused ? basePosition + pausedOffset : basePosition;
+            if (layer != null)
+            {
+                layer.overrideSorting = paused;
+                if (paused)
+                    layer.sortingOrder = pausedSortingOrder;
+            }
+        }
+
         if (fill != null)
         {
             Vector2 max = fill.anchorMax;

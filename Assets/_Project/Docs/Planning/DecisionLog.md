@@ -2,6 +2,15 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-06 — Boss bar: name + stays in the pause menu (from user)
+
+- [DECIDED] Boss health bar no longer vanishes in the pause menu.
+- [DECIDED] Boss name above the bar with the appearance number: "Archfiend I", "Archfiend II", ... (first boss
+  was "The Archfiend").
+- [PROPOSAL] In pause the bar draws over the 90% veil (else it would be all but hidden) and slides 52 px down,
+  between the menu timer and Continue. Name text 24 -> 30 px (box 40 px, overflow on, so it can never vanish like
+  the HUD timer did); bar box 60 -> 68 px.
+
 ## 2026-12-06 — Candle Wisps: blue fire + lock-on homing (from user)
 
 - [DECIDED] Wisp fire is blue instead of red; everything else of the look stays. Done as an azure palette in

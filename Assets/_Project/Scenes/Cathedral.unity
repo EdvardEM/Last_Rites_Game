@@ -1963,7 +1963,6 @@ MonoBehaviour:
   - {fileID: 2018671074}
   - {fileID: 1252827910}
   - {fileID: 402477542}
-  - {fileID: 2108540519}
   tooltip: {fileID: 1068857362}
   tooltipTitle: {fileID: 1560169123}
   tooltipSub: {fileID: 1439927046}
@@ -3170,7 +3169,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 30}
+  m_SizeDelta: {x: 0, y: 40}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &259086823
 MonoBehaviour:
@@ -3209,7 +3208,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 12800000, guid: abdfba7cb28233d4b882db0c7a20c82e, type: 3}
-    m_FontSize: 24
+    m_FontSize: 30
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -3218,9 +3217,9 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: The Archfiend
+  m_Text: Archfiend I
 --- !u!222 &259086825
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -9928,7 +9927,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 0, y: -82}
-  m_SizeDelta: {x: 720, y: 60}
+  m_SizeDelta: {x: 720, y: 68}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!1 &771487310
 GameObject:
@@ -28765,6 +28764,9 @@ MonoBehaviour:
   root: {fileID: 743789343}
   nameLabel: {fileID: 259086824}
   fill: {fileID: 1310974284}
+  bossName: Archfiend
+  pausedOffset: {x: 0, y: -52}
+  pausedSortingOrder: 50
 --- !u!1 &2116747996
 GameObject:
   m_ObjectHideFlags: 0
