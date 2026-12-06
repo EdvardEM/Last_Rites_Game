@@ -78,6 +78,8 @@ public class GameSounds : ScriptableObject
     public Sound relicTick = new() { volume = 0.35f, pitchSpread = 0.04f };
     [Tooltip("Reel lands on the relic.")]
     public Sound relicReveal = new() { volume = 0.6f };
+    [Tooltip("Reliquary reward: the reel lands and the player gets the relic (plays with the reveal).")]
+    public Sound relicReward = new() { volume = 0.7f };
 
     [Header("XP pickup")]
     [Tooltip("Every XP gem picked up.")]

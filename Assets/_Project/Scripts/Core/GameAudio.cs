@@ -36,6 +36,7 @@ public class GameAudio : MonoBehaviour
     private AudioSource stompSource;  // own source: Archfiend ground slam stomp (own pitch)
     private AudioSource lavaSource;   // own source: Archfiend slam lava eruption (own pitch)
     private AudioSource pickupSource; // own source: magnet + heart pickups (own pitch)
+    private AudioSource relicSource;  // own source: reliquary reward when the relic reel lands
     private AudioSource[] weaponSources = new AudioSource[0]; // one per weaponSounds entry (own pitch)
     private float[] lastWeaponSound = new float[0];
     private bool subscribed;
@@ -71,6 +72,7 @@ public class GameAudio : MonoBehaviour
         stompSource = CreateSource("StompSfx");
         lavaSource = CreateSource("LavaSfx");
         pickupSource = CreateSource("PickupSfx");
+        relicSource = CreateSource("RelicRewardSfx");
         for (int i = 0; i < XpVoices; i++)
             xpSources[i] = CreateSource("XpSfx" + i);
         for (int i = 0; i < BlastVoices; i++)
@@ -292,7 +294,10 @@ public class GameAudio : MonoBehaviour
     private void OnRelicLanded(RelicData relic)
     {
         if (sounds != null)
+        {
             Play(oneShots, sounds.relicReveal);
+            Play(relicSource, sounds.relicReward);
+        }
     }
 
     private void OnBossDefeated(int appearance)

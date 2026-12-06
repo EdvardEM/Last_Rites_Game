@@ -42,7 +42,7 @@ MonoBehaviour:
     pitchSpread: 0
   heartPickup:
     clip: {fileID: 8300000, guid: 764804df867e68b4faa1c013b2391b2f, type: 3}
-    volume: 0.8
+    volume: 0.6
     pitchSpread: 0.03
   bloaterExplosion:
     clip: {fileID: 8300000, guid: 20e5ad75c85c432408b046d48eba6129, type: 3}
@@ -63,7 +63,7 @@ MonoBehaviour:
     pitchSpread: 0.03
   archfiendLava:
     clip: {fileID: 8300000, guid: db5804a0afe6a5e4a901d4111bb7bcdb, type: 3}
-    volume: 0.9
+    volume: 0.8
     pitchSpread: 0.03
   weaponSounds:
   - weapon: {fileID: 11400000, guid: 6ece56540c55e6f40aea80d6a16b74f2, type: 2}
@@ -113,8 +113,12 @@ MonoBehaviour:
     volume: 0.1
     pitchSpread: 0.04
   relicReveal:
-    clip: {fileID: 8300000, guid: 1d4953eada2e40248928cb57ecbe777f, type: 3}
-    volume: 0.05
+    clip: {fileID: 8300000, guid: 59efb914f5d7e054a94e323b8b8671f6, type: 3}
+    volume: 0.7
+    pitchSpread: 0
+  relicReward:
+    clip: {fileID: 8300000, guid: 59efb914f5d7e054a94e323b8b8671f6, type: 3}
+    volume: 0.7
     pitchSpread: 0
   xpPickup:
     clip: {fileID: 8300000, guid: 61180b1f11ae2184ba1b83821d4a59cf, type: 3}
