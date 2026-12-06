@@ -62,7 +62,7 @@ public static class RelicAssetsGenerator
         RelicData eye = EnsureRelic("MarkOfTheAbyss", r =>
         {
             r.displayName = "Mark of the Abyss";
-            r.description = "5% chance for enemies to explode on death"; // user 2026-12-06 wording
+            r.description = "5% chance for enemies to explode on hit"; // user 2026-12-06 wording
             r.kind = RelicKind.MarkOfTheAbyss;
             r.rarity = Rarity.Epic;
         });
