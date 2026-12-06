@@ -31,6 +31,12 @@ public class GameSounds : ScriptableObject
     [Tooltip("Every hit that lands on the player (i-frames already space them out).")]
     public Sound playerHurt = new() { volume = 0.7f, pitchSpread = 0.06f };
 
+    [Header("Pickups")]
+    [Tooltip("Player picks up a magnet (all XP, coins and hearts fly in).")]
+    public Sound magnetPickup = new() { volume = 0.8f };
+    [Tooltip("Player picks up a heart (heals).")]
+    public Sound heartPickup = new() { volume = 0.8f, pitchSpread = 0.03f };
+
     [Header("Enemies")]
     [Tooltip("Every Brimstone Bloater blast: killed, chained, or its fuse ran out.")]
     public Sound bloaterExplosion = new() { volume = 0.8f, pitchSpread = 0.08f };
@@ -42,6 +48,8 @@ public class GameSounds : ScriptableObject
     public Sound archfiendScream = new() { volume = 0.8f, pitchSpread = 0.04f };
     [Tooltip("Archfiend's Ground Slam foot hits the floor (the moment the circle appears).")]
     public Sound archfiendStomp = new() { volume = 0.9f, pitchSpread = 0.03f };
+    [Tooltip("Archfiend's Ground Slam lava erupts in the circle (after the stomp).")]
+    public Sound archfiendLava = new() { volume = 0.9f, pitchSpread = 0.03f };
     public enum WeaponSoundTrigger
     {
         /// <summary>Every volley (books spawning, a shot fired).</summary>

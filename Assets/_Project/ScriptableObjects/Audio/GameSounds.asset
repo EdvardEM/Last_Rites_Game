@@ -36,6 +36,14 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: b22ed30ef1dece940baf904e5b3f7fba, type: 3}
     volume: 0.7
     pitchSpread: 0.06
+  magnetPickup:
+    clip: {fileID: 8300000, guid: d0379fef18106fe48a944f7c9f0ca272, type: 3}
+    volume: 0.8
+    pitchSpread: 0
+  heartPickup:
+    clip: {fileID: 8300000, guid: 764804df867e68b4faa1c013b2391b2f, type: 3}
+    volume: 0.8
+    pitchSpread: 0.03
   bloaterExplosion:
     clip: {fileID: 8300000, guid: 20e5ad75c85c432408b046d48eba6129, type: 3}
     volume: 0.7
@@ -51,6 +59,10 @@ MonoBehaviour:
     pitchSpread: 0.04
   archfiendStomp:
     clip: {fileID: 8300000, guid: e6ffbbd8c783e3546b81aa9982421512, type: 3}
+    volume: 0.9
+    pitchSpread: 0.03
+  archfiendLava:
+    clip: {fileID: 8300000, guid: db5804a0afe6a5e4a901d4111bb7bcdb, type: 3}
     volume: 0.9
     pitchSpread: 0.03
   weaponSounds:

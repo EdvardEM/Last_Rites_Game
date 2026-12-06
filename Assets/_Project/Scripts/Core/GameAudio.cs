@@ -4,7 +4,8 @@ using UnityEngine;
 /// Plays the game event sounds from <see cref="GameSounds"/> (2D, ignores time scale):
 /// game over on player death, hurt on every hit that lands on the player, scythe slash on every slot-0 shot, GameSounds.weaponSounds on every
 /// volley of the listed weapons (Blood Chalice, Crossbow, Candle Wisps), boss slain + boss death on every
-/// Archfiend kill, Archfiend scream on every Hellfire Nova, Archfiend stomp when his Ground Slam foot lands, new wave on every wave start, Bloater explosion on every Bloater blast, XP pickup on every gem (pitch rises during a quick streak,
+/// Archfiend kill, Archfiend scream on every Hellfire Nova, Archfiend stomp when his Ground Slam foot lands, Archfiend lava
+/// when the slam lava erupts, magnet / heart pickup sounds, new wave on every wave start, Bloater explosion on every Bloater blast, XP pickup on every gem (pitch rises during a quick streak,
 /// like Vampire Survivors; rate-limited for magnet floods). Also loops the soundtrack from game start and sweeps a
 /// low-pass filter onto it while the level-up reward screen is open (unscaled time: that screen
 /// pauses the game). Lives on the Player prefab; the spawner and boss director
@@ -25,12 +26,16 @@ public class GameAudio : MonoBehaviour
     [SerializeField] private LevelUpController levelUp;
     [Tooltip("Optional. Found in the scene at start when empty. Reel tick + reveal sounds.")]
     [SerializeField] private RelicChestScreen relicScreen;
+    [Tooltip("Optional. Found in the scene at start when empty. Magnet + heart pickup sounds.")]
+    [SerializeField] private PickupDropper pickups;
 
     private AudioSource oneShots;   // game over, boss, wave
     private AudioSource slashSource; // own source: random pitch per slash
     private AudioSource hurtSource;  // own source: random pitch per hit
     private AudioSource screamSource; // own source: Archfiend nova scream, stopped when he dies
     private AudioSource stompSource;  // own source: Archfiend ground slam stomp (own pitch)
+    private AudioSource lavaSource;   // own source: Archfiend slam lava eruption (own pitch)
+    private AudioSource pickupSource; // own source: magnet + heart pickups (own pitch)
     private AudioSource[] weaponSources = new AudioSource[0]; // one per weaponSounds entry (own pitch)
     private float[] lastWeaponSound = new float[0];
     private bool subscribed;
@@ -64,6 +69,8 @@ public class GameAudio : MonoBehaviour
         hurtSource = CreateSource("HurtSfx");
         screamSource = CreateSource("ScreamSfx");
         stompSource = CreateSource("StompSfx");
+        lavaSource = CreateSource("LavaSfx");
+        pickupSource = CreateSource("PickupSfx");
         for (int i = 0; i < XpVoices; i++)
             xpSources[i] = CreateSource("XpSfx" + i);
         for (int i = 0; i < BlastVoices; i++)
@@ -101,6 +108,8 @@ public class GameAudio : MonoBehaviour
             levelUp = FindAnyObjectByType<LevelUpController>(FindObjectsInactive.Include);
         if (relicScreen == null)
             relicScreen = FindAnyObjectByType<RelicChestScreen>(FindObjectsInactive.Include);
+        if (pickups == null)
+            pickups = FindAnyObjectByType<PickupDropper>();
         Subscribe(true);
         StartMusic();
     }
@@ -165,12 +174,14 @@ public class GameAudio : MonoBehaviour
             if (spawner != null) spawner.WaveStarted += OnWaveStarted;
             if (bossDirector != null) bossDirector.BossDefeated += OnBossDefeated;
             if (relicScreen != null) { relicScreen.Ticked += OnRelicTick; relicScreen.Landed += OnRelicLanded; }
+            if (pickups != null) pickups.Collected += OnPickupCollected;
             BloaterEnemy.Exploded += OnBloaterExploded;
             AbyssMark.Blasted += OnBloaterExploded; // Mark blast = Bloater blast, same sound
             HellknightEnemy.ChargeStarted += OnHellknightCharge;
             HellknightEnemy.ChargeCancelled += OnHellknightChargeCancelled;
             ArchfiendEnemy.ScreamStarted += OnArchfiendScream;
             ArchfiendEnemy.StompLanded += OnArchfiendStomp;
+            ArchfiendEnemy.LavaErupted += OnArchfiendLava;
         }
         else
         {
@@ -180,12 +191,14 @@ public class GameAudio : MonoBehaviour
             if (spawner != null) spawner.WaveStarted -= OnWaveStarted;
             if (bossDirector != null) bossDirector.BossDefeated -= OnBossDefeated;
             if (relicScreen != null) { relicScreen.Ticked -= OnRelicTick; relicScreen.Landed -= OnRelicLanded; }
+            if (pickups != null) pickups.Collected -= OnPickupCollected;
             BloaterEnemy.Exploded -= OnBloaterExploded;
             AbyssMark.Blasted -= OnBloaterExploded;
             HellknightEnemy.ChargeStarted -= OnHellknightCharge;
             HellknightEnemy.ChargeCancelled -= OnHellknightChargeCancelled;
             ArchfiendEnemy.ScreamStarted -= OnArchfiendScream;
             ArchfiendEnemy.StompLanded -= OnArchfiendStomp;
+            ArchfiendEnemy.LavaErupted -= OnArchfiendLava;
         }
     }
 
@@ -358,6 +371,22 @@ public class GameAudio : MonoBehaviour
     {
         if (sounds != null)
             Play(stompSource, sounds.archfiendStomp);
+    }
+
+    private void OnArchfiendLava(ArchfiendEnemy boss)
+    {
+        if (sounds != null)
+            Play(lavaSource, sounds.archfiendLava);
+    }
+
+    private void OnPickupCollected(PickupKind kind)
+    {
+        if (sounds == null)
+            return;
+        if (kind == PickupKind.Magnet)
+            Play(pickupSource, sounds.magnetPickup);
+        else if (kind == PickupKind.Heart)
+            Play(pickupSource, sounds.heartPickup);
     }
 
     private void OnWaveStarted(int wave)

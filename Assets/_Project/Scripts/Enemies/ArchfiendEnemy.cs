@@ -34,6 +34,9 @@ public class ArchfiendEnemy : Enemy
     /// <summary>Raised the moment the Ground Slam stomp hits the floor (GameAudio plays the stomp).</summary>
     public static event System.Action<ArchfiendEnemy> StompLanded;
 
+    /// <summary>Raised the moment the Ground Slam lava erupts in the circle (GameAudio plays the lava sound).</summary>
+    public static event System.Action<ArchfiendEnemy> LavaErupted;
+
     [Header("Nova")]
     [SerializeField] private float novaCooldown = 6f;
     [Tooltip("Scream build-up before the ring fires. The scream pose holds about as long again after.")]
@@ -382,6 +385,7 @@ public class ArchfiendEnemy : Enemy
             lava.Play(slamCenter, slamRadius);
         else if (ExplosionPool.Instance != null)
             ExplosionPool.Instance.Play(slamCenter, slamRadius);
+        LavaErupted?.Invoke(this);
         Shake(slamCenter, lavaShake);
         if (playerHealth == null)
             return;

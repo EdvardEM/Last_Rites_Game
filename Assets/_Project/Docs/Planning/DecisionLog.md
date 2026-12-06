@@ -2,6 +2,12 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-06 — Pickup + boss lava sounds (from user)
+
+- [DECIDED] User-made sounds: `Magnet_pickup.wav` plays when the player picks up a magnet, `Healing_sound.wav` when
+  the player picks up a heart, `Boss_lava_explosioon.wav` the moment the Archfiend's Ground Slam lava starts to
+  appear (the stomp keeps its own sound). Volumes in `GameSounds` (magnet 0.8, heart 0.8, lava 0.9).
+
 ## 2026-12-06 — Boss HP bar = magma (from user)
 
 - [DECIDED] Boss bar looks cooler: **hellish magma outline**, the bar itself is **magma that looks like fluid**,
