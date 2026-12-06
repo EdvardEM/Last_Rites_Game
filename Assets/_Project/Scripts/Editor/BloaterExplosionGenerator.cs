@@ -16,8 +16,8 @@ using static ProceduralNoise;
 ///  - Shards:  9 tumbling low-poly iron chunks (BlastShard mesh), glowing hot then cooling dark, gravity,
 ///             bounce on a floor collision plane (no physics bodies).
 ///  - Sparks:  10 short stretched sparks.
-///  - Shockwave: flat white pressure front racing out to the blast radius (~0.3 s, ease-out), user 2026-12-06.
-///  - DustRing: softer grey ring of kicked-up dust following it, a bit slower and wider.
+///  - Dome:    see-through white/grey pressure dome (half sphere, BlastDome mesh, Survivors/ShockDome fresnel
+///             shader) that expands from the Bloater out to the blast radius in ~0.35 s and fades, user 2026-12-06.
 ///  - Scorch:  flat burn mark (T_BlastScorch) on the floor, fades out over ~2.6 s.
 ///  - Embers:  flat glowing speckles (T_BlastEmbers) in the scorch, cooling over ~1.2 s.
 ///  - Flash light (point, capped at runtime).
@@ -40,8 +40,8 @@ public static class BloaterExplosionGenerator
         var scorchTex = Bake("T_BlastScorch", 128, (float x, float y) => ScorchPixel(x, y));
         var emberTex = Bake("T_BlastEmbers", 128, EmberPixel);
         var glowTex = Bake("T_BlastGlow", 64, GlowPixel);
-        var ringTex = Bake("T_BlastRing", 256, RingPixel);
         var shard = ShardMesh();
+        var dome = DomeMesh();
 
         var fireMat = Mat("M_BlastFire", fireTex, new Color(1f, 0.86f, 0.78f), Blend.Additive);
         var smokeMat = Mat("M_BlastSmoke", smokeTex, Color.white, Blend.Alpha);
@@ -50,7 +50,7 @@ public static class BloaterExplosionGenerator
         var glowMat = Mat("M_BlastGlow", glowTex, new Color(1f, 0.62f, 0.32f), Blend.Additive);
         var sparkMat = Mat("M_BlastSpark", glowTex, new Color(1.5f, 0.8f, 0.4f), Blend.Additive);
         var shardMat = Mat("M_BlastShard", null, Color.white, Blend.Opaque);
-        var ringMat = Mat("M_BlastRing", ringTex, Color.white, Blend.Alpha);
+        var domeMat = DomeMat();
 
         bool fromPrefab = File.Exists(PrefabPath);
         GameObject root = fromPrefab ? PrefabUtility.LoadPrefabContents(PrefabPath) : new GameObject("BloaterExplosion");
@@ -60,6 +60,14 @@ public static class BloaterExplosionGenerator
             if (vfx == null)
                 vfx = root.AddComponent<BloaterExplosionVfx>();
 
+            // Floor rings were replaced by the dome (user 2026-12-06).
+            foreach (string old in new[] { "Shockwave", "DustRing" })
+            {
+                Transform t = root.transform.Find(old);
+                if (t != null)
+                    Object.DestroyImmediate(t.gameObject);
+            }
+
             Transform floor = Node(root.transform, "FloorPlane");
             floor.localPosition = Vector3.zero;
             floor.localRotation = Quaternion.identity;
@@ -68,8 +76,7 @@ public static class BloaterExplosionGenerator
             {
                 Scorch(root.transform, scorchMat),
                 Embers(root.transform, emberMat),
-                DustRing(root.transform, ringMat),
-                Shockwave(root.transform, ringMat),
+                Dome(root.transform, domeMat, dome),
                 Smoke(root.transform, smokeMat),
                 Fireball(root.transform, fireMat),
                 Jet(root.transform, fireMat),
@@ -429,42 +436,25 @@ public static class BloaterExplosionGenerator
         return ps;
     }
 
-    /// <summary>Pressure front: white ring flat on the floor, races out to the blast radius and thins away.</summary>
-    private static ParticleSystem Shockwave(Transform root, Material mat)
+    /// <summary>Pressure dome: see-through half sphere that swells from the Bloater out to the blast radius.</summary>
+    private static ParticleSystem Dome(Transform root, Material mat, Mesh mesh)
     {
-        var ps = System(root, "Shockwave", 0.05f, 1, Vector3.zero, 0.07f);
+        var ps = System(root, "Dome", 0.05f, 1, Vector3.zero, 0f);
         var main = ps.main;
-        main.startLifetime = 0.32f;
+        main.startLifetime = 0.36f;
         main.startSpeed = 0f;
-        main.startSize = 6.4f; // ring edge at 0.92 of the quad = blast radius 3 m
-        main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-        main.startColor = new Color(0.95f, 0.94f, 0.92f, 0.85f);
+        main.startSize = 3f; // unit dome mesh: radius = size = blast radius 3 m
+        main.startColor = new Color(1f, 1f, 1f, 1f);
         Burst(ps, (0f, 1));
         var shape = ps.shape;
         shape.enabled = false;
-        // Ease-out: most of the distance in the first third, like a real blast front.
-        SizeOverLife(ps, new AnimationCurve(new Keyframe(0f, 0.08f, 0f, 5f), new Keyframe(0.35f, 0.78f, 1.1f, 1.1f), new Keyframe(1f, 1f, 0.15f, 0f)));
-        ColorOverLife(ps, Grad(new[] { (Color.white, 0f), (new Color(0.8f, 0.78f, 0.76f), 1f) }, new[] { (1f, 0f), (0.85f, 0.4f), (0f, 1f) }));
-        Renderer(ps, mat, ParticleSystemRenderMode.HorizontalBillboard, 8f);
-        return ps;
-    }
-
-    /// <summary>Kicked-up dust ring: grey, softer, a little behind the front and a bit wider, lingers.</summary>
-    private static ParticleSystem DustRing(Transform root, Material mat)
-    {
-        var ps = System(root, "DustRing", 0.1f, 1, Vector3.zero, 0.06f);
-        var main = ps.main;
-        main.startLifetime = 0.65f;
-        main.startSpeed = 0f;
-        main.startSize = 7.2f;
-        main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-        main.startColor = new Color(0.55f, 0.52f, 0.5f, 0.55f);
-        Burst(ps, (0.03f, 1));
-        var shape = ps.shape;
-        shape.enabled = false;
-        SizeOverLife(ps, new AnimationCurve(new Keyframe(0f, 0.1f, 0f, 3.5f), new Keyframe(0.4f, 0.8f, 0.8f, 0.8f), new Keyframe(1f, 1f, 0.15f, 0f)));
-        ColorOverLife(ps, Grad(new[] { (Color.white, 0f), (Color.white, 1f) }, new[] { (0.9f, 0f), (0.6f, 0.45f), (0f, 1f) }));
-        Renderer(ps, mat, ParticleSystemRenderMode.HorizontalBillboard, 9f);
+        // Ease-out: bursts out fast, then slows near the edge of the blast, like a real pressure wave.
+        SizeOverLife(ps, new AnimationCurve(new Keyframe(0f, 0.1f, 0f, 5.5f), new Keyframe(0.3f, 0.78f, 1.2f, 1.2f), new Keyframe(1f, 1f, 0.12f, 0f)));
+        // White at the burst, greying as it thins out; strong early, gone by the end.
+        ColorOverLife(ps, Grad(new[] { (Color.white, 0f), (new Color(0.78f, 0.76f, 0.74f), 1f) }, new[] { (1f, 0f), (0.85f, 0.3f), (0f, 1f) }));
+        var r = Renderer(ps, mat, ParticleSystemRenderMode.Mesh, 6f);
+        r.mesh = mesh;
+        r.alignment = ParticleSystemRenderSpace.Local; // dome stays upright
         return ps;
     }
 
@@ -531,6 +521,65 @@ public static class BloaterExplosionGenerator
     }
 
     // ---------- Mesh ----------
+
+    private static Material DomeMat()
+    {
+        string path = $"{Folder}/M_BlastDome.mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m != null)
+            return m;
+        m = new Material(Shader.Find("Survivors/ShockDome")) { name = "M_BlastDome" };
+        AssetDatabase.CreateAsset(m, path);
+        m.SetFloat("_RimStrength", 1.15f); // crisp bright outline, little face haze (tuned 2026-12-06)
+        m.SetFloat("_Fill", 0.04f);
+        m.SetFloat("_RimPower", 2.2f);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    /// <summary>Unit half sphere (radius 1, base on y 0, open bottom), smooth normals, 32 x 10 segments.</summary>
+    private static Mesh DomeMesh()
+    {
+        string path = $"{Folder}/BlastDome.asset";
+        const int Seg = 32, Rings = 10;
+        var verts = new Vector3[(Seg + 1) * (Rings + 1)];
+        var tris = new int[Seg * Rings * 6];
+        int vi = 0, ti = 0;
+        for (int r = 0; r <= Rings; r++)
+        {
+            float lat = r / (float)Rings * Mathf.PI * 0.5f; // 0 = floor rim, pi/2 = top
+            for (int sgm = 0; sgm <= Seg; sgm++)
+            {
+                float lon = sgm / (float)Seg * Mathf.PI * 2f;
+                verts[vi++] = new Vector3(Mathf.Cos(lat) * Mathf.Cos(lon), Mathf.Sin(lat), Mathf.Cos(lat) * Mathf.Sin(lon));
+            }
+        }
+        for (int r = 0; r < Rings; r++)
+        for (int sgm = 0; sgm < Seg; sgm++)
+        {
+            int a = r * (Seg + 1) + sgm, b = a + Seg + 1;
+            tris[ti++] = a; tris[ti++] = b; tris[ti++] = a + 1;
+            tris[ti++] = a + 1; tris[ti++] = b; tris[ti++] = b + 1;
+        }
+        var normals = new Vector3[verts.Length];
+        for (int i = 0; i < verts.Length; i++)
+            normals[i] = verts[i].normalized;
+
+        var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        bool create = mesh == null;
+        if (create)
+            mesh = new Mesh { name = "BlastDome" };
+        mesh.Clear(); // in place via the Mesh API (CopySerialized leaves the GPU buffer stale)
+        mesh.vertices = verts;
+        mesh.normals = normals;
+        mesh.triangles = tris;
+        mesh.RecalculateBounds();
+        if (create)
+            AssetDatabase.CreateAsset(mesh, path);
+        else
+            EditorUtility.SetDirty(mesh);
+        return mesh;
+    }
 
     /// <summary>Irregular flat iron chunk (jittered octahedron, flat shaded), about 1 unit across.</summary>
     private static Mesh ShardMesh()
@@ -697,19 +746,6 @@ public static class BloaterExplosionGenerator
         float core = Mathf.Pow(Mathf.Clamp01(1f - r / 0.38f), 2f) * 0.45f;
         float v = Mathf.Clamp01(speck * fall + core);
         return new Color(1f, 0.42f + 0.3f * v, 0.12f + 0.15f * v, v);
-    }
-
-    /// <summary>Shock ring: crisp bright front at r 0.92, soft trailing haze inside, slight noisy breakup.</summary>
-    private static Color RingPixel(float x, float y)
-    {
-        float r = Mathf.Sqrt(x * x + y * y);
-        float a = Mathf.Atan2(y, x);
-        float n = Fbm(Mathf.Cos(a) * 0.45f + 0.5f, Mathf.Sin(a) * 0.45f + 0.5f, 6, 3, 1501);
-        float front = 0.9f + (n - 0.5f) * 0.03f;
-        float edge = Smoothstep(front - 0.12f, front - 0.01f, r) * (1f - Smoothstep(front - 0.005f, front + 0.04f, r));
-        float haze = Smoothstep(0.35f, front - 0.05f, r) * (1f - Smoothstep(front - 0.02f, front + 0.02f, r)) * 0.28f;
-        float alpha = Mathf.Clamp01(edge * (0.75f + 0.25f * n) + haze);
-        return new Color(1f, 1f, 1f, alpha);
     }
 
     private static Color GlowPixel(float x, float y)

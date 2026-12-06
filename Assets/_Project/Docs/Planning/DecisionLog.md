@@ -2,14 +2,15 @@
 
 Newest on top. Format: date — decision — source.
 
-## 2026-12-06 — Bloater blast: shockwave pulse (from user)
+## 2026-12-06 — Bloater blast: pressure dome (from user)
 
-- [DECIDED] Keep the explosion as is, add a white/grey wave that pulses outward from the force of the blast, a
-  bit more intense.
-- [PROPOSAL] Two flat rings on the floor: `Shockwave` = crisp white front racing out to the blast radius (3 m) in
-  0.32 s, ease-out (most distance in the first third); `DustRing` = softer grey ring 0.03 s behind, slightly
-  wider, fades over 0.65 s. Alpha blended (not additive) so 30 at once stay readable. Ring edge = blast radius,
-  so it also shows the hit area.
+- [DECIDED] Keep the explosion as is, add a white/grey wave from the force of the blast, a bit more intense.
+- [DECIDED] It is a **dome**, not a ring along the floor: a dome-shaped pulse that expands outward as the Bloater
+  explodes. (First try = two flat floor rings; user: scrap that.)
+- [PROPOSAL] See-through half sphere (`BlastDome` mesh, shader `Survivors/ShockDome`): bright outline where the
+  surface turns away from the camera, faint haze on the face, thin band at the floor, faint ripples. Swells from
+  the Bloater to the blast radius (3 m) in 0.36 s, ease-out (most distance in the first third), white -> grey,
+  fades out. Alpha blended, hidden by the floor + pillars. Dome edge = blast radius, so it also shows the hit area.
 
 ## 2026-12-06 — Brimstone Bloater: real explosion (from user)
 

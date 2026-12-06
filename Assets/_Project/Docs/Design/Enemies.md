@@ -61,7 +61,7 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
   lands; border pulses faster near the end. Chain + kill blasts (no fuse) show no warning.
   Tuning on `BloaterEnemy` component of `Prefabs/Enemies/Bloater.prefab`.
 - Blast look [DECIDED 2026-12-06]: real explosion, easy on the eyes (many at once): flash, billowing fireball,
-  short upward fire jet, white shockwave + grey dust ring racing out to the blast radius (user 2026-12-06), smoke,
+  short upward fire jet, white/grey see-through pressure dome swelling out to the blast radius (user 2026-12-06), smoke,
   hot iron shards bouncing on the floor, sparks, scorch mark + embers on the floor
   for ~2.6 s. `BloaterExplosionGenerator` (menu Tools/Survivors/Build Bloater Explosion).
 - Balance note: two-blast rule tested at 5:00 with 200 packed enemies (~30% Bloaters): 172 of 200 still died (dense packs take 2+ blasts each). Was 206 of 210 with one-blast rule. Blast to player = 35 dmg at 5:00.
