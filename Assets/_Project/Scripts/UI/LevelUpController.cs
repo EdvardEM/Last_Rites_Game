@@ -216,7 +216,7 @@ public class LevelUpController : MonoBehaviour
                 Close();
                 return;
             }
-            header.text = $"Level {experience.Level - pendingLevelUps + 1}. Pick one.";
+            header.text = "Upgrade your arsenal"; // user 2026-12-06 (was "Level N. Pick one.")
         }
 
         DisplayCards();

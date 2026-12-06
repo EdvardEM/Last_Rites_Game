@@ -2,6 +2,11 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-06 — Level-up header text (from user)
+
+- [DECIDED] Level-up screen header says "Upgrade your arsenal" (was "Level N. Pick one."). Boss reward and
+  Multicast headers unchanged.
+
 ## 2026-12-06 — UI font: Exocet (from user)
 
 - [DECIDED] Every text in the game uses Exocet, Diablo's font (replaces Metamorphous). User supplied the files in
