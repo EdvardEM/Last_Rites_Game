@@ -61,7 +61,7 @@ public static class RelicAssetsGenerator
         RelicData eye = EnsureRelic("MarkOfTheAbyss", r =>
         {
             r.displayName = "Mark of the Abyss";
-            r.description = "Every 10 s, next kill\nexplodes.";
+            r.description = "5% per hit: foe explodes."; // chance per weapon hit (user 2026-12-06), was a timer
             r.kind = RelicKind.MarkOfTheAbyss;
             r.rarity = Rarity.Epic;
         });

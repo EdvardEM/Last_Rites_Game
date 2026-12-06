@@ -12,7 +12,7 @@ public enum RelicKind
     EnhancedWeaponry,
     /// <summary>+moveSpeedBonus movement speed.</summary>
     BootsOfSwiftness,
-    /// <summary>Charges every markInterval s; the next kill while charged explodes (Mark of the Abyss).</summary>
+    /// <summary>Each weapon hit has markChance to make the hit enemy explode (Mark of the Abyss).</summary>
     MarkOfTheAbyss,
     /// <summary>Higher rarity tiers weigh more on level-up cards (rarityLuck).</summary>
     LuckyDevil,
@@ -60,10 +60,10 @@ public class RelicData : ScriptableObject
     [Min(0f)] public float moveSpeedBonus = 0.25f;
 
     [Header("Mark of the Abyss")]
-    [Tooltip("Seconds to recharge after a blast. Charged = the next kill explodes.")]
-    [Min(0.5f)] public float markInterval = 10f;
+    [Tooltip("Chance per weapon hit that the hit enemy explodes (0.05 = 5%). User 2026-12-06, was a 5 s timer.")]
+    [Range(0f, 1f)] public float markChance = 0.05f;
     [Min(0.5f)] public float markExplosionRadius = 4f;
-    [Tooltip("Blast damage = killed enemy max HP x this (x global damage multiplier).")]
+    [Tooltip("Blast damage = exploding enemy max HP x this (x global damage multiplier). Bosses + elites use the minimum only.")]
     [Min(0f)] public float markExplosionHealthFraction = 0.6f;
     [Tooltip("Blast damage never below this.")]
     [Min(0f)] public float markExplosionMinDamage = 40f;

@@ -2,135 +2,65 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Mark of the Abyss relic. Charges every markInterval seconds (charged right at pickup). While charged,
-/// a glowing eye floats above the player; the next kill uses the charge and the killed enemy explodes:
-/// enemies in markExplosionRadius take its max HP x markExplosionHealthFraction (at least
-/// markExplosionMinDamage, x PlayerWeapons.TotalDamageMultiplier) and get knocked back. Then the timer restarts.
-/// Blast kills never chain (the charge is already used). The eye is made at load.
+/// Mark of the Abyss relic (user 2026-12-06: a chance per hit, not a timer). Every weapon hit
+/// (PlayerWeapons.EnemyHit, raised by Projectile.Hit) has RelicData.markChance to make the hit enemy explode with
+/// the Brimstone Bloater blast (ExplosionPool.PlayBloater + the Bloater explosion sound via the static Blasted
+/// event). Enemies in markExplosionRadius, the hit one included, take max(markExplosionMinDamage, its max HP x
+/// markExplosionHealthFraction) x PlayerWeapons.TotalDamageMultiplier and get knocked back. Bosses and elites only
+/// use the minimum (60% of a boss's HP would wipe the screen). Blast damage goes straight to the enemies, not
+/// through a projectile, so a blast never rolls another blast.
 /// </summary>
 public class AbyssMark : MonoBehaviour
 {
     private static readonly Collider[] Hits = new Collider[128];
     private static readonly List<Enemy> Targets = new(64);
-    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-    private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
 
-    [SerializeField] private EnemySpawner spawner;
-    [SerializeField] private PlayerHealth player;
     [SerializeField] private PlayerWeapons weapons;
     [SerializeField] private LayerMask enemyMask = 1 << 9;
-    [Tooltip("Height of the 'charged' eye above the player's feet.")]
-    [SerializeField] private float markerHeight = 2.3f;
-    [Tooltip("Crimson-pink: the colour grade keeps reds, violet came out white.")]
-    [ColorUsage(false, true)] [SerializeField] private Color eyeColor = new(1.3f, 0.08f, 0.3f);
-    [SerializeField] private Color lightColor = new(1f, 0.2f, 0.35f);
 
     private RelicData relic;
-    private float timer;
-    private bool charged;
-    private Transform marker;
-    private Material eyeMaterial;
+    private bool subscribed;
 
     public bool Active => relic != null;
-    /// <summary>True when the next kill explodes.</summary>
-    public bool Charged => charged;
-    /// <summary>Seconds until the next charge (0 when charged).</summary>
-    public float TimeToCharge => charged ? 0f : Mathf.Max(0f, timer);
 
-    /// <summary>Raised when a kill explodes (sound hook). Arg = blast centre.</summary>
-    public event System.Action<Vector3> Exploded;
+    /// <summary>Raised on every Mark blast (Bloater explosion sound). Arg = blast centre.</summary>
+    public static event System.Action<Vector3> Blasted;
 
-    private void Awake()
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => Blasted = null; // domain reload is off
+
+    private void OnEnable() => Subscribe(relic != null);
+    private void OnDisable() => Subscribe(false);
+
+    private void Subscribe(bool on)
     {
-        eyeMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "M_AbyssMark (runtime)" };
-        eyeMaterial.SetColor(BaseColorId, new Color(0.45f, 0.02f, 0.1f));
-        eyeMaterial.EnableKeyword("_EMISSION");
-        eyeMaterial.SetColor(EmissionColorId, eyeColor);
-
-        marker = new GameObject("AbyssMarkEye").transform;
-        marker.SetParent(transform, false);
-        // Eye: glowing almond (flattened sphere), faces the camera in LateUpdate.
-        var eye = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        Destroy(eye.GetComponent<Collider>());
-        eye.transform.SetParent(marker, false);
-        eye.transform.localScale = new Vector3(0.8f, 0.42f, 0.42f);
-        var eyeRenderer = eye.GetComponent<MeshRenderer>();
-        eyeRenderer.sharedMaterial = eyeMaterial;
-        eyeRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        var light = marker.gameObject.AddComponent<Light>();
-        light.type = LightType.Point;
-        light.color = lightColor;
-        light.intensity = 2.5f;
-        light.range = 3.5f;
-        light.shadows = LightShadows.None;
-        marker.gameObject.SetActive(false);
+        if (on == subscribed || weapons == null)
+            return;
+        subscribed = on;
+        if (on)
+            weapons.EnemyHit += OnEnemyHit;
+        else
+            weapons.EnemyHit -= OnEnemyHit;
     }
 
-    private void OnDestroy()
-    {
-        if (eyeMaterial != null)
-            Destroy(eyeMaterial);
-    }
-
-    private void OnEnable()
-    {
-        if (spawner != null)
-            spawner.EnemyKilled += OnEnemyKilled;
-    }
-
-    private void OnDisable()
-    {
-        if (spawner != null)
-            spawner.EnemyKilled -= OnEnemyKilled;
-    }
-
-    /// <summary>Relic picked up: charged right away.</summary>
+    /// <summary>Relic picked up: hits start rolling.</summary>
     public void Activate(RelicData markRelic)
     {
         relic = markRelic;
-        SetCharged(true);
+        Subscribe(isActiveAndEnabled);
     }
 
-    /// <summary>MCP test hook: charge now (next kill explodes).</summary>
-    public void DebugChargeNow()
+    /// <summary>MCP test hook: blow up this enemy now as if the chance hit.</summary>
+    public void DebugExplode(Enemy enemy)
     {
-        if (relic != null)
-            SetCharged(true);
+        if (relic != null && enemy != null)
+            Explode(enemy);
     }
 
-    private void SetCharged(bool value)
+    private void OnEnemyHit(Enemy enemy, WeaponData source)
     {
-        charged = value;
-        if (!value)
-            timer = relic.markInterval;
-        marker.gameObject.SetActive(value);
-    }
-
-    private void Update()
-    {
-        if (relic == null || charged || player == null || player.IsDead)
+        if (relic == null || enemy == null || Random.value >= relic.markChance)
             return;
-        timer -= Time.deltaTime;
-        if (timer <= 0f)
-            SetCharged(true);
-    }
-
-    private void LateUpdate()
-    {
-        if (!charged || player == null)
-            return;
-        float t = Time.time;
-        marker.position = player.transform.position + Vector3.up * (markerHeight + Mathf.Sin(t * 3f) * 0.12f);
-        marker.localScale = Vector3.one * (1f + Mathf.Sin(t * 6f) * 0.12f);
-        if (Camera.main != null)
-            marker.rotation = Quaternion.LookRotation(marker.position - Camera.main.transform.position); // eye faces the camera
-    }
-
-    private void OnEnemyKilled(Enemy enemy)
-    {
-        if (!charged || relic == null)
-            return;
-        SetCharged(false); // before the blast: its kills must not trigger another one
         Explode(enemy);
     }
 
@@ -138,19 +68,20 @@ public class AbyssMark : MonoBehaviour
     {
         Vector3 center = source.transform.position;
         float radius = relic.markExplosionRadius;
-        float damage = Mathf.Max(relic.markExplosionMinDamage, source.MaxHealth * relic.markExplosionHealthFraction);
+        float baseHealth = source.IsBoss || source.IsElite ? 0f : source.MaxHealth;
+        float damage = Mathf.Max(relic.markExplosionMinDamage, baseHealth * relic.markExplosionHealthFraction);
         if (weapons != null)
             damage *= weapons.TotalDamageMultiplier;
 
         if (ExplosionPool.Instance != null)
-            ExplosionPool.Instance.Play(center + Vector3.up * 0.6f, radius);
-        Exploded?.Invoke(center);
+            ExplosionPool.Instance.PlayBloater(center, radius);
+        Blasted?.Invoke(center);
 
         int count = Physics.OverlapSphereNonAlloc(center, radius, Hits, enemyMask, QueryTriggerInteraction.Collide);
         // Copy first: TakeDamage kills raise EnemyKilled, whose handlers may run their own overlap queries.
         Targets.Clear();
         for (int i = 0; i < count; i++)
-            if (Hits[i].TryGetComponent(out Enemy enemy) && enemy != source && enemy.IsAlive)
+            if (Hits[i].TryGetComponent(out Enemy enemy) && enemy.IsAlive && !Targets.Contains(enemy))
                 Targets.Add(enemy);
         foreach (Enemy enemy in Targets)
         {

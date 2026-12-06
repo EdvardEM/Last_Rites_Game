@@ -45,7 +45,10 @@ public class Projectile : MonoBehaviour
     {
         float dealt = enemy.TakeDamage(DamageFor(enemy, amount), kick);
         if (dealt > 0f && Launcher != null)
+        {
             Launcher.ReportDamage(Source, dealt);
+            Launcher.ReportHit(enemy, Source); // Mark of the Abyss chance
+        }
     }
 
     protected virtual void Awake()

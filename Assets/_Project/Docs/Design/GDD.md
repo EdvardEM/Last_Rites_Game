@@ -82,9 +82,10 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
 - **Grimoire of Forbidden Knowledge** (Epic): +5% total weapon damage per 100 kills after pickup, max +25%.
 - **Unlimited Potential** (Rare): +10% EXP. **Enhanced Weaponry** (Legendary): +1 projectile on every weapon.
 - **Boots of Swiftness** (Rare): +25% move speed. **Lucky Devil** (Epic): higher rarity level-up cards more often.
-- **Mark of the Abyss** (Epic): charges every 10 s (charged at pickup; glowing eye above the player while charged).
-  Next kill while charged makes that enemy explode, hurting nearby enemies (60% of its max HP, min 40). Blast kills
-  never chain.
+- **Mark of the Abyss** (Epic) [DECIDED 2026-12-06]: every weapon hit has a **5% chance** to make the hit enemy
+  explode with the **Brimstone Bloater blast** (same look + sound). Hurts enemies within 4 m, the hit one included
+  (60% of its max HP, min 40; bosses + elites use the min). Blast damage never rolls another blast. (Was: every
+  5 s the next kill explodes, eye above the player while charged.)
 - No relic left to find: chest gives a Legendary upgrade pick instead. HUD lists held relics under the weapon slots.
 - Data: `RelicData` assets + `RelicSettings` (pool, elites, reel) in `ScriptableObjects/Relics`.
 

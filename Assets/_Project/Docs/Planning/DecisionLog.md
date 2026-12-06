@@ -2,6 +2,17 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-06 — Mark of the Abyss: chance per hit (from user)
+
+- [DECIDED] Mark of the Abyss is a chance, not a timer: **5% per weapon hit**, the hit enemy explodes with the
+  **same explosion as the Brimstone Bloater** (look + sound). `RelicData.markChance` 0.05 replaces `markInterval`;
+  description "5% per hit: foe explodes."; charge eye above the player removed.
+- [PROPOSAL] Kept radius 4 m, 60% of the enemy's max HP (min 40) x global damage, knockback 6; the hit enemy is in
+  the blast too. Bosses + elites use only the min 40 (60% of a boss would wipe everything). Every weapon hit rolls
+  (`Projectile.Hit` -> `PlayerWeapons.EnemyHit`), pentagram ticks and books included; blast damage does not roll,
+  so no chain reactions.
+- Tested: 4 blasts in 84 hits (~5%), Bloater blast visual at the enemy, no errors.
+
 ## 2026-12-06 — Level-up cards say WEAPON (from user)
 
 - [DECIDED] Weapon cards name their category like artifact cards do: "WEAPON · NEW · COMMON" (new weapon),

@@ -63,6 +63,12 @@ public class PlayerWeapons : MonoBehaviour
     /// <summary>A pentagram tick or a grimoire book hurt at least one enemy. Args = weapon, enemies hit. Sound hook.</summary>
     public event Action<WeaponData, int> DamageTick;
 
+    /// <summary>A weapon projectile hurt an enemy (Projectile.Hit). Args = enemy, weapon. Mark of the Abyss rolls on it.</summary>
+    public event Action<Enemy, WeaponData> EnemyHit;
+
+    /// <summary>Called by Projectile.Hit after damage landed.</summary>
+    public void ReportHit(Enemy enemy, WeaponData source) => EnemyHit?.Invoke(enemy, source);
+
     /// <summary>Called by aura / orbit projectiles after a tick or touch that hit something.</summary>
     public void ReportDamageTick(WeaponData source, int enemiesHit) => DamageTick?.Invoke(source, enemiesHit);
 

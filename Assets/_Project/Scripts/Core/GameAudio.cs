@@ -166,6 +166,7 @@ public class GameAudio : MonoBehaviour
             if (bossDirector != null) bossDirector.BossDefeated += OnBossDefeated;
             if (relicScreen != null) { relicScreen.Ticked += OnRelicTick; relicScreen.Landed += OnRelicLanded; }
             BloaterEnemy.Exploded += OnBloaterExploded;
+            AbyssMark.Blasted += OnBloaterExploded; // Mark blast = Bloater blast, same sound
             HellknightEnemy.ChargeStarted += OnHellknightCharge;
             HellknightEnemy.ChargeCancelled += OnHellknightChargeCancelled;
             ArchfiendEnemy.ScreamStarted += OnArchfiendScream;
@@ -180,6 +181,7 @@ public class GameAudio : MonoBehaviour
             if (bossDirector != null) bossDirector.BossDefeated -= OnBossDefeated;
             if (relicScreen != null) { relicScreen.Ticked -= OnRelicTick; relicScreen.Landed -= OnRelicLanded; }
             BloaterEnemy.Exploded -= OnBloaterExploded;
+            AbyssMark.Blasted -= OnBloaterExploded;
             HellknightEnemy.ChargeStarted -= OnHellknightCharge;
             HellknightEnemy.ChargeCancelled -= OnHellknightChargeCancelled;
             ArchfiendEnemy.ScreamStarted -= OnArchfiendScream;
