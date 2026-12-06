@@ -8,7 +8,7 @@ MVP = M0-M5. M6-M7 = make it pretty + course extras.
 Everything committed except `ProjectSettings/VersionControlSettings.asset` (still [OPEN]: Unity flips it to "Unity
 Version Control", project is git only, do not commit) and `.mcp.json` (user's local MCP config, never commit).
 Done this session (DecisionLog 2026-12-04 .. 12-05, newest on top there):
-- UI font: every uGUI Text = Metamorphous (SIL OFL, `UI/Fonts`), editor builders use `GameFont.Load()`. Best-fit
+- UI font: every uGUI Text = Exocet Heavy (user 2026-12-06, `Font/films.EXH_____.ttf`; was Metamorphous), editor builders use `GameFont.Load()`. Best-fit
   texts must use vertical overflow Truncate or they never shrink.
 - Player hurtbox: the ground ring under the player = `PlayerContactSensor` radius (0.8 m).
 - Enemy floor warnings: Bloater fuse = red circle at the exact blast radius, fill grows to the border

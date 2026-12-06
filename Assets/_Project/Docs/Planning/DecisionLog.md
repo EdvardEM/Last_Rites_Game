@@ -2,6 +2,16 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-06 — UI font: Exocet (from user)
+
+- [DECIDED] Every text in the game uses Exocet, Diablo's font (replaces Metamorphous). User supplied the files in
+  `Assets/_Project/Font` (Heavy + Light; Heavy used, as in Diablo's UI).
+- [OPEN] Licence: Exocet is a commercial font (Jonathan Barnbrook / Emigre). The files came from wfonts.com, a free
+  font site. Fine for a private uni build; check the licence before shipping or sharing a build publicly.
+- Fit: Exocet is all caps and wider. Every screen checked in play (HUD, boss bar, level-up cards, relic reel +
+  reveal, pause menu + tooltip + damage table, game over). Only the relic reel needed a fix: item names climbed
+  under the icons, so the name box is now the strip under the icon (best fit 9-18, `ItemSlotsUiBuilder` too).
+
 ## 2026-12-06 — Bloater blast dome: orange/red (from user)
 
 - [DECIDED] The pressure dome is orange/red instead of white. `M_BlastDome` tint (1, 0.5, 0.2); over its life

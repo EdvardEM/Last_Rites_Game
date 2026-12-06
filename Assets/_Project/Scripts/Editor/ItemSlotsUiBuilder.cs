@@ -302,14 +302,22 @@ public static class ItemSlotsUiBuilder
         Move("relicName", 40f, 80f);
         Move("description", -80f, 150f);
 
-        // Reel items: icon on top, smaller name under it.
+        // Reel items: icon on top, smaller name under it. The Text box is only the 25 px strip under the icon
+        // (pivot below the box keeps the reel's slot centre where RelicChestScreen puts it), so long names in
+        // the all-caps Exocet shrink (best fit 9-18) instead of climbing under the icon (2026-12-06).
         var template = so.FindProperty("reelItemTemplate").objectReferenceValue as Text;
         if (template != null)
         {
             template.fontSize = 15;
             template.alignment = TextAnchor.LowerCenter;
+            template.resizeTextForBestFit = true;
+            template.resizeTextMinSize = 9;
+            template.resizeTextMaxSize = 18;
+            template.verticalOverflow = VerticalWrapMode.Truncate;
+            template.rectTransform.pivot = new Vector2(0.5f, 38f / 25f); // slot spans 76 px: text = bottom 25
+            template.rectTransform.sizeDelta = new Vector2(template.rectTransform.sizeDelta.x, 25f);
             var itemIcon = Child<Image>(template.transform, "Icon");
-            Centre(itemIcon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -26f), new Vector2(50f, 50f));
+            Centre(itemIcon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 25f), new Vector2(50f, 50f));
             itemIcon.preserveAspect = true;
             itemIcon.raycastTarget = false;
         }
