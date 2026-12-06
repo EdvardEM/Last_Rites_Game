@@ -2,6 +2,12 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-06 — Coin pickup sound (from user)
+
+- [DECIDED] Coin pickup plays the XP pickup sound. `GameAudio` listens to `PlayerWallet.CoinsChanged` and uses the
+  same path as XP gems (same 6 voices, shared pitch streak, shared `xpMinInterval` rate limit), so a kill that drops
+  a soul + coins picked up together still gives one chime.
+
 ## 2026-12-06 — Session close (evening, from user)
 
 - User: save all uncommitted progress. Committed the user's own tuning: waves harder (`waveSizeBase` 19,

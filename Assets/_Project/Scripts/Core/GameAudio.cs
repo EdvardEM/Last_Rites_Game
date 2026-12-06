@@ -5,7 +5,7 @@ using UnityEngine;
 /// game over on player death, hurt on every hit that lands on the player, scythe slash on every slot-0 shot, GameSounds.weaponSounds on every
 /// volley of the listed weapons (Blood Chalice, Crossbow, Candle Wisps), boss slain + boss death on every
 /// Archfiend kill, Archfiend scream on every Hellfire Nova, Archfiend stomp when his Ground Slam foot lands, Archfiend lava
-/// when the slam lava erupts, magnet / heart pickup sounds, new wave on every wave start, Bloater explosion on every Bloater blast, XP pickup on every gem (pitch rises during a quick streak,
+/// when the slam lava erupts, magnet / heart pickup sounds, new wave on every wave start, Bloater explosion on every Bloater blast, XP pickup on every gem and coin (pitch rises during a quick streak,
 /// like Vampire Survivors; rate-limited for magnet floods). Also loops the soundtrack from game start and sweeps a
 /// low-pass filter onto it while the level-up reward screen is open (unscaled time: that screen
 /// pauses the game). Lives on the Player prefab; the spawner and boss director
@@ -18,6 +18,8 @@ public class GameAudio : MonoBehaviour
     [SerializeField] private PlayerWeapons weapons;
     [Tooltip("Optional. Taken from the player when empty.")]
     [SerializeField] private PlayerExperience experience;
+    [Tooltip("Optional. Taken from the player when empty. Coin pickups play the XP pickup sound.")]
+    [SerializeField] private PlayerWallet wallet;
     [Tooltip("Optional. Found in the scene at start when empty.")]
     [SerializeField] private EnemySpawner spawner;
     [Tooltip("Optional. Found in the scene at start when empty.")]
@@ -81,6 +83,8 @@ public class GameAudio : MonoBehaviour
             chargeSources[i] = CreateSource("ChargeSfx" + i);
         if (experience == null)
             experience = GetComponentInParent<PlayerExperience>();
+        if (wallet == null)
+            wallet = GetComponentInParent<PlayerWallet>();
         musicSource = CreateSource("Music");
         musicSource.loop = true;
         musicSource.priority = 0; // never culled by many SFX
@@ -173,6 +177,7 @@ public class GameAudio : MonoBehaviour
             if (health != null) { health.Died += OnDied; health.Damaged += OnDamaged; }
             if (weapons != null) { weapons.WeaponFired += OnWeaponFired; weapons.DamageTick += OnDamageTick; }
             if (experience != null) experience.XpCollected += OnXpCollected;
+            if (wallet != null) wallet.CoinsChanged += OnCoinsChanged;
             if (spawner != null) spawner.WaveStarted += OnWaveStarted;
             if (bossDirector != null) bossDirector.BossDefeated += OnBossDefeated;
             if (relicScreen != null) { relicScreen.Ticked += OnRelicTick; relicScreen.Landed += OnRelicLanded; }
@@ -190,6 +195,7 @@ public class GameAudio : MonoBehaviour
             if (health != null) { health.Died -= OnDied; health.Damaged -= OnDamaged; }
             if (weapons != null) { weapons.WeaponFired -= OnWeaponFired; weapons.DamageTick -= OnDamageTick; }
             if (experience != null) experience.XpCollected -= OnXpCollected;
+            if (wallet != null) wallet.CoinsChanged -= OnCoinsChanged;
             if (spawner != null) spawner.WaveStarted -= OnWaveStarted;
             if (bossDirector != null) bossDirector.BossDefeated -= OnBossDefeated;
             if (relicScreen != null) { relicScreen.Ticked -= OnRelicTick; relicScreen.Landed -= OnRelicLanded; }
@@ -248,7 +254,12 @@ public class GameAudio : MonoBehaviour
         }
     }
 
-    private void OnXpCollected(int amount)
+    private void OnXpCollected(int amount) => PlayPickupChime();
+
+    /// <summary>Coins use the XP pickup sound (user 2026-12-06): same voices, streak + rate limit.</summary>
+    private void OnCoinsChanged(int total, int added) => PlayPickupChime();
+
+    private void PlayPickupChime()
     {
         if (sounds == null || sounds.xpPickup.clip == null)
             return;
