@@ -21,7 +21,7 @@ MonoBehaviour:
     damage: 20
     projectileSpeed: 14
     cooldown: 1.5
-    projectileCount: 4
+    projectileCount: 3
     spreadAngle: 30
     pierce: 0
     range: 14

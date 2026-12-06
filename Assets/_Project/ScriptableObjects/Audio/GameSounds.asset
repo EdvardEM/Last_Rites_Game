@@ -21,12 +21,12 @@ MonoBehaviour:
     volume: 0.2
     pitchSpread: 0.08
   bossSlain:
-    clip: {fileID: 8300000, guid: 54adfadb2b63fb94f96fd23af36d7d13, type: 3}
-    volume: 0.4
+    clip: {fileID: 0}
+    volume: 0
     pitchSpread: 0
   bossDeath:
-    clip: {fileID: 8300000, guid: 1dfe8d222f70f044b8b0e7f19dafc1ca, type: 3}
-    volume: 0.8
+    clip: {fileID: 0}
+    volume: 0
     pitchSpread: 0
   newWave:
     clip: {fileID: 8300000, guid: 99e2a4c95c263094790155532177e11b, type: 3}
@@ -42,7 +42,7 @@ MonoBehaviour:
     pitchSpread: 0
   heartPickup:
     clip: {fileID: 8300000, guid: 764804df867e68b4faa1c013b2391b2f, type: 3}
-    volume: 0.6
+    volume: 0.4
     pitchSpread: 0.03
   bloaterExplosion:
     clip: {fileID: 8300000, guid: 20e5ad75c85c432408b046d48eba6129, type: 3}
@@ -84,7 +84,7 @@ MonoBehaviour:
   - weapon: {fileID: 11400000, guid: 6a49f6e9b247d4f4f85f165c065c4fe7, type: 2}
     sound:
       clip: {fileID: 8300000, guid: 93337b245b2c05e4a99f25197b17a233, type: 3}
-      volume: 0.2
+      volume: 0.1
       pitchSpread: 0.05
     trigger: 0
     minInterval: 0
@@ -130,7 +130,7 @@ MonoBehaviour:
   xpStreakResetTime: 0.6
   xpMinInterval: 0.035
   soundtrack:
-    clip: {fileID: 8300000, guid: 701a27bdcd565184bb99f0129f265453, type: 3}
+    clip: {fileID: 8300000, guid: 8090fa8377e022048a1f8753b74e8a1a, type: 3}
     volume: 0.75
     pitchSpread: 0
   rewardLowPassCutoff: 500

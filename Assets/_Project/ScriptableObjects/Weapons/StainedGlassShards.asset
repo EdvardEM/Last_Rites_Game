@@ -18,7 +18,7 @@ MonoBehaviour:
   projectilePrefab: {fileID: 7830208695395445000, guid: 97334d00ab2ac0640bfe124b1687eb97, type: 3}
   firePattern: 0
   baseStats:
-    damage: 8
+    damage: 15
     projectileSpeed: 18
     cooldown: 1
     projectileCount: 5

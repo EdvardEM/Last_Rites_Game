@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   displayName: The Archfiend
   prefab: {fileID: 8582486990796319802, guid: 703cd8091978d2441a2d5a330344a1f7, type: 3}
-  maxHealth: 800
-  moveSpeed: 2.5
-  contactDamage: 25
+  maxHealth: 1800
+  moveSpeed: 3
+  contactDamage: 35
   xpValue: 400
   coinValue: 300
   knockbackResist: 0.9
