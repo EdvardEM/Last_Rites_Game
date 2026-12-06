@@ -2,6 +2,11 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-06 — Wax Abbess: updated model (from user)
+
+- [DECIDED] Simpler Wax Abbess body: plain habit, and the black scapular now runs from the chest (y 1.3) to the
+  hem. Rebuilt via Tools/Survivors/Build Caster (body mesh in place).
+
 ## 2026-12-06 — Coin pickup sound (from user)
 
 - [DECIDED] Coin pickup plays the XP pickup sound. `GameAudio` listens to `PlayerWallet.CoinsChanged` and uses the

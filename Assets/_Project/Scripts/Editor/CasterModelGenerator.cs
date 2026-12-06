@@ -234,16 +234,8 @@ public static class CasterModelGenerator
         var rng = new System.Random(5);
         m.Lathe(0, HabitProfile, HabitSides, id, HabitOff);
 
-        // Front of the habit: extra wax shapes (part of the same wax).
-        foreach (float side in new[] { -1f, 1f })
-        {
-            Vector3 dir = new Vector3(side * 0.18f, -0.22f, 1f).normalized;
-            var frame = Matrix4x4.TRS(new Vector3(side * 0.1f, 1.17f, 0.08f), Quaternion.FromToRotation(Vector3.up, dir), Vector3.one);
-            m.Lathe(0, new[] { V(0.14f, 0f), V(0.15f, 0.08f), V(0.13f, 0.17f), V(0.08f, 0.245f), V(0f, 0.275f) }, 8, frame, 0f);
-        }
-
-        // Black scapular down the front (to the hem) + cord belt at the waist.
-        float[] ys = { 1.0f, 0.92f, 0.75f, 0.4f, 0.12f, 0.03f };
+        // Black scapular down the front (chest to the hem) + cord belt at the waist.
+        float[] ys = { 1.3f, 1.18f, 1.04f, 0.92f, 0.75f, 0.4f, 0.12f, 0.03f };
         for (int i = 0; i < ys.Length - 1; i++)
         {
             float y0 = ys[i + 1], y1 = ys[i];

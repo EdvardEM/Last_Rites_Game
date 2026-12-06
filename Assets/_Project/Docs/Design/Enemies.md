@@ -86,8 +86,8 @@ Names [DECIDED]. Numbers [PROPOSAL], tune in playtest.
   Core = particles with a procedural 4x4 fire flipbook (`VFX/Textures/T_FireFlipbook.png`, generated looping noise frames)
   playing per particle + spin + size pulse. Trail = world-space flame particles, noise turbulence, same flipbook.
   Glow = HDR additive materials + scene Bloom (threshold 1) + flickering point light. Core HDR (3, 1.4, 0.45), trail (1.8, 0.65, 0.18): halved after user found bloom too strong. Impact = small pooled explosion.
-- Look [DECIDED 2026-12-02]: **Wax Abbess** — demonic nun of melted candle wax, black
-  veil + scapular, iron crown of 5 candles + shoulder candles, melted face with ember eyes. Glides; during the
+- Look [DECIDED 2026-12-02]: **Wax Abbess** — demonic nun of melted candle wax, black veil + scapular (chest to
+  hem), iron crown of 5 candles + shoulder candles, melted face with ember eyes. Glides; during the
   telegraph raises her hands, leans back, grows a flame between the hands while all candles flare (emission x3).
   Fireball leaves from the hands. Model: `CasterModelGenerator` (menu Tools/Survivors/Build Caster), assets in
   `Art/Characters/Abbess`.
