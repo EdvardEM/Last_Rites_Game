@@ -193,7 +193,7 @@ public class BloaterEnemy : Enemy
         if (telegraph != null)
             telegraph.Hide();
         if (ExplosionPool.Instance != null)
-            ExplosionPool.Instance.Play(center + Vector3.up * 0.6f, blastRadius);
+            ExplosionPool.Instance.PlayBloater(center, blastRadius); // enemy root = floor point
         Exploded?.Invoke(center);
 
         if (playerHealth != null)

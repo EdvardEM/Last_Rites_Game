@@ -17256,6 +17256,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ExplosionPool
   prefab: {fileID: 467718490036673563, guid: 2d3b79defe6a85149a935426c0147e8b, type: 3}
   prewarm: 48
+  bloaterPrefab: {fileID: 2213997967716274466, guid: 0f46dc32bfcebe84181911ce5f17e632, type: 3}
+  bloaterCount: 40
 --- !u!4 &1263347471
 Transform:
   m_ObjectHideFlags: 0

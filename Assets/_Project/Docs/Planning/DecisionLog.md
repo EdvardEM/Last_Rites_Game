@@ -2,6 +2,20 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-06 — Brimstone Bloater: real explosion (from user)
+
+- [DECIDED] Bloater blast is a real explosion instead of the yellow dome: smoke, fragments shooting out, a short
+  burst of upward fire, a small burn mark left on the floor for a moment. Pretty, but easy on the eyes: many
+  Bloaters can blow at once.
+- [PROPOSAL] Look: soft flash (0.14 s), 7 billowing fire puffs (baked 4x4 flipbook: hot core -> orange -> dark
+  red, breaks up), upward fire jet (~0.4 s), 8 dark smoke puffs rising (~1.5 s), 9 tumbling hot iron shards that
+  cool and bounce on the floor, 10 sparks, scorch mark + glowing embers on the floor (~2.6 s). Point light capped
+  at 4 at once over all blasts. Fire tint kept below white (bloom threshold is 0.3).
+- Bloater only: Archfiend slam, fireball impacts and the Abyss Mark relic keep the old shell (same pool,
+  `ExplosionPool.Play`). Bloater uses `ExplosionPool.PlayBloater`: 40 made at load, round-robin, so a mass
+  chain reaction restarts the oldest blast instead of skipping the new one.
+- Tested: real Bloater kill plays it on the floor; 30 at once read as separate fireballs (1340 particles).
+
 ## 2026-12-06 — Boss bar: name + stays in the pause menu (from user)
 
 - [DECIDED] Boss health bar no longer vanishes in the pause menu.
