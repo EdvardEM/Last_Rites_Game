@@ -3,7 +3,8 @@ using UnityEngine;
 
 /// <summary>
 /// Creates the relic content once (never overwrites: values may be hand-tuned, prefab may be referenced):
-///  - ScriptableObjects/Relics: MulticastMadness, GrimoireOfForbiddenKnowledge, RelicSettings.
+///  - ScriptableObjects/Relics: one RelicData per relic (Multicast Madness ... Vitality's Embrace, Gilded Fortune)
+///    + RelicSettings (missing relics are appended to its pool).
 ///  - Prefabs/Pickups/RelicChest.prefab: low-poly reliquary chest (dark wood, gold bands, glowing gem,
 ///    warm point light) with a Pickup (kind Chest) on the root, visual on a child like the other pickups.
 ///  - Materials M_ChestWood / M_ChestGold / M_ChestGem.
@@ -72,7 +73,23 @@ public static class RelicAssetsGenerator
             r.kind = RelicKind.LuckyDevil;
             r.rarity = Rarity.Epic;
         });
-        RelicData[] all = { multicast, grimoire, potential, weaponry, boots, eye, lucky };
+        RelicData regen = EnsureRelic("VitalitysEmbrace", r =>
+        {
+            r.displayName = "Vitality's Embrace";
+            r.description = "Regenerates 0.5 HP\nper second."; // user 2026-12-06
+            r.kind = RelicKind.VitalitysEmbrace;
+            r.rarity = Rarity.Rare;
+            r.regenPerSecond = 0.5f;
+        });
+        RelicData gilded = EnsureRelic("GildedFortune", r =>
+        {
+            r.displayName = "Gilded Fortune";
+            r.description = "+25% gold gain."; // user 2026-12-06
+            r.kind = RelicKind.GildedFortune;
+            r.rarity = Rarity.Rare;
+            r.goldBonus = 0.25f;
+        });
+        RelicData[] all = { multicast, grimoire, potential, weaponry, boots, eye, lucky, regen, gilded };
 
         string settingsPath = RelicFolder + "/RelicSettings.asset";
         var existing = AssetDatabase.LoadAssetAtPath<RelicSettings>(settingsPath);

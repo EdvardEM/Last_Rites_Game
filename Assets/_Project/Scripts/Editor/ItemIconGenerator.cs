@@ -36,6 +36,7 @@ public static class ItemIconGenerator
     {
         { "MulticastMadness", Multicast }, { "GrimoireOfForbiddenKnowledge", ForbiddenGrimoire }, { "UnlimitedPotential", SoulFlask },
         { "EnhancedWeaponry", CrossedBlades }, { "BootsOfSwiftness", WingedBoot }, { "MarkOfTheAbyss", AbyssEye }, { "LuckyDevil", DevilDice },
+        { "VitalitysEmbrace", EmbracedHeart }, { "GildedFortune", GildedPurse },
     };
     private static readonly Dictionary<string, Action<PixelIconCanvas>> Artifacts = new()
     {
@@ -552,6 +553,88 @@ public static class ItemIconGenerator
         Die(44, 82, 28, 1, 3, 5, false);
         Die(86, 58, 24, 6, 2, 4, true);
         c.Sparks(10, 6, 118, 40, 8, HellFire, 21);
+    }
+
+    /// <summary>Vitality's Embrace: two bony hands cradle a glowing heart-shaped blood crystal, healing glints rise.</summary>
+    private static void EmbracedHeart(PixelIconCanvas c)
+    {
+        c.Glow(64, 56, 58, 52, new Color(0.7f, 0.05f, 0.06f), 0.6f);
+        // Heart crystal: two lobes + point, glossy facets, bright core.
+        Mask heart = c.Circle(50, 46, 17).Union(c.Circle(78, 46, 17)).Union(c.Poly(34, 52, 94, 52, 64, 92));
+        c.Shape(heart, GlassRed, 16f, 1.05f, 0.6f);
+        c.Shape(c.Circle(62, 58, 9), HellFire, 9f, shadow: false); // life ember inside
+        c.Scratch(64, 34, 64, 90, -2);  // facet lines
+        c.Scratch(40, 50, 64, 64, -1);
+        c.Scratch(88, 50, 64, 64, -1);
+        c.Shape(c.Ellipse(46, 40, 6, 4, -30f), GlassRed, 2f, 1.8f, shadow: false); // glint
+        // Hands from the bottom corners, fingers curling up around the heart.
+        foreach (float side in new[] { -1f, 1f })
+        {
+            float X(float x) => 64 + side * (x - 64);
+            c.Shape(c.Capsule(X(10), 126, X(34), 100, 6f, 5f), Bone, 4f, 0.9f);            // forearm
+            c.Shape(c.Ellipse(X(40), 94, 14, 9, side * -25f), Bone, 6f, 0.95f);              // palm
+            for (int k = 0; k < 4; k++)
+            {
+                float y0 = 96 - k * 9;
+                Vector2 a = V(X(30 + k * 2), y0), m = V(X(22 + k * 3), y0 - 10), b = V(X(34 + k * 5), y0 - 18);
+                c.Shape(c.Curve(a, m, b, 3.2f, 2.2f), Bone, 2f, 1f);
+                c.Dot(Mathf.RoundToInt(b.x), Mathf.RoundToInt(b.y), Iron, 1);                // dark nail tip
+            }
+            c.Shape(c.Curve(V(X(46), 100), V(X(56), 98), V(X(58), 86), 3f, 2.2f), Bone, 2f, 1.05f); // thumb
+            c.Scratch(X(34), 106, X(44), 100, -2);                                             // knuckle crease
+        }
+        // Healing glints: small crosses drifting up.
+        foreach (var (x, y, r) in new[] { (64f, 12f, 5f), (32f, 22f, 4f), (98f, 20f, 4f), (20f, 46f, 3f), (110f, 44f, 3f) })
+        {
+            c.Line(x - r, y, x + r, y, Rune, 4);
+            c.Line(x, y - r, x, y + r, Rune, 4);
+            c.Dot(Mathf.RoundToInt(x), Mathf.RoundToInt(y), Rune, Rune.Top);
+        }
+        c.Sparks(22, 6, 106, 40, 8, Rune, 23);
+    }
+
+    /// <summary>Gilded Fortune: a cinched leather purse with a gold skull clasp, spilling gold coins.</summary>
+    private static void GildedPurse(PixelIconCanvas c)
+    {
+        c.Glow(64, 74, 60, 50, new Color(0.75f, 0.5f, 0.08f), 0.5f);
+        void Coin(float cx, float cy, float rx, float ry, float rot, bool skull)
+        {
+            c.Shape(c.Ellipse(cx, cy, rx, ry, rot), Gold, Mathf.Min(rx, ry) * 0.5f, 1.05f, 0.5f);
+            c.Shape(c.Ellipse(cx, cy, rx * 0.7f, ry * 0.7f, rot), Gold, Mathf.Min(rx, ry) * 0.6f, 0.85f, 0.4f, shadow: false);
+            if (skull && rx > 8f)
+            {
+                c.Flat(c.Ellipse(cx - rx * 0.22f, cy - ry * 0.1f, rx * 0.12f, ry * 0.14f), Gold, 1);
+                c.Flat(c.Ellipse(cx + rx * 0.22f, cy - ry * 0.1f, rx * 0.12f, ry * 0.14f), Gold, 1);
+                c.Scratch(cx - rx * 0.25f, cy + ry * 0.3f, cx + rx * 0.25f, cy + ry * 0.3f, -2);
+            }
+            c.Scratch(cx - rx * 0.5f, cy - ry * 0.55f, cx - rx * 0.1f, cy - ry * 0.75f, +2); // rim glint
+        }
+        // Falling coins behind.
+        Coin(26, 30, 9, 4, -25f, false);
+        Coin(100, 22, 8, 8, 0f, false);
+        Coin(108, 52, 4, 9, 10f, false);
+        // Purse: round body, cinched neck, flared ruffle, cord + gold skull clasp.
+        c.Shape(c.Ellipse(60, 86, 36, 32), DarkLeather, 18f, 1f, 1.2f);
+        c.Shape(c.Poly(42, 54, 78, 54, 72, 64, 48, 64), DarkLeather, 3f, 0.9f);
+        c.Shape(c.Poly(34, 46, 46, 38, 60, 44, 74, 36, 88, 46, 80, 58, 40, 58), Leather, 4f, 1.1f);
+        c.Shape(c.Capsule(42, 60, 80, 60, 3.2f), Gold, 2f, 1f);
+        c.Shape(c.Curve(V(78, 62), V(88, 72), V(84, 84), 2f, 1.5f), Gold, 1.5f);        // dangling cord
+        c.Scratch(40, 76, 52, 108, -2);                                                    // folds
+        c.Scratch(76, 74, 72, 110, -2);
+        c.Shape(c.Ellipse(60, 80, 10, 9), Gold, 5f, 1.05f);                                // skull clasp
+        c.Shape(c.Rect(55, 86, 65, 91), Gold, 2f, 0.95f, shadow: false);
+        c.Flat(c.Ellipse(56, 79, 2.6f, 3f), Abyss, 0);
+        c.Flat(c.Ellipse(64, 79, 2.6f, 3f), Abyss, 0);
+        c.Dot(56, 79, HellFire, 4);
+        c.Dot(64, 79, HellFire, 4);
+        c.Scratch(57, 89, 63, 89, -3);
+        // Coins spilled in front: stack + loose coins.
+        for (int k = 0; k < 4; k++)
+            c.Shape(c.Ellipse(98, 112 - k * 6, 14, 5), Gold, 3f, 1f - k * 0.04f);
+        Coin(98, 90, 14, 5, 0f, false);
+        Coin(30, 104, 15, 15, 0f, true);
+        Coin(60, 118, 11, 5, 8f, false);
+        c.Sparks(10, 6, 118, 60, 10, Flame, 29);
     }
 
     // ======================================================================================

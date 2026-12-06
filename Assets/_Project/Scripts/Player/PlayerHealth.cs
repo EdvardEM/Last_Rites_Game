@@ -16,6 +16,11 @@ public class PlayerHealth : MonoBehaviour
     public float MaxHealthMultiplier { get; private set; } = 1f;
     public bool IsDead { get; private set; }
     public bool IsInvulnerable => Time.time < invulnerableUntil;
+    /// <summary>Vitality's Embrace relic: HP regenerated per second (0 = none).</summary>
+    public float RegenPerSecond { get; set; }
+
+    private const float RegenTick = 0.5f; // heal in ticks: every HealthChanged rebuilds the HP label string
+    private float regenTimer;
 
     /// <summary>Damage actually taken.</summary>
     public event Action<float> Damaged;
@@ -31,6 +36,20 @@ public class PlayerHealth : MonoBehaviour
     private void Start()
     {
         HealthChanged?.Invoke(Current, Max);
+    }
+
+    private void Update()
+    {
+        if (RegenPerSecond <= 0f || IsDead || Current >= Max)
+        {
+            regenTimer = 0f;
+            return;
+        }
+        regenTimer += Time.deltaTime; // game time: no regen in menus
+        if (regenTimer < RegenTick)
+            return;
+        Heal(RegenPerSecond * regenTimer);
+        regenTimer = 0f;
     }
 
     /// <summary>New max HP multiplier. Extra max HP is added to current HP too (missing HP stays the same).</summary>

@@ -4,7 +4,8 @@ using UnityEngine.UI;
 /// <summary>
 /// Held relics as a row of pixel-art icons at the bottom middle of the screen, in pickup order, no text.
 /// The row is a centred HorizontalLayoutGroup: each new relic enables the next icon and the row stays centred.
-/// Icons are pre-made children (one per relic in the pool, never instantiated mid-play).
+/// Icons are pre-made children; at load the row clones its last cell until there is one per relic in the pool
+/// (never instantiated mid-play), so new relics need no scene rebuild.
 /// Rebuilt only when RelicInventory raises Changed.
 /// </summary>
 public class RelicsHud : MonoBehaviour
@@ -12,6 +13,27 @@ public class RelicsHud : MonoBehaviour
     [SerializeField] private RelicInventory relics;
     [Tooltip("Pre-made icon images (row children). Enabled in pickup order.")]
     [SerializeField] private Image[] icons = new Image[0];
+
+    private void Awake()
+    {
+        int needed = relics != null && relics.Settings != null && relics.Settings.relicPool != null
+            ? relics.Settings.relicPool.Length : 0;
+        if (icons.Length == 0 || icons.Length >= needed || icons[icons.Length - 1] == null)
+            return;
+        Image template = icons[icons.Length - 1];
+        GameObject cell = Holder(template);
+        // Path from the cell to its icon, to find the icon in each clone.
+        string iconPath = cell == template.gameObject ? null : template.transform.name;
+        var grown = new Image[needed];
+        System.Array.Copy(icons, grown, icons.Length);
+        for (int i = icons.Length; i < needed; i++)
+        {
+            GameObject copy = Instantiate(cell, cell.transform.parent);
+            copy.name = "Relic" + i;
+            grown[i] = iconPath == null ? copy.GetComponent<Image>() : copy.transform.Find(iconPath).GetComponent<Image>();
+        }
+        icons = grown;
+    }
 
     private void OnEnable()
     {

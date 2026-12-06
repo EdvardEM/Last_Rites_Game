@@ -30,9 +30,11 @@ MonoBehaviour:
   xpBonus: 0.1
   extraProjectiles: 1
   moveSpeedBonus: 0.25
-  markInterval: 10
+  markChance: 0.05
   markExplosionRadius: 4
   markExplosionHealthFraction: 0.6
   markExplosionMinDamage: 40
   markExplosionKnockback: 6
   rarityLuck: 0.35
+  regenPerSecond: 0.5
+  goldBonus: 0.25

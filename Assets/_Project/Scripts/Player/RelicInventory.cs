@@ -7,7 +7,8 @@ using UnityEngine.Serialization;
 /// Grimoire of Forbidden Knowledge counts kills after pickup and sets PlayerWeapons.DamageMultiplier;
 /// Multicast Madness is applied per weapon by LevelUpController (player picks the weapon);
 /// Unlimited Potential -> PlayerExperience.XpMultiplier, Enhanced Weaponry -> PlayerWeapons.ExtraProjectiles,
-/// Boots of Swiftness -> PlayerMovement.SpeedMultiplier, Mark of the Abyss -> AbyssMark, Lucky Devil -> RarityLuck.
+/// Boots of Swiftness -> PlayerMovement.SpeedMultiplier, Mark of the Abyss -> AbyssMark, Lucky Devil -> RarityLuck,
+/// Vitality's Embrace -> PlayerHealth.RegenPerSecond, Gilded Fortune -> PlayerWallet.CoinMultiplier.
 /// </summary>
 public class RelicInventory : MonoBehaviour
 {
@@ -18,6 +19,10 @@ public class RelicInventory : MonoBehaviour
     [SerializeField] private PlayerMovement movement;
     [FormerlySerializedAs("abyssEye")]
     [SerializeField] private AbyssMark abyssMark;
+    [Tooltip("Optional: taken from the player (weapons) at start when empty.")]
+    [SerializeField] private PlayerHealth health;
+    [Tooltip("Optional: taken from the player (weapons) at start when empty.")]
+    [SerializeField] private PlayerWallet wallet;
 
     private readonly List<RelicData> owned = new();
     private RelicData grimoire;
@@ -33,6 +38,14 @@ public class RelicInventory : MonoBehaviour
     public int GrimoireKills => grimoireKills;
     /// <summary>Lucky Devil: extra weight on higher rarity tiers (UpgradeSettings.RollRarity).</summary>
     public float RarityLuck { get; private set; }
+
+    private void Awake()
+    {
+        if (health == null && weapons != null)
+            health = weapons.GetComponent<PlayerHealth>();
+        if (wallet == null && weapons != null)
+            wallet = weapons.GetComponent<PlayerWallet>();
+    }
 
     private void OnEnable()
     {
@@ -107,6 +120,14 @@ public class RelicInventory : MonoBehaviour
                 break;
             case RelicKind.LuckyDevil:
                 RarityLuck += relic.rarityLuck;
+                break;
+            case RelicKind.VitalitysEmbrace:
+                if (health != null)
+                    health.RegenPerSecond += relic.regenPerSecond;
+                break;
+            case RelicKind.GildedFortune:
+                if (wallet != null)
+                    wallet.CoinMultiplier += relic.goldBonus;
                 break;
         }
         Changed?.Invoke();

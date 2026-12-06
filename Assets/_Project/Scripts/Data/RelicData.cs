@@ -16,6 +16,10 @@ public enum RelicKind
     MarkOfTheAbyss,
     /// <summary>Higher rarity tiers weigh more on level-up cards (rarityLuck).</summary>
     LuckyDevil,
+    /// <summary>Regenerates regenPerSecond HP every second (user 2026-12-06).</summary>
+    VitalitysEmbrace,
+    /// <summary>+goldBonus coins from every coin picked up (user 2026-12-06).</summary>
+    GildedFortune,
 }
 
 /// <summary>
@@ -72,4 +76,12 @@ public class RelicData : ScriptableObject
     [Header("Lucky Devil")]
     [Tooltip("Rarity tier i weight x (1 + rarityLuck x i): 0.35 turns 57/28/10/5 into about 47/31/14/8.")]
     [Min(0f)] public float rarityLuck = 0.35f;
+
+    [Header("Vitality's Embrace")]
+    [Tooltip("HP regenerated per second (applied in short ticks).")]
+    [Min(0f)] public float regenPerSecond = 0.5f;
+
+    [Header("Gilded Fortune")]
+    [Tooltip("Extra gold from coins (0.25 = +25%). Fractions carry over to the next coin.")]
+    [Min(0f)] public float goldBonus = 0.25f;
 }
