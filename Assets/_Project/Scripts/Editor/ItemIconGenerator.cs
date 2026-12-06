@@ -7,8 +7,9 @@ using static PixelIconCanvas;
 
 /// <summary>
 /// Bakes the 128 x 128 grim pixel-art icons for every weapon, relic and artifact (PixelIconCanvas: lit shapes,
-/// dark palette ramps, dithering, outlines), plus the HUD slot frames (96 x 96): blackened iron for weapons,
-/// carved bone-stone for artifacts, and a white inner glow ring that HUD code tints with the rarity colour.
+/// dark palette ramps, dithering, outlines), plus the white inner glow ring of the HUD slots (tinted by rarity in
+/// the HUD). The slot frames themselves come from GothicUiGenerator.BakeSlotFrames (lit iron + brass, like the
+/// health bar; user 2026-12-06).
 /// Icons go to Art/UI/Icons/{Weapons,Relics,Artifacts}/Icon_&lt;asset name&gt;.png and are assigned to the
 /// matching WeaponData / RelicData / ArtifactData.icon. Rewritten on every bake (pure code, no hand edits).
 /// Menu: Tools/Survivors/Bake Item Icons.
@@ -22,7 +23,6 @@ public static class ItemIconGenerator
     public const string IconBackingPath = Root + "/Frames/T_IconBacking.png";
     public const string IconShadowPath = Root + "/Frames/T_IconShadow.png";
     private const int Size = 128;
-    private const int FrameSize = 96;
 
     private static Vector2 V(float x, float y) => new(x, y);
 
@@ -920,51 +920,28 @@ public static class ItemIconGenerator
     private static void BakeFrames()
     {
         EnsureFolders(Root + "/Frames");
-        // Weapon slot: blackened iron, bevelled, rivets, corner spikes, crimson gem at the bottom.
-        var w = new PixelIconCanvas(FrameSize, FrameSize, 77);
-        Recess(w);
-        w.Shape(w.Rect(2, 2, 93, 93).Minus(w.Rect(12, 12, 83, 83)), Iron, 5f, 1f, 0.8f, shadow: false);
-        w.Shape(w.Rect(10, 10, 85, 85).Minus(w.Rect(13, 13, 82, 82)), Iron, 1f, 0.6f, shadow: false);
-        foreach (var p in new[] { V(7, 7), V(88, 7), V(7, 88), V(88, 88) })
-            w.Shape(w.Circle(p.x, p.y, 4.4f), Iron, 3f, 1.25f, shadow: false);
-        foreach (var p in new[] { V(48, 7), V(7, 48), V(88, 48) })
-            w.Shape(w.Circle(p.x, p.y, 2.2f), Iron, 2f, 1.2f, shadow: false);
-        w.Shape(w.Poly(42, 3, 48, -4, 54, 3), Iron, 1.5f, 1f, shadow: false);
-        w.Shape(w.Ellipse(48, 89, 7, 5), GlassRed, 3f, 1.2f, shadow: false);
-        Write(FrameWeaponPath, w.ToTexturePixels(), FrameSize, FrameSize);
-        ImportSprite(FrameWeaponPath, false);
+        // Weapon + artifact slot frames: lit iron + brass in the health bar's style (user 2026-12-06).
+        GothicUiGenerator.BakeSlotFrames();
 
-        // Artifact slot: carved bone-stone, notched border, bone knobs at the corners, violet gem.
-        var a = new PixelIconCanvas(FrameSize, FrameSize, 78);
-        Recess(a);
-        a.Shape(a.Rect(2, 2, 93, 93).Minus(a.Rect(12, 12, 83, 83)), Bone, 5f, 0.75f, 1.2f, shadow: false);
-        for (int k = 0; k < 7; k++)
+        // Inner glow: white, soft, fading inward from the window edge (tinted by rarity in the HUD). Smooth +
+        // 192 px like the lit slot frames (user 2026-12-06: slots uniform with the health bar); window = 25..167.
+        const int gs = 192;
+        var g = new Color[gs * gs];
+        for (int y = 0; y < gs; y++)
+        for (int x = 0; x < gs; x++)
         {
-            float t = 16 + k * 10.5f;
-            a.Scratch(t, 3, t, 10, -3);
-            a.Scratch(t, 85, t, 92, -3);
-            a.Scratch(3, t, 10, t, -3);
-            a.Scratch(85, t, 92, t, -3);
+            float cx = Mathf.Abs(x + 0.5f - gs * 0.5f) - 62f, cy = Mathf.Abs(y + 0.5f - gs * 0.5f) - 62f;
+            float outside = new Vector2(Mathf.Max(cx, 0f), Mathf.Max(cy, 0f)).magnitude + Mathf.Min(Mathf.Max(cx, cy), 0f) - 9f;
+            float d = -outside; // px inside the rounded window
+            float al = d < -0.5f ? 0f : Mathf.Clamp01(1f - d / 26f);
+            al = al * al * Mathf.Clamp01(d + 1f);
+            g[y * gs + x] = new Color(1f, 1f, 1f, al * 0.6f);
         }
-        a.Shape(a.Rect(10, 10, 85, 85).Minus(a.Rect(13, 13, 82, 82)), Stone, 1f, 0.7f, shadow: false);
-        foreach (var p in new[] { V(7, 7), V(88, 7), V(7, 88), V(88, 88) })
-            a.Shape(a.Circle(p.x, p.y, 5f), Bone, 4f, 1.15f, shadow: false);
-        a.Shape(a.Ellipse(48, 89, 7, 5), GlassViolet, 3f, 1.2f, shadow: false);
-        Write(FrameArtifactPath, a.ToTexturePixels(), FrameSize, FrameSize);
-        ImportSprite(FrameArtifactPath, false);
-
-        // Inner glow ring: white, alpha fading inward from the frame edge (tinted by rarity in the HUD).
-        var g = new Color[FrameSize * FrameSize];
-        for (int y = 0; y < FrameSize; y++)
-        for (int x = 0; x < FrameSize; x++)
-        {
-            float d = Mathf.Min(Mathf.Min(x - 12, 83 - x), Mathf.Min(y - 12, 83 - y));
-            float al = d < 0 ? 0f : Mathf.Clamp01(1f - d / 14f);
-            al = Mathf.Floor(al * al * 6f + ((x + y * 3) % 4) / 4f) / 6f;
-            g[y * FrameSize + x] = new Color(1f, 1f, 1f, al * 0.9f);
-        }
-        Write(FrameGlowPath, g, FrameSize, FrameSize);
+        Write(FrameGlowPath, g, gs, gs);
         ImportSprite(FrameGlowPath, false);
+        var gti = (TextureImporter)AssetImporter.GetAtPath(FrameGlowPath);
+        gti.filterMode = FilterMode.Bilinear;
+        gti.SaveAndReimport();
 
         // Dark soft disc behind big icons (level-up cards, relic chest): icons pop off the bright fluid.
         const int bs = 64;
@@ -998,7 +975,4 @@ public static class ItemIconGenerator
         sti.SaveAndReimport();
     }
 
-    /// <summary>Dark recessed interior (vignetted, slight dither) behind the slot icon.</summary>
-    private static void Recess(PixelIconCanvas c) =>
-        c.Shape(c.Rect(10, 10, 85, 85), Abyss, 30f, 0.5f, 1.2f, shadow: false);
 }

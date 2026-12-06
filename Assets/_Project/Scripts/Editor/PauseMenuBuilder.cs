@@ -235,8 +235,8 @@ public static class PauseMenuBuilder
         so.FindProperty("levelUp").objectReferenceValue = hud.GetComponentInChildren<LevelUpController>(true);
         so.FindProperty("upgradeSettings").objectReferenceValue = upgradeSettings;
         // Gameplay HUD under the menu rows: hidden while paused (the menu shows its own copies).
-        // Health bar stays (dimmed under the veil, user 2026-12-05). Boss bar stays too, drawn over the veil
-        // below the menu timer (BossHealthBar handles it, user 2026-12-06).
+        // Health bar stays (dimmed under the veil, user 2026-12-05). Boss bar stays too, in place and dimmed under
+        // the veil like the rest (user 2026-12-06, no copy in the menu).
         string[] hide = { "CoinCounter", "WeaponSlots", "ArtifactSlots", "RelicList", "XpBar", "RunHud" };
         SerializedProperty hideProp = so.FindProperty("hideWhileOpen");
         hideProp.arraySize = 0;

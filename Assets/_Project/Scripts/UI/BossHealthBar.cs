@@ -7,8 +7,8 @@ using UnityEngine.UI;
 /// Look (user 2026-12-06): magma bar = one Image with Survivors/UI/BossMagmaBar (magma crust outline, molten fluid
 /// fill). This drives its own material copy: _Fill, _Lag (damage trail that drains after a delay), _Hit (flash on
 /// damage), _T (unscaled time, so it keeps flowing in the pause menu). Built by Tools/Survivors/Build Boss Bar.
-/// Pause menu (user 2026-12-06): the bar stays visible. While paused it draws over the menu veil (nested
-/// Canvas, sorting override on) and slides down by pausedOffset so it sits under the menu timer.
+/// Pause menu (user 2026-12-06, revised): the bar stays where it is during play and is dimmed by the pause veil
+/// like the rest of the HUD. It no longer moves or draws over the menu.
 /// </summary>
 public class BossHealthBar : MonoBehaviour
 {
@@ -25,16 +25,8 @@ public class BossHealthBar : MonoBehaviour
     [SerializeField] private float lagSpeed = 0.35f;
     [SerializeField] private float hitFlashTime = 0.25f;
     [SerializeField] private string bossName = "Archfiend";
-    [Tooltip("Moves the bar by this while the pause menu is open (clear of the menu timer).")]
-    [SerializeField] private Vector2 pausedOffset = new Vector2(0f, -52f);
-    [Tooltip("Sorting order over the HUD canvas while paused, so the menu veil does not cover the bar.")]
-    [SerializeField] private int pausedSortingOrder = 50;
 
     private ArchfiendEnemy boss;
-    private RectTransform rootRect;
-    private Vector2 basePosition;
-    private Canvas layer;
-    private bool shownPaused;
     private Material material;
     private float fraction = 1f, lag = 1f, lagHold, hit;
 
@@ -47,13 +39,9 @@ public class BossHealthBar : MonoBehaviour
     {
         if (root == null)
             return;
-        rootRect = root.transform as RectTransform;
-        if (rootRect != null)
-            basePosition = rootRect.anchoredPosition;
-        // Own canvas: off = drawn with the HUD as before; on while paused = over the pause veil.
-        if (!root.TryGetComponent(out layer))
-            layer = root.AddComponent<Canvas>();
-        layer.overrideSorting = false;
+        // Drawn with the HUD, under the pause veil (a nested Canvas from the old pause layout must not sort on top).
+        if (root.TryGetComponent(out Canvas layer))
+            layer.overrideSorting = false;
         if (magmaBar != null && magmaBar.material != null)
         {
             // Own instance: the shared asset stays untouched in the editor.
@@ -82,7 +70,6 @@ public class BossHealthBar : MonoBehaviour
             nameLabel.text = $"{bossName} {Roman(Mathf.Max(1, spawned.Appearance))}";
         if (root != null)
             root.SetActive(true);
-        shownPaused = !PauseMenu.IsPaused; // force the layout pass below
         fraction = lag = 1f;
         lagHold = 0f;
         hit = 0f;
@@ -98,20 +85,6 @@ public class BossHealthBar : MonoBehaviour
             if (root != null)
                 root.SetActive(false);
             return;
-        }
-
-        bool paused = PauseMenu.IsPaused;
-        if (paused != shownPaused)
-        {
-            shownPaused = paused;
-            if (rootRect != null)
-                rootRect.anchoredPosition = paused ? basePosition + pausedOffset : basePosition;
-            if (layer != null)
-            {
-                layer.overrideSorting = paused;
-                if (paused)
-                    layer.sortingOrder = pausedSortingOrder;
-            }
         }
 
         float now = Mathf.Clamp01(boss.Health / Mathf.Max(1f, boss.MaxHealth));
