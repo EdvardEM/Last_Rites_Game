@@ -44,6 +44,9 @@ public class GameSounds : ScriptableObject
     public float bloaterExplosionMinInterval = 0.06f;
     [Tooltip("Hellknight charges up its dash (telegraph start). Cut short if it dies while charging.")]
     public Sound hellknightCharge = new() { volume = 0.8f, pitchSpread = 0.05f };
+    [Tooltip("Start the charge clip this many seconds in (skips its quiet lead-in), so the loud part lands in the "
+             + "Hellknight's build-up (telegraphTime 0.6 s) instead of in the dash. 0 = from the start.")]
+    [Min(0f)] public float hellknightChargeStartTime = 0.8f;
     [Tooltip("Archfiend screams as he starts the Hellfire Nova (fireball ring). Cut short if he dies mid-scream.")]
     public Sound archfiendScream = new() { volume = 0.8f, pitchSpread = 0.04f };
     [Tooltip("Archfiend's Ground Slam foot hits the floor (the moment the circle appears).")]

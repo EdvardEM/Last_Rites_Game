@@ -53,6 +53,7 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: dfe2688af095ddc4fad954cc41fd020b, type: 3}
     volume: 1
     pitchSpread: 0.05
+  hellknightChargeStartTime: 0.8
   archfiendScream:
     clip: {fileID: 8300000, guid: 1dfe8d222f70f044b8b0e7f19dafc1ca, type: 3}
     volume: 0.8

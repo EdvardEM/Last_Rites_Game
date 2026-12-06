@@ -347,6 +347,8 @@ public class GameAudio : MonoBehaviour
         source.volume = sounds.hellknightCharge.volume;
         source.pitch = 1f + Random.Range(-sounds.hellknightCharge.pitchSpread, sounds.hellknightCharge.pitchSpread);
         source.Play();
+        // Skip the clip's quiet lead-in: the loud part belongs in the build-up, not the dash.
+        source.time = Mathf.Clamp(sounds.hellknightChargeStartTime, 0f, Mathf.Max(0f, source.clip.length - 0.05f));
         chargeOwners[voice] = knight;
     }
 
