@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RelicData
   displayName: Mark of the Abyss
   icon: {fileID: 21300000, guid: d2d512da0a7d7cb4da9b8d6091c3655d, type: 3}
-  description: '5% per hit: foe explodes.'
+  description: 5% chance for enemies to explode on death
   kind: 5
   rarity: 2
   extraCasts: 1
@@ -32,3 +32,5 @@ MonoBehaviour:
   markExplosionMinDamage: 40
   markExplosionKnockback: 6
   rarityLuck: 0.35
+  regenPerSecond: 0.5
+  goldBonus: 0.25
