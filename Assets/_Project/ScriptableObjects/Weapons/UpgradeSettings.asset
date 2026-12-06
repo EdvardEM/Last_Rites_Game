@@ -14,7 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeSettings
   weaponPool:
   - {fileID: 11400000, guid: e90f130c253635d4b9adfae5dc4cbf08, type: 2}
-  - {fileID: 11400000, guid: 0fbf10d1278d27e48ad1cf4c44ca6e88, type: 2}
   - {fileID: 11400000, guid: 6a49f6e9b247d4f4f85f165c065c4fe7, type: 2}
   - {fileID: 11400000, guid: 6ece56540c55e6f40aea80d6a16b74f2, type: 2}
   - {fileID: 11400000, guid: fb45ac25aa777684e84dd213138b6ef4, type: 2}

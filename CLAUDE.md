@@ -38,7 +38,7 @@ Tags in docs: [DECIDED] user confirmed, [PROPOSAL] Claude idea, [OPEN] needs ans
 - Boss kit: Nova ring, Ground Slam, Summon at 50%. Per appearance HP x1.5, dmg x1.25, cooldowns -10%. Spawns 50% while boss lives. Next boss 30 s after kill if mark passed.
 - **Enemy size** (user 2026-12-05): all enemies as big as the player except the Imp. Prefab root scale: Bloater 1.3, Caster 1.2, Hellknight 1.15, Archfiend 1.5 (colliders + agents grow too; slam marker + lava cancel it in code).
 - **4th enemy type spawns only after first boss is killed.** Stronger than the other types.
-- Weapon pool (M4): Crossbow, Stained-Glass Shards, Candle Wisps, Blood Chalice. Bell cut. Censer Bomb removed from the pool (user 2026-12-06: not obtainable; asset, prefab + code kept in the project). + Unholy Pentagram (aura, tick damage inside a sigil under the player; user-tuned tick 0.5 s, size 1.5) and Cursed Grimoire (2 books orbit, rest 3 s; user-tuned 5 s out, speed 10), user 2026-12-02.
+- Weapon pool (M4): Crossbow, Candle Wisps, Blood Chalice. Bell cut. Censer Bomb + Stained-Glass Shards removed from the pool (user 2026-12-06: not obtainable; assets, prefabs + code kept in the project). + Unholy Pentagram (aura, tick damage inside a sigil under the player; user-tuned tick 0.5 s, size 1.5) and Cursed Grimoire (2 books orbit, rest 3 s; user-tuned 5 s out, speed 10), user 2026-12-02.
 - Free slot -> level-up = **2 new-weapon cards + 1 upgrade**. Cards roll Common/Rare/Epic/Legendary **57/28/10/5** (Legendary 5% per card, 2026-12-01); user retuned asset to 81/15/3/1 (12-02).
 - Enemy damage growth over time **off for now** (`damagePerMinute` 0, user 2026-12-01). HP + spawn rate still grow.
 - New weapon rarity multiplies base damage (x1 / x1.25 / x1.5; Legendary x2).
