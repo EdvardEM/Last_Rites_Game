@@ -2,6 +2,15 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-06 — Bloater blast: shockwave pulse (from user)
+
+- [DECIDED] Keep the explosion as is, add a white/grey wave that pulses outward from the force of the blast, a
+  bit more intense.
+- [PROPOSAL] Two flat rings on the floor: `Shockwave` = crisp white front racing out to the blast radius (3 m) in
+  0.32 s, ease-out (most distance in the first third); `DustRing` = softer grey ring 0.03 s behind, slightly
+  wider, fades over 0.65 s. Alpha blended (not additive) so 30 at once stay readable. Ring edge = blast radius,
+  so it also shows the hit area.
+
 ## 2026-12-06 — Brimstone Bloater: real explosion (from user)
 
 - [DECIDED] Bloater blast is a real explosion instead of the yellow dome: smoke, fragments shooting out, a short
