@@ -8,17 +8,19 @@ slay more enemies, your character grows stronger and levels up, allowing the pla
 
 The main aspects of this game includes
 
-- The player - A reaper that can move with W,A,S,D
+- The player: A reaper that can move with W,A,S,D
 
-- Camera - An orthographic camera that follows the player
+- Aiming: The player aims their weapons with their mouse
 
-- Enemies - Various enemy types that can attack you in different ways. The enemies will track and move towards the players location
+- Camera: An orthographic camera that follows the player
 
-- The cathedral - The map itself where the game takes place in
+- Enemies: Various enemy types that can attack you in different ways. The enemies will track and move towards the players location
 
-- Weapons and upgrades - The player picks between various weapons and artifacts, and has the ability to upgrade their stats
+- The cathedral: The map itself where the game takes place in
 
-- Health bar - The player has a health value of 100. When it drops to zero the game ends
+- Weapons and upgrades: The player picks between various weapons and artifacts, and has the ability to upgrade their stats
+
+- Health bar: The player has a health value of 100. When it drops to zero the game ends
 
 
 
@@ -32,3 +34,7 @@ Game features
 - Elite class enemies: They drop chests that give the player a random item
 
 - Game timer: The game keeps track of how long the player has been alive for 
+
+
+
+
