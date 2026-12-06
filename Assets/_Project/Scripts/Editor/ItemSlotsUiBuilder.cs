@@ -234,7 +234,18 @@ public static class ItemSlotsUiBuilder
             if (button == null)
                 continue;
             Transform root = button.transform;
-            SetBand(root, "Rarity", 0.80f, 0.86f);
+            // Tag line ("WEAPON · NEW · RARE", "ARTIFACT · NEW"): one line only. The band is too short for two
+            // lines at the 9 px minimum, so best fit shrinks long tags instead of wrapping them (2026-12-06).
+            SetBand(root, "Rarity", 0.8092f, 0.8508f);
+            Transform tagT = root.Find("Rarity");
+            if (tagT != null && tagT.TryGetComponent(out Text tag))
+            {
+                tag.resizeTextForBestFit = true;
+                tag.resizeTextMinSize = 9;
+                tag.resizeTextMaxSize = 17;
+                tag.horizontalOverflow = HorizontalWrapMode.Wrap;
+                tag.verticalOverflow = VerticalWrapMode.Truncate;
+            }
             SetBand(root, "Title", 0.43f, 0.555f);
             SetBand(root, "Description", 0.11f, 0.43f);
 

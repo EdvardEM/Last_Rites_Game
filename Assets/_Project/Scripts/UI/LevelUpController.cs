@@ -310,7 +310,7 @@ public class LevelUpController : MonoBehaviour
         {
             ArtifactData a = offer.artifact;
             int level = artifacts != null ? artifacts.Level(a) : 0;
-            label = level == 0 ? "ARTIFACT  ·  NEW" : $"ARTIFACT  ·  LV {level} → {level + 1}";
+            label = level == 0 ? "ARTIFACT · NEW" : $"ARTIFACT · LV {level} → {level + 1}";
             card.title.text = a.displayName;
             string bonus = level == 0
                 ? $"{a.statLabel} {a.BonusText(1)}"
@@ -321,7 +321,7 @@ public class LevelUpController : MonoBehaviour
         else if (offer.kind == OfferKind.NewWeapon)
         {
             string bonus = mult > 1.001f ? $"\nDamage x{mult:0.##}" : "";
-            label = $"NEW  ·  {rarityName}";
+            label = $"{WeaponTag}NEW · {rarityName}";
             card.title.text = offer.newWeapon.displayName;
             card.description.text = $"{tag}{offer.newWeapon.description}{bonus}";
         }
@@ -329,7 +329,7 @@ public class LevelUpController : MonoBehaviour
         {
             WeaponInstance w = weapons.Weapons[offer.slot];
             float oldMult = upgradeSettings.Tier(w.Rarity).weaponDamageMultiplier;
-            label = $"{RarityName(w.Rarity)}  →  {rarityName}";
+            label = $"{WeaponTag}{RarityName(w.Rarity)} → {rarityName}";
             card.title.text = WeaponSlotsHud.Describe(w);
             card.description.text = $"{tag}Rarity up.\nDamage x{oldMult:0.##} → x{mult:0.##}";
         }
@@ -337,7 +337,7 @@ public class LevelUpController : MonoBehaviour
         {
             int extra = multicastRelic != null ? multicastRelic.extraCasts : 1;
             float recastDamage = multicastRelic != null ? multicastRelic.recastDamage : 1f;
-            label = multicastRelic != null ? multicastRelic.displayName.ToUpperInvariant() : "MULTICAST";
+            label = $"{WeaponTag}MULTICAST";
             card.title.text = WeaponSlotsHud.Describe(weapons.Weapons[offer.slot]);
             string casts = extra == 1 ? "Casts its attack twice." : $"Casts its attack {extra + 1} times.";
             string weaker = recastDamage < 0.999f ? $"\nRepeat: {recastDamage * 100f:0}% damage." : "";
@@ -345,13 +345,13 @@ public class LevelUpController : MonoBehaviour
         }
         else if (offer.kind == OfferKind.BossUpgrade)
         {
-            label = $"ALL  ·  {rarityName}";
+            label = $"{WeaponTag}ALL · {rarityName}";
             card.title.text = offer.weapon.Data.displayName;
             card.description.text = $"{tag}{WeaponInstance.Describe(offer.stat, offer.amount)}";
         }
         else
         {
-            label = rarityName;
+            label = $"{WeaponTag}{rarityName}";
             card.title.text = offer.weapon.Data.displayName;
             card.description.text = $"{tag}{WeaponInstance.Describe(offer.stat, offer.amount)}";
         }
@@ -396,6 +396,9 @@ public class LevelUpController : MonoBehaviour
     }
 
     private float RarityLuck => relics != null ? relics.RarityLuck : 0f;
+
+    /// <summary>Category at the start of every weapon card's tag line, like "ARTIFACT · NEW" (user 2026-12-06).</summary>
+    private const string WeaponTag = "WEAPON · ";
 
     public static string RarityName(Rarity rarity) => rarity switch
     {

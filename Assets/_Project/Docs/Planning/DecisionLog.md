@@ -2,6 +2,15 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-06 — Level-up cards say WEAPON (from user)
+
+- [DECIDED] Weapon cards name their category like artifact cards do: "WEAPON · NEW · COMMON" (new weapon),
+  "WEAPON · RARE" (stat upgrade), "WEAPON · COMMON → RARE" (boss rarity-up), "WEAPON · ALL · LEGENDARY"
+  (boss upgrade), "WEAPON · MULTICAST" (Multicast relic pick; was the relic name). Separators single-spaced, artifact
+  tags too ("ARTIFACT · NEW").
+- Tag line is one line only: band 20 px (too short for two lines at 9 px), best fit 9-17, so long tags shrink
+  (~10-12 px) instead of wrapping. Scene + `ItemSlotsUiBuilder`.
+
 ## 2026-12-06 — Level-up header text (from user)
 
 - [DECIDED] Level-up screen header says "Upgrade your arsenal" (was "Level N. Pick one."). Boss reward and
