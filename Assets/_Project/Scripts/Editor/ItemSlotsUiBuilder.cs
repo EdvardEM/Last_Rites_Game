@@ -9,8 +9,8 @@ using UnityEngine.UI;
 ///   dark recess, rarity glow ring, 64 px icon, small badge text).
 /// - HUD/RelicList: held relics as a centred row of bare 64 px icons at the bottom middle of the screen (no text).
 /// - Level-up cards: an "Icon" image (112 px) between the rarity line and the title; texts re-laid around it.
-/// - Relic chest: big "RelicIcon" next to the name, and an icon on every reel item (icon above a small name).
-/// Wires the new references into WeaponSlotsHud, ArtifactSlotsHud, LevelUpController and RelicChestScreen.
+/// Relic chest screen (slot machine) = RelicMachineBuilder (Tools/Survivors/Build Relic Machine).
+/// Wires the new references into WeaponSlotsHud, ArtifactSlotsHud and LevelUpController.
 /// Re-running is safe (finds or creates). Menu: Tools/Survivors/Build Item Slot UI.
 /// </summary>
 public static class ItemSlotsUiBuilder
@@ -44,7 +44,6 @@ public static class ItemSlotsUiBuilder
         RelicRow(hud.GetComponentInChildren<RelicsHud>(true));
 
         Cards(hud.GetComponentInChildren<LevelUpController>(true));
-        RelicScreen(hud.GetComponentInChildren<RelicChestScreen>(true));
 
         EditorSceneManager.MarkSceneDirty(hud.scene);
         Debug.Log("Item slot UI built.");
@@ -281,57 +280,5 @@ public static class ItemSlotsUiBuilder
             return;
         rt.anchorMin = new Vector2(rt.anchorMin.x, y0);
         rt.anchorMax = new Vector2(rt.anchorMax.x, y1);
-    }
-
-    // ---------- Relic chest ----------
-
-    private static void RelicScreen(RelicChestScreen screen)
-    {
-        if (screen == null)
-            return;
-        var so = new SerializedObject(screen);
-        var panel = so.FindProperty("panel").objectReferenceValue as GameObject;
-        if (panel == null)
-            return;
-
-        var back = Backing(panel.transform, "RelicIconBack", new Vector2(0.5f, 0.5f), new Vector2(200f, 175f), 230f);
-        var icon = Child<Image>(panel.transform, "RelicIcon");
-        Centre(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(200f, 175f), new Vector2(192f, 192f));
-        icon.transform.SetSiblingIndex(back.transform.GetSiblingIndex() + 1);
-        icon.preserveAspect = true;
-        icon.raycastTarget = false;
-        icon.enabled = false;
-        so.FindProperty("relicIcon").objectReferenceValue = icon;
-
-        void Move(string prop, float y, float h)
-        {
-            var t = so.FindProperty(prop).objectReferenceValue as Text;
-            if (t == null) return;
-            t.rectTransform.anchoredPosition = new Vector2(t.rectTransform.anchoredPosition.x, y);
-            t.rectTransform.sizeDelta = new Vector2(t.rectTransform.sizeDelta.x, h);
-        }
-        Move("relicName", 40f, 80f);
-        Move("description", -80f, 150f);
-
-        // Reel items: icon on top, smaller name under it. The Text box is only the 25 px strip under the icon
-        // (pivot below the box keeps the reel's slot centre where RelicChestScreen puts it), so long names in
-        // the all-caps Exocet shrink (best fit 9-18) instead of climbing under the icon (2026-12-06).
-        var template = so.FindProperty("reelItemTemplate").objectReferenceValue as Text;
-        if (template != null)
-        {
-            template.fontSize = 15;
-            template.alignment = TextAnchor.LowerCenter;
-            template.resizeTextForBestFit = true;
-            template.resizeTextMinSize = 9;
-            template.resizeTextMaxSize = 18;
-            template.verticalOverflow = VerticalWrapMode.Truncate;
-            template.rectTransform.pivot = new Vector2(0.5f, 38f / 25f); // slot spans 76 px: text = bottom 25
-            template.rectTransform.sizeDelta = new Vector2(template.rectTransform.sizeDelta.x, 25f);
-            var itemIcon = Child<Image>(template.transform, "Icon");
-            Centre(itemIcon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 25f), new Vector2(50f, 50f));
-            itemIcon.preserveAspect = true;
-            itemIcon.raycastTarget = false;
-        }
-        so.ApplyModifiedPropertiesWithoutUndo();
     }
 }

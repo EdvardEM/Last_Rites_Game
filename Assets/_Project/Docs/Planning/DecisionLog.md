@@ -2,6 +2,20 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-06 — Relic chest = hell slot machine (from user)
+
+- [DECIDED] Relic chest screen is a gambling machine straight out of hell: red, bloody, glowy, spiky, bottom
+  almost covered in magma, animated + emissive. Player **clicks the machine** to start the spin. Reel runs
+  **right -> left**, fast, **icons only** (no relic text inside the machine). After landing, the relic's name +
+  what it does show **outside** the machine (under it). Red glow reaches the screen bottom, not too bright (user).
+- [PROPOSAL] Look: pixel-art demon-maw cabinet (3x scale): horned skull crest crying blood, glowing rune band +
+  vein cracks, bone teeth round the reel window, two big centre fangs = the pointer, lever with a blood-orb knob
+  (pulled on click), plinth sunk in procedural pixel lava with half-sunk skulls, magma pool, embers, heartbeat
+  glow. Click during the spin skips; click after landing (machine or anywhere) claims. Landing = flash, shake,
+  rarity-coloured glow, icon punch. Header "Reliquary opened!" hidden (clashed with the HUD timer).
+- Tech: `RelicMachineArtGenerator` + `RelicMachineBuilder` (menu Tools/Survivors/Build Relic Machine), shaders
+  `Survivors/UI/HellMachine`, `MagmaPool`, `HellAura`, `ReelWindow` (+ `HellLava.cginc`). Old fluid column gone.
+
 ## 2026-12-06 — Session close (from user)
 
 - User: save all uncommitted progress. Committed the user's PickupSettings Inspector tuning (magnet 0.3%, heart

@@ -36,6 +36,6 @@ public class RelicSettings : ScriptableObject
 
     [Header("Chest reel")]
     [Min(0.3f)] public float spinTime = 2.6f;
-    [Tooltip("Names on the reel before it stops (more = faster spin).")]
+    [Tooltip("Icons on the reel before it stops (more = faster spin).")]
     [Min(4)] public int reelLength = 30;
 }

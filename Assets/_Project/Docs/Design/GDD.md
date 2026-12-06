@@ -75,8 +75,9 @@ Loop ends on player death -> Game Over screen (time survived, kills, level) -> R
 ## 7b. Relics  [DECIDED 2026-12-01]
 
 - Passive items, no limit per run. Dropped by **elite enemies** in a relic chest (see `Enemies.md` 4.6).
-- Chest pickup pauses the game: one fluid column spins a reel of relic names, slows down, lands on one. Click skips /
-  claims. Fluid colour = relic rarity.
+- Chest pickup pauses the game and opens a hell slot machine (user 2026-12-06): click the machine to spin; relic
+  icons (no text) rush right -> left, slow down, land between the centre fangs. Name + effect then show under the
+  machine; click claims. Click during the spin skips. Landing glow = relic rarity colour.
 - **One of each relic per run** [DECIDED]: a chest never lands on a relic you hold.
 - **Multicast Madness** (Legendary): pick a weapon (cards), it casts its attack twice. Repeat cast = 50% damage.
 - **Grimoire of Forbidden Knowledge** (Epic): +5% total weapon damage per 100 kills after pickup, max +25%.
