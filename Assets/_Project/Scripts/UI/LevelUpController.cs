@@ -8,7 +8,8 @@ using UnityEngine.UI;
 /// Free slot -> UpgradeSettings.newWeaponCards new-weapon cards (random weapon + rarity), rest =
 /// upgrades for held weapons. Slots full -> upgrade cards only. Each card rolls its own rarity.
 /// A 4th card (rightmost) offers an artifact: new while an artifact slot is free, else an upgrade of a
-/// held one below max level (ArtifactInventory.Roll). No rarity, artifact colour. Gone when none is left.
+/// held one below max level (ArtifactInventory.Roll). No rarity, artifact colour. None left = a 4th weapon card
+/// instead: a level-up always shows 4 cards (user 2026-12-06, see RollOffers).
 /// Boss rewards use the same cards and go before queued level-ups: every Archfiend kill = pick a held
 /// weapon (scythe too) to raise one rarity tier; once every held weapon is Legendary, every weapon
 /// gets a Legendary upgrade instead (cards list them, any click applies all).
@@ -408,6 +409,11 @@ public class LevelUpController : MonoBehaviour
         _ => "LEGENDARY",
     };
 
+    /// <summary>
+    /// Normal level-up: always 4 cards when anything can be offered (user 2026-12-06). 3 weapon cards (new weapons +
+    /// upgrades) + the artifact card on the right; no artifact left to offer (all maxed / none fit) = a 4th weapon card.
+    /// Still short: more new weapons, then extra artifacts, then an upgrade stat already on a card (another rarity).
+    /// </summary>
     private void RollOffers()
     {
         shownCount = 0;
@@ -422,18 +428,21 @@ public class LevelUpController : MonoBehaviour
             Shuffle(newWeaponPool);
         }
 
-        int wantNew = Mathf.Min(upgradeSettings.newWeaponCards, newWeaponPool.Count, OfferCards);
+        ArtifactData artifact = artifacts != null ? artifacts.Roll() : null;
+        int weaponCards = artifact != null ? OfferCards : CardCount;
+
+        int wantNew = Mathf.Min(upgradeSettings.newWeaponCards, newWeaponPool.Count, weaponCards);
         int nextNew = 0;
         while (shownCount < wantNew)
             AddNewWeaponOffer(newWeaponPool[nextNew++]);
 
         // Rest: upgrades for held weapons.
-        while (shownCount < OfferCards && TryAddUpgradeOffer())
+        while (shownCount < weaponCards && TryAddUpgradeOffer(false))
         {
         }
 
         // Upgrades ran out (everything capped): fill with more new weapons if any.
-        while (shownCount < OfferCards && nextNew < newWeaponPool.Count)
+        while (shownCount < weaponCards && nextNew < newWeaponPool.Count)
             AddNewWeaponOffer(newWeaponPool[nextNew++]);
 
         // Mix positions so new weapons are not always on the left.
@@ -443,10 +452,39 @@ public class LevelUpController : MonoBehaviour
             (shown[i], shown[j]) = (shown[j], shown[i]);
         }
 
-        // 4th card: artifact (always rightmost).
-        ArtifactData artifact = artifacts != null ? artifacts.Roll() : null;
+        // Artifact card (always rightmost).
         if (artifact != null && shownCount < CardCount)
             shown[shownCount++] = new Offer { kind = OfferKind.Artifact, artifact = artifact };
+
+        // Still short of 4: other artifacts, then repeat an upgrade stat (last resort, rare: few upgradable stats).
+        while (shownCount < CardCount && TryAddExtraArtifact())
+        {
+        }
+        while (shownCount < CardCount && TryAddUpgradeOffer(true))
+        {
+        }
+    }
+
+    /// <summary>One more artifact card that is not on the table yet (random tries, Roll picks among offerable ones).</summary>
+    private bool TryAddExtraArtifact()
+    {
+        if (artifacts == null)
+            return false;
+        for (int attempt = 0; attempt < 12; attempt++)
+        {
+            ArtifactData a = artifacts.Roll();
+            if (a == null)
+                return false;
+            bool onTable = false;
+            for (int i = 0; i < shownCount; i++)
+                if (shown[i].kind == OfferKind.Artifact && shown[i].artifact == a)
+                    onTable = true;
+            if (onTable)
+                continue;
+            shown[shownCount++] = new Offer { kind = OfferKind.Artifact, artifact = a };
+            return true;
+        }
+        return false;
     }
 
     /// <summary>
@@ -501,13 +539,14 @@ public class LevelUpController : MonoBehaviour
         };
     }
 
-    private bool TryAddUpgradeOffer()
+    /// <param name="allowRepeat">Also offer a (weapon, stat) already on a card (filler when nothing else is left).</param>
+    private bool TryAddUpgradeOffer(bool allowRepeat)
     {
         Rarity rarity = upgradeSettings.RollRarity(RarityLuck);
-        CollectUpgrades(rarity);
+        CollectUpgrades(rarity, null, allowRepeat);
         // Rolled rarity has nothing to give (e.g. Pierce/Count only exist at Rare+): fall back to Common.
         if (candidates.Count == 0 && rarity != Rarity.Common)
-            CollectUpgrades(Rarity.Common);
+            CollectUpgrades(Rarity.Common, null, allowRepeat);
         if (candidates.Count == 0)
             return false;
 
@@ -516,7 +555,7 @@ public class LevelUpController : MonoBehaviour
     }
 
     /// <param name="only">Just this weapon (boss all-weapon upgrades); null = every held weapon.</param>
-    private void CollectUpgrades(Rarity rarity, WeaponInstance only = null)
+    private void CollectUpgrades(Rarity rarity, WeaponInstance only = null, bool allowRepeat = false)
     {
         candidates.Clear();
         foreach (WeaponInstance weapon in weapons.Weapons)
@@ -526,7 +565,7 @@ public class LevelUpController : MonoBehaviour
             foreach (WeaponStat stat in weapon.Data.upgradableStats)
             {
                 float amount = upgradeSettings.Amount(stat, rarity);
-                if (amount <= 0f || !weapon.CanUpgrade(stat, upgradeSettings) || IsShown(weapon, stat))
+                if (amount <= 0f || !weapon.CanUpgrade(stat, upgradeSettings) || (!allowRepeat && IsShown(weapon, stat)))
                     continue;
                 candidates.Add(new Offer { kind = OfferKind.Upgrade, rarity = rarity, weapon = weapon, stat = stat, amount = amount });
             }
