@@ -2,6 +2,17 @@
 
 Newest on top. Format: date — decision — source.
 
+## 2026-12-06 — Boss HP bar = magma (from user)
+
+- [DECIDED] Boss bar looks cooler: **hellish magma outline**, the bar itself is **magma that looks like fluid**,
+  **not too bright or intrusive**.
+- [PROPOSAL] One procedural Image (`Survivors/UI/BossMagmaBar`, 2 px art pixels): outline = molten rock under
+  drifting black crust plates, dark 1 px rims, small thorns, pointed ends, faint heat haze; fill = long magma
+  currents sliding toward the front, lit top line, glowing wavy front, rising bubbles; damage trail = cooling crust
+  that drains after 0.5 s; short brighten on hit. Dim lava ramp (deep reds, orange only on hot currents). Keeps
+  flowing in the pause menu (unscaled time). Bar 780 x 68 px (visible box ~756 x 44), wave banner moved to y -178
+  so the taller bar does not cover it. Builder: menu Tools/Survivors/Build Boss Bar.
+
 ## 2026-12-06 — Relic chest = hell slot machine (from user)
 
 - [DECIDED] Relic chest screen is a gambling machine straight out of hell: red, bloody, glowy, spiky, bottom
