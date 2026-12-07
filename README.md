@@ -1,40 +1,34 @@
-This game was made in Unity 6.6 (6000.6.11f1)
+*This game was made in Unity 6.6 (6000.6.11f1)*
 
-This project is heavily inspired by the game Vampire survivors. The main objective of the game is to survive for as long as you can inside of a cathedral while
-hordes of enemies multiply and grow stronger over time. You will encounter various types of enemies and attacks that you have to watch out for and dodge. As you
-slay more enemies, your character grows stronger and levels up, allowing the player to pick and upgrade weapons and other items that act as passive bonuses. This game features an orthographic camera view in a 3D environment. 
+This project is heavily inspired by the game Vampire survivors. The main objective of the game is to survive for as long as you can inside of a cathedral while hordes of enemies multiply and grow stronger over time. You will encounter various types of enemies and attacks that you have to watch out for and dodge. As you slay more enemies, your character grows stronger and levels up, allowing the player to pick and upgrade weapons and other items that act as passive bonuses. This game features an orthographic camera view in a 3D environment.
 
+---
 
+## The main aspects of this game includes
 
-The main aspects of this game includes
+- **The player:** A reaper that can move with W,A,S,D
+- **Aiming:** The player aims their weapons with their mouse
+- **Camera:** An orthographic camera that follows the player
+- **Enemies:** Various enemy types that can attack you in different ways. The enemies will track and move towards the players location
+- **The cathedral:** The map itself where the game takes place in
+- **Weapons and upgrades:** The player picks between various weapons and artifacts, and has the ability to upgrade their stats
+- **Health bar:** The player has a health value of 100. When it drops to zero the game ends
 
-- The player: A reaper that can move with W,A,S,D
+## Game features
 
-- Aiming: The player aims their weapons with their mouse
+- **Magnets:** The magnets will pull all of the experience points, coins and health orbs towards the player
+- **Health orb:** Heals the player once they touch it
+- **Elite class enemies:** They drop chests that give the player a random item
+- **Game timer:** The game keeps track of how long the player has been alive for
 
-- Camera: An orthographic camera that follows the player
+## Most important scripts
 
-- Enemies: Various enemy types that can attack you in different ways. The enemies will track and move towards the players location
-
-- The cathedral: The map itself where the game takes place in
-
-- Weapons and upgrades: The player picks between various weapons and artifacts, and has the ability to upgrade their stats
-
-- Health bar: The player has a health value of 100. When it drops to zero the game ends
-
-
-
-
-Game features
-
-- Magnets: The magnets will pull all of the experience points, coins and health orbs towards the player
-
-- Health orb: Heals the player once they touch it
-
-- Elite class enemies: They drop chests that give the player a random item
-
-- Game timer: The game keeps track of how long the player has been alive for 
-
-
-
-
+| Script | What it does |
+| --- | --- |
+| `PlayerMovement` | Used for moving the reaper with W, A, S, D. Movement follows the camera, so W always goes up on the screen |
+| `PlayerAim` | Used for aiming with the mouse. Turns the reaper to face the cursor and gives the aim direction to the weapons |
+| `PlayerWeapons` | Handles the 4 weapon slots. Fires every held weapon automatically, adds new weapons and applies upgrades. The scythe is always in slot 1 |
+| `Projectile` | Handles every player projectile. Moves it, checks for enemy hits and deals damage. Homing, orbiting and aura weapons build on it |
+| `Enemy` | Base for all Enemies. Chases the player with a NavMeshAgent, deals contact damage, takes damage and knockback, and drops XP and coins on death |
+| `EnemySpawner` | Spawns enemies in waves around the player. Spawns get faster and enemies get more HP the longer the run lasts |
+| `LevelUpController` | Handles the level-up screen. Pauses the game and shows 4 cards with new weapons, upgrades and artifacts to pick from |
