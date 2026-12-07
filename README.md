@@ -11,6 +11,20 @@ This project is heavily inspired by the game Vampire survivors. The main objecti
 
 <br>
 
+## 🎬 Gameplay Video
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=lt2qTPq_I-k">
+    <img src="https://img.youtube.com/vi/lt2qTPq_I-k/maxresdefault.jpg" width="100%" alt="Watch the gameplay video on YouTube">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=lt2qTPq_I-k">▶ Watch on YouTube</a>
+</p>
+
+
+
 ---
 
 ## The main aspects of this game includes
