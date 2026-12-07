@@ -47,29 +47,6 @@ This project is heavily inspired by the game Vampire survivors. The main objecti
 
 
 
-
-```mermaid
-pie title Time spent (38 hours)
-    "Setting up Unity + GitHub" : 1
-    "Research + concept" : 3
-    "Visual design" : 5
-    "Implementation" : 8
-    "Playtesting/Balancing" : 4
-    "Soundtrack" : 3
-    "Sound effects" : 4
-    "Bugfixing" : 2
-    "Weapon design" : 3
-    "Animations" : 2
-    "Poster" : 2
-    "Post processing + lighting" : 1
-```
-
-
-
-
-
-
-
 ## 📚 References
 
 ### Inspiration
@@ -88,3 +65,26 @@ pie title Time spent (38 hours)
 ### Learning resources
 - [Unity: Object pooling how-to](https://unity.com/how-to/use-object-pooling-boost-performance-c-scripts-unity)
 - [Unity Learn: Object pooling tutorial](https://learn.unity.com/course/design-patterns/tutorial/use-object-pooling-to-boost-performance-of-c-scripts-in-unity)
+
+
+
+
+
+
+
+
+```mermaid
+pie title Time spent (38 hours)
+    "Setting up Unity + GitHub" : 1
+    "Research + concept" : 3
+    "Visual design" : 5
+    "Implementation" : 8
+    "Playtesting/Balancing" : 4
+    "Soundtrack" : 3
+    "Sound effects" : 4
+    "Bugfixing" : 2
+    "Weapon design" : 3
+    "Animations" : 2
+    "Poster" : 2
+    "Post processing + lighting" : 1
+```
