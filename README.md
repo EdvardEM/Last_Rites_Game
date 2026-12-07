@@ -33,6 +33,18 @@ This project is heavily inspired by the game Vampire survivors. The main objecti
 | `EnemySpawner` | Spawns enemies in waves around the player. Spawns get faster and enemies get more HP the longer the run lasts |
 | `LevelUpController` | Handles the level-up screen. Pauses the game and shows 4 cards with new weapons, upgrades and artifacts to pick from |
 
+
+
+## How to play
+
+- Download Unity 6000.6.11f1 (Unity 6.6) using the Unity Hub
+- Clone the project:
+- Open the project folder (`Last_Rites_Game`) from the Unity Hub
+- Open the scene `Assets/_Project/Scenes/Cathedral.unity` and press Play
+- The game requires a computer with a mouse and keyboard
+
+
+
 ```mermaid
 pie title Time spent (38 hours)
     "Setting up Unity + GitHub" : 1
@@ -48,18 +60,4 @@ pie title Time spent (38 hours)
     "Poster" : 2
     "Post processing + lighting" : 1
 ```
-
-
-
-
-
-## How to play
-
-- Download Unity 6000.6.11f1 (Unity 6.6) using the Unity Hub
-- Clone the project:
-- Open the project folder (`Last_Rites_Game`) from the Unity Hub
-- Open the scene `Assets/_Project/Scenes/Cathedral.unity` and press Play
-- The game requires a computer with a mouse and keyboard
-
-
 
