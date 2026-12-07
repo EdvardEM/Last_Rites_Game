@@ -80,6 +80,11 @@ This project is heavily inspired by the game Vampire survivors. The main objecti
 - **Halls of Torment**, **Death Must Die**, **Soulstone Survivors**, **Deep Rock Galactic: Survivor**, **Brotato**: researched for weapon slots, rarity tiers and isometric 3D readability
 - **Blasphemous**, **Bloodborne**, **Darkest Dungeon**: mood references for the gothic cathedral setting
 
+## Audio
+
+- Sound effects and the soundtrack was produced in the DAW [REAPER](https://www.reaper.fm) with various VST plugins.
+
+
 ### Tools and packages
 - [Unity 6.6](https://unity.com) (6000.6.11f1) with URP, Cinemachine, AI Navigation (NavMesh), ProBuilder and the Input System
 - [Claude Code](https://claude.com/claude-code) (Anthropic): AI help with code and assets
@@ -88,7 +93,6 @@ This project is heavily inspired by the game Vampire survivors. The main objecti
 ### Learning resources
 - [Unity: Object pooling how-to](https://unity.com/how-to/use-object-pooling-boost-performance-c-scripts-unity)
 - [Unity Learn: Object pooling tutorial](https://learn.unity.com/course/design-patterns/tutorial/use-object-pooling-to-boost-performance-of-c-scripts-in-unity)
-
 
 
 
