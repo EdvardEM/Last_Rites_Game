@@ -1,7 +1,7 @@
 *This game was made in Unity 6.6 (6000.6.11f1)*
 
 
-This project is heavily inspired by the game Vampire survivors. The main objective of the game is to survive for as long as you can inside of a cathedral while hordes of enemies multiply and grow stronger over time. You will encounter various types of enemies and attacks that you have to watch out for and dodge. As you slay more enemies, your character grows stronger and levels up, allowing the player to pick and upgrade weapons and other items that act as passive bonuses. This game features an orthographic camera view in a 3D environment.
+This project is heavily inspired by the game Vampire survivors. The main objective of the game is to survive for as long as you can inside of a cathedral which is overrun by demons. Hordes of enemies chase you, multiply and grow stronger over time. You will encounter various types of enemies and attacks that you have to watch out for and dodge. As you slay more enemies, your character grows stronger and levels up, allowing the player to pick and upgrade weapons and other items that act as passive bonuses. This game features an orthographic camera view in a 3D environment.
 
 <br>
 
