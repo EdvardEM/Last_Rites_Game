@@ -80,9 +80,9 @@ This project is heavily inspired by the game Vampire survivors. The main objecti
 - **Halls of Torment**, **Death Must Die**, **Soulstone Survivors**, **Deep Rock Galactic: Survivor**, **Brotato**: researched for weapon slots, rarity tiers and isometric 3D readability
 - **Blasphemous**, **Bloodborne**, **Darkest Dungeon**: mood references for the gothic cathedral setting
 
-## Audio
 
-- Sound effects and the soundtrack was produced in the DAW [REAPER](https://www.reaper.fm) with various VST plugins.
+### Audio
+- [REAPER](https://www.reaper.fm/) (Cockos): DAW used to produce the sound effects and the soundtrack with various VST plugins
 
 
 ### Tools and packages
