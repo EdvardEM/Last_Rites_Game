@@ -32,3 +32,34 @@ This project is heavily inspired by the game Vampire survivors. The main objecti
 | `Enemy` | Base for all Enemies. Chases the player with a NavMeshAgent, deals contact damage, takes damage and knockback, and drops XP and coins on death |
 | `EnemySpawner` | Spawns enemies in waves around the player. Spawns get faster and enemies get more HP the longer the run lasts |
 | `LevelUpController` | Handles the level-up screen. Pauses the game and shows 4 cards with new weapons, upgrades and artifacts to pick from |
+
+```mermaid
+pie title Time spent (38 hours)
+    "Setting up Unity + GitHub" : 1
+    "Research + concept" : 3
+    "Visual design" : 5
+    "Implementation" : 8
+    "Playtesting/Balancing" : 4
+    "Soundtrack" : 3
+    "Sound effects" : 4
+    "Bugfixing" : 2
+    "Weapon design" : 3
+    "Animations" : 2
+    "Poster" : 2
+    "Post processing + lighting" : 1
+```
+
+
+
+
+
+## How to play
+
+- Download Unity 6000.6.11f1 (Unity 6.6) using the Unity Hub
+- Clone the project:
+- Open the project folder (`Last_Rites_Game`) from the Unity Hub
+- Open the scene `Assets/_Project/Scenes/Cathedral.unity` and press Play
+- The game requires a computer with a mouse and keyboard
+
+
+
