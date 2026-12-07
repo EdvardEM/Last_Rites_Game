@@ -3,15 +3,15 @@
 
 This project is heavily inspired by the game Vampire survivors. The main objective of the game is to survive for as long as you can inside of a cathedral while hordes of enemies multiply and grow stronger over time. You will encounter various types of enemies and attacks that you have to watch out for and dodge. As you slay more enemies, your character grows stronger and levels up, allowing the player to pick and upgrade weapons and other items that act as passive bonuses. This game features an orthographic camera view in a 3D environment.
 
-
----
-
+<br>
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/e650ccda-b245-4ee2-a13c-3e9a494f5cc1" width="900" alt="Gameplay: fighting Archfiend II inside the cathedral">
+  <img src="https://github.com/user-attachments/assets/e650ccda-b245-4ee2-a13c-3e9a494f5cc1" width="100%" alt="Gameplay: fighting Archfiend II inside the cathedral">
 </p>
 
+<br>
 
+---
 
 ## The main aspects of this game includes
 
