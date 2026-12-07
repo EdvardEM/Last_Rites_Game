@@ -45,6 +45,9 @@ This project is heavily inspired by the game Vampire survivors. The main objecti
 
 
 
+
+
+
 ```mermaid
 pie title Time spent (38 hours)
     "Setting up Unity + GitHub" : 1
@@ -61,3 +64,27 @@ pie title Time spent (38 hours)
     "Post processing + lighting" : 1
 ```
 
+
+
+
+
+
+
+## 📚 References
+
+### Inspiration
+- **Vampire Survivors** (poncle, 2022): the genre base. Auto-firing weapons, XP, level-up cards, endless waves
+- **Megabonk** (2025): the low-poly floating look of the player character
+- **Kill Knight**: the colour grading. Grey world with red accents
+- **Diablo** (Blizzard): the level-up screen style and the Exocet font
+- **Halls of Torment**, **Death Must Die**, **Soulstone Survivors**, **Deep Rock Galactic: Survivor**, **Brotato**: researched for weapon slots, rarity tiers and isometric 3D readability
+- **Blasphemous**, **Bloodborne**, **Darkest Dungeon**: mood references for the gothic cathedral setting
+
+### Tools and packages
+- [Unity 6.6](https://unity.com) (6000.6.11f1) with URP, Cinemachine, AI Navigation (NavMesh), ProBuilder and the Input System
+- [Claude Code](https://claude.com/claude-code) (Anthropic): AI help with code and assets
+- **Exocet** font, from [wfonts.com](https://www.wfonts.com)
+
+### Learning resources
+- [Unity: Object pooling how-to](https://unity.com/how-to/use-object-pooling-boost-performance-c-scripts-unity)
+- [Unity Learn: Object pooling tutorial](https://learn.unity.com/course/design-patterns/tutorial/use-object-pooling-to-boost-performance-of-c-scripts-in-unity)
