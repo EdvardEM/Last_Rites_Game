@@ -1,5 +1,14 @@
 *This game was made in Unity 6.6 (6000.6.11f1)*
 
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/e650ccda-b245-4ee2-a13c-3e9a494f5cc1" width="900" alt="Gameplay: fighting Archfiend II inside the cathedral">
+</p>
+
+
+
+
+
 This project is heavily inspired by the game Vampire survivors. The main objective of the game is to survive for as long as you can inside of a cathedral while hordes of enemies multiply and grow stronger over time. You will encounter various types of enemies and attacks that you have to watch out for and dodge. As you slay more enemies, your character grows stronger and levels up, allowing the player to pick and upgrade weapons and other items that act as passive bonuses. This game features an orthographic camera view in a 3D environment.
 
 ---
@@ -60,7 +69,7 @@ This project is heavily inspired by the game Vampire survivors. The main objecti
 ### Tools and packages
 - [Unity 6.6](https://unity.com) (6000.6.11f1) with URP, Cinemachine, AI Navigation (NavMesh), ProBuilder and the Input System
 - [Claude Code](https://claude.com/claude-code) (Anthropic): AI help with code and assets
-- **Exocet** font, from [wfonts.com](https://www.wfonts.com)
+
 
 ### Learning resources
 - [Unity: Object pooling how-to](https://unity.com/how-to/use-object-pooling-boost-performance-c-scripts-unity)
